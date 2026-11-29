@@ -68,7 +68,8 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 .btn:active{transform:scale(.96)}
 .stage{position:relative;height:260vh}
 .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
-.phone{position:relative;z-index:3;width:min(300px,62vw,36svh);aspect-ratio:9/19.3;border-radius:46px;background:#fff;box-shadow:0 0 0 10px #f4f3f7,0 0 0 11px #e5e3eb,0 40px 80px -20px rgba(40,20,80,.35);overflow:hidden;display:flex;flex-direction:column}
+.phone{position:relative;z-index:3;width:min(300px,62vw,36svh);aspect-ratio:9/19.3;border-radius:46px;background:#fff;box-shadow:0 0 0 9px #111114,0 0 0 10px #2b2b30,0 40px 80px -20px rgba(40,20,80,.35);overflow:hidden;display:flex;flex-direction:column;padding-top:28px}
+.phone:before{content:'';position:absolute;top:9px;left:50%;width:76px;height:20px;margin-left:-38px;border-radius:20px;background:#111114;z-index:9}
 .sb{display:flex;justify-content:space-between;padding:16px 26px 0;font-size:13px;font-weight:700}
 .ph{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px}
 .ph img{width:44px;height:44px;border-radius:50%;background:#f1ecfb}
@@ -142,8 +143,8 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 
 
 /* 11-29: 기능 장면을 실제 돈셈 화면이 들어간 휴대폰으로 */
-.vis .phone.app{margin:0 auto;width:min(300px,72vw);aspect-ratio:9/19.3;box-shadow:0 0 0 10px #f4f3f7,0 0 0 11px #e5e3eb,0 40px 80px -24px rgba(40,20,80,.35);text-align:left;background:#f5f5f7}
-.app .sb{background:#f5f5f7}.app .sb.dk{background:#000;color:#fff;padding-bottom:6px}
+.vis .phone.app{margin:0 auto;width:min(300px,72vw);aspect-ratio:9/19.3;text-align:left;background:#f5f5f7}
+.phone.app.dkt{background:#000}
 .app .scr{position:relative;flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
 .ac{margin:10px 10px 0;padding:16px 14px;border-radius:20px;background:#fff}
 .al{font-size:11px;color:#6b7684;font-weight:600}
@@ -181,6 +182,24 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 .pts small{font-size:9px;color:#9aa0ad}.pts div{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 8px}
 .pts b{font-size:18px;font-weight:800}.pts em{font-style:normal;font-family:var(--st);font-size:20px;color:#b69ad8}
 .pts i{display:block;height:6px;border-radius:9px;background:#3a3f4c;margin-bottom:6px}.pts u{display:block;width:70%;height:100%;border-radius:9px;background:linear-gradient(90deg,#b69ad8,#8b5cc9)}
+.calp{background:#f5f5f7;padding:12px 8px 0}
+.mh{display:flex;align-items:center;justify-content:center;gap:16px;margin:2px 0 8px}
+.mh span{width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:11px;color:#6b7684}.mh b{font-size:13px;font-weight:800}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:10px 12px;border-radius:14px;background:#fff}
+.sum small{font-size:8.5px;color:#6b7684}.sum div b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em}.sum b.in{color:var(--p)}
+.sum p{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eceef2;margin-top:6px;padding-top:7px}
+.sum p b{display:block;font-size:9.5px;font-weight:800}.sum p em{font-style:normal;color:var(--p)}.sum p small{font-size:8px}.sum svg{width:62px;height:22px}
+.wd,.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.wd{margin:8px 0 4px;text-align:center;font-size:8.5px;color:#6b7684}.wd .su{color:#f04452}.wd .sa{color:#3182f6}
+.cc{position:relative;height:56px;border-radius:7px;background:#fff;padding:3px 2px 2px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.cc b{font-size:9.5px;font-weight:700}.cc b.su{color:#f04452}.cc b.sa{color:#3182f6}
+.cc .ch{font-style:normal;display:block;width:100%;margin-top:2px;padding:1px 2px;border-radius:3px;border:1px solid #e3e4e8;font-size:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.cc .ch.rd{border:0;background:#ffe9ec;color:#e5304a}.cc .ch.tl{border:0;background:#e2f6f6;color:#0f8a8a}.cc .ch.bl{border:0;background:#e6eeff;color:#2f5fd0}.cc .ch.or{border:0;background:#fff1dc;color:#c46a0c}
+.cc em{font-style:normal;margin-top:auto;font-size:7px;color:#6b7684;font-weight:600}.cc em.in{color:var(--p);font-weight:800}
+.cc u{position:absolute;right:4px;top:3px;width:4px;height:4px;border-radius:50%;background:#f04452}
+.cc.td{box-shadow:inset 0 0 0 1.5px var(--p)}.cc.td b{color:#fff;background:var(--p);width:17px;height:17px;border-radius:50%;display:grid;place-items:center}
+.cc.nx{background:#fafafb}.cc.nx b{color:#c4c4cc}.cc.nx b.sa{color:#a9c8f7}
+.fab{position:absolute;right:12px;bottom:20px;width:38px;height:38px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:300;box-shadow:0 8px 18px rgba(112,64,161,.4)}
 .crs{display:flex;align-items:center;gap:10px;margin:8px 8px 0;padding:10px 12px;border-radius:16px;background:#eaf2ff}.crs+.crs{background:#fff}.crs img{width:30px;height:30px}.crs div{flex:1}.crs small{display:block;font-size:8.5px;color:#4f7bd1;font-weight:700}.crs+.crs small{color:#6b7684}.crs b{font-size:10.5px}.crs em{font-style:normal;font-size:10px;font-weight:800;color:var(--p)}
 .tb{position:absolute;left:10px;right:10px;bottom:12px;display:flex;justify-content:space-around;padding:6px 4px;border-radius:99px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 20px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.05);font-size:8px;font-weight:700}
 .tb span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 8px;border-radius:99px}
@@ -240,7 +259,6 @@ img{display:block;user-select:none;-webkit-user-drag:none}
     <div class="pal" data-pal="-1,1" style="width:clamp(110px,17vw,230px)"><img src="/img/semi/piggy.png" alt=""></div>
     <div class="pal" data-pal="1,1" style="width:clamp(120px,19vw,250px)"><img src="/img/semi/calendar.png" alt=""></div>
     <div class="phone" aria-hidden="true">
-      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
       <div class="ph"><img src="/icons/semi-blink.svg" alt=""><b>셈이</b></div>
       <div class="chat">
         <div class="m q">점심 만원 썼어</div>
@@ -264,7 +282,6 @@ img{display:block;user-select:none;-webkit-user-drag:none}
     <div class="flo fl-r"><img src="/img/semi/briefcase.png" alt=""></div>
     <div class="flo fl-l"><img src="/img/semi/coin.png" alt="" style="animation-delay:-2s"></div>
     <div class="phone app" aria-label="연봉 4,000만 원 실수령액 계산 결과 화면" role="img">
-      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
       <div class="scr">
         <div class="ac">
           <p class="al">한 달 실수령액</p>
@@ -296,11 +313,17 @@ img{display:block;user-select:none;-webkit-user-drag:none}
   <h2 class="h rv">한 달 돈 흐름이<br>달력 한 장에</h2>
   <p class="sub rv">들어온 돈은 보라, 나간 돈은 회색. 고정지출과 돈 일정도 함께 보여요.</p>
   <div class="vis rv">
-    <div class="flo" style="right:-3%;top:-30%"><img src="/img/semi/calendar.png" alt=""></div>
-    <div class="cal">
-      <i>일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i>토</i>
-      <div>16<em>−2.3만</em></div><div>17<em>−6천</em></div><div>18<em>−1.5만</em></div><div>19<em>−4천</em></div><div>20<em>−1.4만</em></div><div>21<em class="p">+5만</em></div><div>22<em>−7.8만</em></div>
-      <div>23<em>−8천</em></div><div>24<em>−1.2만</em></div><div>25<em class="p">+320만</em></div><div>26<em>−4.5천</em></div><div>27<em>−50만</em></div><div>28<em>−3만</em></div><div class="t">29<em>−1만</em></div>
+    <div class="flo fl-r"><img src="/img/semi/calendar.png" alt=""></div>
+    <div class="flo fl-l"><img src="/img/semi/wallet.png" alt="" style="animation-delay:-2s"></div>
+    <div class="phone app" aria-label="캘린더 가계부 화면: 2026년 11월 날짜마다 쓴 돈과 돈 일정" role="img">
+      <div class="scr calp">
+        <div class="mh"><span>‹</span><b>2026년 11월 ⌄</b><span>›</span></div>
+        <div class="sum"><div><small>지출</small><b>-168,300원</b></div><div><small>수입</small><b class="in">+3,200,000원</b></div>
+          <p><span><b>지난달보다 <em>52,400원</em> 더 쓰는 중</b><small>분석·고정 지출 보기 ›</small></span><svg viewBox="0 0 80 28" aria-hidden="true"><path d="M2 26h20l8-1h12l6-6h8l4-5h8l4-6h6" fill="none" stroke="#7040A1" stroke-width="2" stroke-linecap="round"/><path d="M2 27h40l6-5h30" fill="none" stroke="#c9c9d0" stroke-width="2"/><circle cx="77" cy="8" r="2.4" fill="#7040A1"/></svg></p></div>
+        <div class="wd"><span class="su">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sa">토</span></div>
+        <div class="mg"><div class="cc"><b class="su">1</b></div><div class="cc"><b class="">2</b><i class="ch ">🎵 애플뮤직</i><em class="">-8,900</em></div><div class="cc"><b class="">3</b><i class="ch ">☁️ 아이클라우드</i><em class="">-4,400</em></div><div class="cc"><b class="">4</b></div><div class="cc"><b class="">5</b></div><div class="cc"><b class="">6</b></div><div class="cc"><b class="sa">7</b></div><div class="cc"><b class="su">8</b></div><div class="cc"><b class="">9</b></div><div class="cc"><b class="">10</b></div><div class="cc"><b class="">11</b><i class="ch rd">11.11 쇼핑</i></div><div class="cc"><b class="">12</b></div><div class="cc"><b class="">13</b><em class="">-31,500</em></div><div class="cc"><b class="sa">14</b></div><div class="cc"><b class="su">15</b></div><div class="cc"><b class="">16</b><em class="">-31,500</em></div><div class="cc"><b class="">17</b></div><div class="cc"><b class="">18</b></div><div class="cc"><b class="">19</b><i class="ch ">🎬 넷플릭스</i><em class="">-13,500</em></div><div class="cc"><b class="">20</b><em class="">-4,500</em></div><div class="cc"><b class="sa">21</b></div><div class="cc"><b class="su">22</b></div><div class="cc"><b class="">23</b><em class="">-10,000</em></div><div class="cc"><b class="">24</b><em class="">-31,500</em></div><div class="cc"><b class="">25</b><em class="in">+320만</em></div><div class="cc"><b class="">26</b><i class="ch tl">한국은행 금리</i><em class="">-4,500</em></div><div class="cc"><u></u><b class="">27</b><i class="ch rd">블랙프라이데이</i></div><div class="cc"><b class="sa">28</b><em class="">-4,500</em></div><div class="cc td"><b class="su">29</b><em class="">-23,500</em></div><div class="cc"><b class="">30</b><i class="ch bl">연말정산</i><i class="ch or">종합소득세</i><i class="ch rd">사이버먼데이</i></div><div class="cc nx"><b class="">1</b></div><div class="cc nx"><b class="">2</b></div><div class="cc nx"><b class="">3</b></div><div class="cc nx"><b class="">4</b></div><div class="cc nx"><b class="sa">5</b></div></div>
+        <span class="fab">+</span>
+      </div>
     </div>
   </div>
 </section>
@@ -312,8 +335,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
   <div class="vis rv">
     <div class="flo fl-l"><img src="/img/semi/medal.png" alt=""></div>
     <div class="flo fl-r"><img src="/img/semi/trophy.png" alt="" style="animation-delay:-2.5s"></div>
-    <div class="phone app" aria-label="혜택·미션 화면: 5일 연속 기록, 셈 포인트 3단계" role="img">
-      <div class="sb dk"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="phone app dkt" aria-label="혜택·미션 화면: 5일 연속 기록, 셈 포인트 3단계" role="img">
       <div class="scr">
         <div class="ahd"><i class="lgm"></i><span class="ahi"><img src="/icons/semi-blink.svg" alt=""><em>🔥5</em></span></div>
         <div class="bt"><b>혜택·미션</b><img src="/img/semi/medal.png" alt=""></div>
