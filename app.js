@@ -3805,6 +3805,37 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     if (b && Array.isArray(b.entries)) { b.entries = b.entries.filter(x => x.id !== u.dataset.undoRec); try { localStorage.setItem('donsem:budget', JSON.stringify(b)); } catch (er) { /* 괜찮아요 */ } }
     const card = u.closest('.ai-a') || u.parentElement; if (card) card.innerHTML = '<b>되돌렸어요. 기록을 지웠어요.</b>';
   });
+  // 셈이가 바로 한 일(고정지출 등록·기록 고치기·지우기)을 「되돌리기」로 되돌려요
+  const UNDO = new Map(); let undoN = 0;
+  const undoBtn = fn => { const k = 'u' + (++undoN); UNDO.set(k, fn); return `<button type="button" class="ai-no" data-undo="${k}">되돌리기</button>`; };
+  document.addEventListener('click', e => {
+    const u = e.target.closest('[data-undo]'); if (!u) return;
+    const fn = UNDO.get(u.dataset.undo); if (!fn) return; UNDO.delete(u.dataset.undo);
+    let msg; try { msg = fn(); } catch (er) { msg = '되돌리지 못했어요. 캘린더에서 직접 고쳐 주세요.'; }
+    const card = u.closest('.ai-a') || u.parentElement; if (card) card.innerHTML = `<b>${msg}</b>`;
+  });
+  const rdJ = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const wrJ = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  function fixNow(name, cat, amt, day) {
+    let f = rdJ('donsem:fixed'); if (!f || !Array.isArray(f.items)) f = { items: [] };
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    f.items.push({ id, name, cat, amt, cycle: 'month', day });
+    try { wrJ('donsem:fixed', f); } catch (e) { return null; }
+    const sum = f.items.filter(x => +x.amt > 0 && x.cycle !== 'year').reduce((t, x) => t + +x.amt, 0);
+    return `<span class="ai-src">대신 등록했어요</span><b>고정지출 ${esc(name)} ${won(amt)} 등록했어요 ✓</b><p>매달 ${day}일 캘린더에 들어가고, 3일 전부터 셈이가 알려 드려요. 한 달 고정지출은 모두 ${won(sum)}이에요.</p><div class="ai-btns"><a class="ai-ok" href="/budget/#fixed">고정지출 보기</a>${undoBtn(() => { const g = rdJ('donsem:fixed'); if (g && Array.isArray(g.items)) { g.items = g.items.filter(x => x.id !== id); wrJ('donsem:fixed', g); } return '되돌렸어요. 고정지출 등록을 취소했어요.'; })}</div>`;
+  }
+  const recRow = x => `${+x.date.slice(5, 7)}월 ${+x.date.slice(8)}일 ${esc(x.cat)} ${x.type === 'in' ? '+' : '−'}${won(x.amt)}${x.memo ? ' · ' + esc(x.memo) : ''}`;
+  function delNow(e) {
+    const b = rdJ('donsem:budget'); if (!b || !Array.isArray(b.entries)) return null;
+    const at = b.entries.findIndex(x => x.id === e.id); if (at < 0) return null;
+    b.entries.splice(at, 1); try { wrJ('donsem:budget', b); } catch (er) { return null; }
+    return `<span class="ai-src">대신 지웠어요</span><b>기록을 지웠어요 ✓</b><p>${recRow(e)}</p><div class="ai-btns"><a class="ai-ok" href="/budget/">캘린더 보기</a>${undoBtn(() => { const g = rdJ('donsem:budget') || { entries: [] }; if (!Array.isArray(g.entries)) g.entries = []; if (!g.entries.some(x => x.id === e.id)) g.entries.splice(Math.min(at, g.entries.length), 0, e); wrJ('donsem:budget', g); return '되돌렸어요. 지운 기록을 다시 살렸어요.'; })}</div>`;
+  }
+  function editNow(e, nx) {
+    const b = rdJ('donsem:budget'); if (!b || !Array.isArray(b.entries) || !b.entries.some(x => x.id === e.id)) return null;
+    b.entries = b.entries.map(x => (x.id === e.id ? nx : x)); try { wrJ('donsem:budget', b); } catch (er) { return null; }
+    return `<span class="ai-src">대신 고쳤어요</span><b>기록을 고쳤어요 ✓</b><dl class="ai-do"><div><dt>전</dt><dd>${recRow(e)}</dd></div><div><dt>후</dt><dd>${recRow(nx)}</dd></div></dl><div class="ai-btns"><a class="ai-ok" href="/budget/">캘린더 보기</a>${undoBtn(() => { const g = rdJ('donsem:budget'); if (g && Array.isArray(g.entries)) { g.entries = g.entries.map(x => (x.id === e.id ? e : x)); wrJ('donsem:budget', g); } return '되돌렸어요. 고치기 전으로 돌려놨어요.'; })}</div>`;
+  }
   function act(q) {
     const t = korNum(q.replace(/\s+/g, ' ').trim()), amt = money(t);
     // ① 실수령액: "연봉 4천 실수령" "월급 300 세후"
@@ -3845,13 +3876,8 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     if (/매달|매월|고정|달마다|정기/.test(t) && day && +day[1] >= 1 && +day[1] <= 31) {
       const v = money(t.replace(day[0], ' ')), name = memoOf(t.replace(day[0], ' ')) || '고정지출', cat = catOf(t) === '기타' ? '주거·통신' : catOf(t);
       if (!v) return null;
-      return { face: 'default', html: confirmCard('고정지출로 등록할까요?', [['이름', esc(name)], ['금액', won(v)], ['빠져나가는 날', `매달 ${+day[1]}일`], ['분류', cat]], () => {
-        let f; try { f = JSON.parse(localStorage.getItem('donsem:fixed')); } catch (e) { f = null; }
-        if (!f || !Array.isArray(f.items)) f = { items: [] };
-        f.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, cat, amt: v, cycle: 'month', day: +day[1] });
-        localStorage.setItem('donsem:fixed', JSON.stringify(f));
-        return `<b>등록했어요 ✓</b><p>매달 ${+day[1]}일 캘린더에 ${esc(name)} ${won(v)}이 들어가고, 3일 전부터 셈이가 알려 드려요.</p><a class="ai-go" href="/budget/#fixed">고정지출 보기 ›</a>`;
-      }, '등록하기') };
+      const h = fixNow(name, cat, v, +day[1]); if (h) return { face: 'happy', html: h };
+      return null;
     }
     // ④ 가계부 기록: "커피 4500원 썼어" "점심 12000원" "용돈 5만원 받았어"
     const inc = /받았|들어왔|입금|월급 들어|용돈 받/.test(t), spent = /썼|샀|결제|냈|지출|사먹|먹었/.test(t) || catOf(t) !== '기타';
@@ -4020,13 +4046,16 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       const b = RD('donsem:budget'), e = b && Array.isArray(b.entries) ? b.entries.find(x => x.id === String(a.id || '')) : null;
       if (!e) return '그 기록을 찾지 못했어요. get_records로 id를 다시 찾아 주세요. (고정지출에서 생긴 기록은 고정지출 화면에서 바꿔야 해요)';
       const row = x => `${+x.date.slice(5, 7)}/${+x.date.slice(8)} ${esc(x.cat)} ${won(x.amt)}${x.memo ? ' · ' + esc(x.memo) : ''}`;
+      if (name === 'delete_record' && allowWrite) { const h = delNow(e); if (h) { cards.push(h); return `저장 완료: ${e.date} ${e.cat} ${e.amt}원 기록을 지웠어요. 화면에 되돌리기 버튼이 있어요. "지웠어요"라고 짧게 알려 주세요.`; } }
       if (name === 'delete_record') { cards.push(confirmCard('이 기록을 지울까요?', [['기록', row(e)]], saved(() => { const bb = RD('donsem:budget'); bb.entries = bb.entries.filter(x => x.id !== e.id); localStorage.setItem('donsem:budget', JSON.stringify(bb)); return '<b>지웠어요 ✓</b>'; }, `기록 삭제 ${e.date} ${e.cat} ${e.amt}원`), '지우기')); return WROTE; }
       const nx = { ...e, ...(amt > 0 && amt < MAX_REC ? { amt } : {}), ...(OK_DATE(a.date) ? { date: a.date } : {}), ...((e.type === 'in' ? CATS_IN : CATS_OUT).includes(a.cat) ? { cat: a.cat } : {}), ...(a.memo != null ? { memo } : {}) };
+      if (allowWrite) { const h = editNow(e, nx); if (h) { cards.push(h); return `저장 완료: 기록을 ${nx.date} ${nx.cat} ${nx.amt}원으로 고쳤어요. 화면에 되돌리기 버튼이 있어요. "고쳤어요"라고 짧게 알려 주세요.`; } }
       cards.push(confirmCard('이렇게 고칠까요?', [['전', row(e)], ['후', row(nx)]], saved(() => { const bb = RD('donsem:budget'); bb.entries = bb.entries.map(x => (x.id === e.id ? nx : x)); localStorage.setItem('donsem:budget', JSON.stringify(bb)); return '<b>고쳤어요 ✓</b><a class="ai-go" href="/budget/">캘린더 보기 ›</a>'; }, `기록 수정 ${nx.date} ${nx.cat} ${nx.amt}원`), '고치기')); return WROTE;
     }
     if (name === 'add_fixed') {
       const day = Math.round(+a.day || 0); if (!(amt > 0 && amt < MAX_REC) || day < 1 || day > 31) return '금액이나 날짜(1~31일)가 이상해요.';
       const cat = CATS_OUT.includes(a.cat) ? a.cat : (catOf(memo) === '기타' ? '주거·통신' : catOf(memo)), nm = memo || '고정지출';
+      if (allowWrite) { const h = fixNow(nm, cat, amt, day); if (h) { cards.push(h); return `저장 완료: 고정지출 ${nm} ${amt}원을 매달 ${day}일로 등록했어요. 화면에 되돌리기 버튼이 있어요. "등록했어요"라고 짧게 알려 주세요.`; } }
       cards.push(confirmCard('고정지출로 등록할까요?', [['이름', esc(nm)], ['금액', won(amt)], ['빠져나가는 날', `매달 ${day}일`], ['분류', esc(cat)]], saved(() => {
         let f = RD('donsem:fixed'); if (!f || !Array.isArray(f.items)) f = { items: [] };
         f.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: nm, cat, amt, cycle: 'month', day }); localStorage.setItem('donsem:fixed', JSON.stringify(f));
@@ -4074,7 +4103,10 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       }
       run.push({ role: 'user', content: results });
     }
-    const reply = said.concat(String(j.reply || '').trim()).filter(Boolean).join('\n\n') || (cards.some(h => h.includes('기억했어요')) ? '기억해 둘게요 🌱 다음 대화부터 이걸 알고 도와 드릴게요.' : cards.length ? '말씀하신 대로 준비했어요. 아래에서 확인해 주세요.' : '할 일을 마쳤어요.');
+    let reply0 = said.concat(String(j.reply || '').trim()).filter(Boolean).join('\n\n');
+    // 셈이가 이미 바로 저장했는데 말로는 「확인 버튼을 눌러 주세요」라고 하면 헷갈려요 → 짧게 바꿔요
+    if (reply0 && cards.some(h => typeof h === 'string' && h.includes('class="ai-src">대신')) && /확인\s?(카드|버튼)|확인을 누르|버튼을 눌러|누르시면 저장|준비했어요/.test(reply0)) reply0 = '말씀하신 대로 바로 했어요 ✓ 잘못됐으면 아래 「되돌리기」를 누르세요.';
+    const reply = reply0 || (cards.some(h => h.includes('기억했어요')) ? '기억해 둘게요 🌱 다음 대화부터 이걸 알고 도와 드릴게요.' : cards.length ? '말씀하신 대로 준비했어요. 아래에서 확인해 주세요.' : '할 일을 마쳤어요.');
     hist.push({ role: 'user', content: q }, { role: 'assistant', content: reply.slice(0, 1500) }); if (hist.length > 8) hist.splice(0, hist.length - 8);
     const seen = new Set(), links = cards.links.filter(([h]) => !seen.has(h) && seen.add(h)).slice(0, 3).map(([h, l]) => `<a class="ai-go" href="${esc(h)}">${esc(l)} ›</a>`).join(' ');
     return { face: 'happy', html: `<p>${esc(reply).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</p>${links}${j.paid || j.left == null ? '' : `<p class="ai-small">오늘 남은 무료 대화 ${j.left}번</p>`}`, cards: cards.map(h => `<div class="ai-a ai-did">${h}</div>`).join('') };
