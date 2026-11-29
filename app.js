@@ -3570,6 +3570,7 @@ function semiTodos() {
   if (m >= 10 || m <= 1) out.push(['🧮', '연말정산 환급액을 미리 계산해 드릴 수 있어요.', '올해 카드 쓴 돈과 월세만 넣으면, 13월의 월급이 얼마일지 미리 볼 수 있어요.', { href: '/year-end-tax/' }]);
   if (!es.length) out.push(['📒', '오늘 쓴 돈을 대신 적어 드릴게요.', '"점심 12000원"처럼 말하면 가계부에 바로 적어요.', { q: '점심 12000원' }]);
   out.push(['🔍', '아직 안 받은 숨은 돈을 찾아 드릴 수 있어요.', '월세·의료비 환급, 근로장려금처럼 신청만 하면 받는 돈이 있는지 확인해 보세요.', { href: '/hidden-money/' }]);
+  if (n.getDay() === 1 && es.length) out.unshift(['📊', '지난주 결산을 정리해 드릴까요?', '지난주 얼마 썼는지, 어디에 많이 썼는지 한 번에 보여 드려요.', { q: '지난주 얼마 썼어? 어디에 많이 썼는지 정리해 줘' }]);
   // 11-28: 예산을 80% 넘게 썼으면 맨 앞에서 먼저 알려요
   if (b && b.budget > 0 && used >= b.budget * 0.8) { const i = out.findIndex(x => x[0] === '📊'); if (i > 0) out.unshift(out.splice(i, 1)[0]); if (out[0][0] === '📊') out[0][0] = used >= b.budget ? '🚨' : '⚠️'; }
   return out;
@@ -3600,16 +3601,18 @@ function semiAlerts() {
     fx.forEach(x => { if (Math.min(+x.day, last) === d.getDate()) add(day(k - 1), 'pm', `fx-${x.id || x.name}-${iso(d)}`, `내일 ${x.name || x.cat} 빠져나가요`, `${won(+x.amt)}이 내일 결제돼요. 통장 잔액을 미리 확인해 두세요.`, '/budget/#fixed'); }); }
   // 월급날 아침
   const b = rd('donsem:budget'), pi = typeof paydayInfo === 'function' ? paydayInfo(b) : null;
-  if (pi && pi.days <= 14) add(pi.next, 'am', `pay-${iso(pi.next)}`, '오늘은 월급날이에요 💰', '들어온 월급, 셈이랑 이번 달 돈 정리해 볼까요?', '/?semi=hi');
+  if (pi && pi.days <= 14) add(pi.next, 'am', `pay-${iso(pi.next)}`, '오늘은 월급날이에요 💰', '들어온 월급, 셈이랑 이번 달 돈 정리해 볼까요?', '/?semi=ask&q=' + encodeURIComponent('월급 들어왔어. 이번 달 돈 정리해 줘'));
   // 중요한 돈 일정: 전날 아침 (기준금리·세금·연말정산 등)
   let mcs = []; try { mcs = typeof mcUpcoming === 'function' ? mcUpcoming() : []; } catch (e) { mcs = []; } // 돈 달력 자료가 아직 준비 전이면 건너뛰어요
   mcs.filter(e => e.imp >= 2 && !e.soft && mcDays(e.d) >= 1 && mcDays(e.d) <= 14).slice(0, 8).forEach(e => add(day(mcDays(e.d) - 1), 'am', `mc-${e.d}-${String(e.t).slice(0, 20)}`, `내일 ${e.t}`, String(e.who || '').slice(0, 110), (e.go && e.go[0]) || '/money-calendar/'));
   // 예산: 이번 달 80%·100%를 넘으면 오늘 저녁 (한 달에 한 번씩)
   if (b && b.budget > 0) {
     const ym = iso(n).slice(0, 7), used = withFixed(Array.isArray(b.entries) ? b.entries : []).filter(e => e.type === 'out' && e.date.startsWith(ym) && e.date <= iso(n)).reduce((s, e) => s + e.amt, 0), p = used / b.budget;
-    if (p >= 1) add(t0, 'pm', `bd100-${ym}`, '이번 달 예산을 다 썼어요 🚨', `예산보다 ${won(used - b.budget)} 더 썼어요. 셈이에게 어디서 줄일지 물어보세요.`, '/?semi=hi');
-    else if (p >= 0.8) add(t0, 'pm', `bd80-${ym}`, `이번 달 예산의 ${Math.floor(p * 100)}%를 썼어요`, `남은 예산은 ${won(b.budget - used)}이에요. 남은 날 하루 쓸 돈을 셈이가 계산해 드릴게요.`, '/?semi=hi');
+    if (p >= 1) add(t0, 'pm', `bd100-${ym}`, '이번 달 예산을 다 썼어요 🚨', `예산보다 ${won(used - b.budget)} 더 썼어요. 셈이에게 어디서 줄일지 물어보세요.`, '/?semi=ask&q=' + encodeURIComponent('이번 달 어디서 줄이면 돼?'));
+    else if (p >= 0.8) add(t0, 'pm', `bd80-${ym}`, `이번 달 예산의 ${Math.floor(p * 100)}%를 썼어요`, `남은 예산은 ${won(b.budget - used)}이에요. 남은 날 하루 쓸 돈을 셈이가 계산해 드릴게요.`, '/?semi=ask&q=' + encodeURIComponent('남은 날 하루 얼마 써도 돼?'));
   }
+  // 매주 월요일 아침: 지난주 결산 (기록이 있는 사람만)
+  if (b && Array.isArray(b.entries) && b.entries.length) for (let k = 1; k <= 14; k++) { const d = day(k); if (d.getDay() === 1) add(d, 'am', `wk-${iso(d)}`, '지난주 결산이 나왔어요 📊', '지난주 얼마 썼는지, 어디에 많이 썼는지 셈이가 정리해 드릴게요.', '/?semi=ask&q=' + encodeURIComponent('지난주 얼마 썼어? 어디에 많이 썼는지 정리해 줘')); }
   return out.sort((x, y) => (x.date + x.slot).localeCompare(y.date + y.slot)).slice(0, 30);
 }
 const SEMI_PUSH_KEY = 'donsem:semi-push';
@@ -3888,7 +3891,19 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   const WROTE = '사용자 화면에 확인 카드를 띄웠어요. 아직 저장 전이에요. 저장됐다고 말하지 말고 확인 버튼을 눌러 달라고 짧게 안내해 주세요.';
   // 확인 버튼을 누르면 셈이 기억(hist)에 「저장 완료」를 남겨서, 다음 대답에서 헷갈리지 않게 해요
   const saved = (job, what) => () => { const out = job(); setTimeout(() => semiPushSync(true).catch(() => {}), 300); const h = hist[hist.length - 1]; if (h && h.role === 'assistant') h.content = (h.content + `\n(사용자가 확인을 눌러 저장 완료: ${what})`).slice(-1800); return out; };
-  const WRITE_TOOLS = ['add_record', 'edit_record', 'delete_record', 'add_fixed', 'set_budget', 'save_zone'];
+  const WRITE_TOOLS = ['add_record', 'edit_record', 'delete_record', 'add_fixed', 'save_zone']; // 예산 정하기는 셈이가 먼저 제안해도 돼요 (확인 카드라 누르기 전엔 저장 안 돼요)
+  // 예산이 없을 때: 지난 1~3달(다 지난 달만) 평균 지출로 한 달 예산과 남은 날 하루 금액을 추천해요
+  function budgetTip(es, b, n) {
+    const ym = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, months = [1, 2, 3].map(k => ym(new Date(n.getFullYear(), n.getMonth() - k, 1)));
+    const tot = months.map(m => es.filter(e => e.type === 'out' && e.date.startsWith(m)).reduce((s, e) => s + e.amt, 0)).filter(v => v > 0);
+    const last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(), left = last - n.getDate() + 1;
+    const spent = es.filter(e => e.type === 'out' && e.date.startsWith(ym(n))).reduce((s, e) => s + e.amt, 0);
+    const out = { daysLeft: left, monthEnd: `${ym(n)}-${last}` };
+    if (b && b.budget > 0) { out.budgetLeftPerDay = Math.max(0, Math.floor((b.budget - spent) / left / 100) * 100); return out; }
+    if (tot.length) { const avg = Math.round(tot.reduce((s, v) => s + v, 0) / tot.length / 10000) * 10000; out.suggestedBudget = avg; out.suggestedBasis = `지난 ${tot.length}달 평균 지출`; out.suggestedPerDay = Math.max(0, Math.floor((avg - spent) / left / 100) * 100); }
+    out.tip = '예산이 없어요. suggestedBudget이 있으면 그 금액과 하루 금액(suggestedPerDay)을 추천하고 set_budget 확인 카드를 띄워 주세요. 없으면 이번 달 지출로 대략 제안해 주세요.';
+    return out;
+  }
   async function runTool(name, a, cards, allowWrite) {
     a = a && typeof a === 'object' ? a : {};
     if (WRITE_TOOLS.includes(name) && !allowWrite) return '사용자가 이번 질문에서 저장·수정·삭제를 부탁하지 않았어요. 저장 도구를 쓰지 말고 질문에만 답해 주세요.';
@@ -3915,7 +3930,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       return { today: ISO(n), thisMonth: { spent: sum(outs), income: sum(ins), budget: (b && b.budget) || 0, byCat: sumBy(outs), records: mo.length },
         fixed: fx.slice(0, 15).map(x => ({ name: x.name || x.cat, amt: +x.amt, when: x.cycle === 'year' ? '매년' : `매달 ${x.day}일` })),
         assets: ai.length ? { total: sum(ai.filter(x => x.kind !== 'debt').map(x => ({ amt: +x.amt || 0 }))), debt: sum(ai.filter(x => x.kind === 'debt').map(x => ({ amt: +x.amt || 0 }))), items: ai.slice(0, 12).map(x => ({ name: x.name, kind: x.kind, amt: +x.amt || 0 })) } : '자산 기록 없음',
-        plans: plans.length ? plans.map(p => JSON.stringify(p).slice(0, 120)) : '일정 없음', hasRecords: es.length > 0 };
+        plans: plans.length ? plans.map(p => JSON.stringify(p).slice(0, 120)) : '일정 없음', hasRecords: es.length > 0, ...budgetTip(es, b, n) };
     }
     if (name === 'get_records') {
       const { es } = budgetData(), q = String(a.q || '').trim();
@@ -4109,7 +4124,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
         <div class="ai-prof"><span class="ai-ava">${semi(58, 'semi-bob', 'happy')}</span><b>셈이</b></div><button type="button" class="ai-inv">초대</button></div>
       <div class="ai-body"><div class="ai-log" aria-live="polite">${helloHtml()}</div></div>
       <div class="ai-foot"><div class="ai-chips">${SUGGEST.map(t => `<button type="button">${t}</button>`).join('')}</div>
-        <form class="ai-form"><button type="button" class="ai-plus" aria-label="바로 기록하기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="text" placeholder="메시지 보내기" aria-label="셈이에게 메시지" enterkeyhint="send" autocomplete="off"><button type="submit" class="ai-send" aria-label="보내기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
+        <form class="ai-form"><button type="button" class="ai-plus" aria-label="바로 기록하기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="text" placeholder="메시지 보내기" aria-label="셈이에게 메시지" enterkeyhint="send" autocomplete="off"><label class="ai-cam" aria-label="사진으로 기록하기"><input type="file" accept="image/*" multiple class="sr-only"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><button type="button" class="ai-mic" aria-label="말로 하기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="ai-send" aria-label="보내기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
     document.body.append(box);
     // 피클처럼 위 버튼줄·아래 입력창이 대화 위에 떠 있어요 → 그 높이만큼 대화에 여백을 줘서 첫 말·마지막 말이 가려지지 않게
     { const hd = box.querySelector('.ai-head'), ft = box.querySelector('.ai-foot'), pad = () => { box.style.setProperty('--ai-hh', hd.offsetHeight + 'px'); box.style.setProperty('--ai-fh', ft.offsetHeight + 'px'); };
@@ -4162,6 +4177,63 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       setTimeout(() => body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' }), 400); // 입력창 높이가 바뀐 뒤에도 답이 가려지지 않게 한 번 더
     };
     box.__ask = ask;
+    // ③ 말로 하기: 휴대폰 마이크로 말하면 글자로 바꿔서 바로 셈이에게 보내요 (브라우저 기능이라 돈이 들지 않아요)
+    { const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = box.querySelector('.ai-mic');
+      if (SR && mic) { mic.hidden = false; let rec = null;
+        mic.addEventListener('click', () => {
+          if (rec) { rec.stop(); return; }
+          rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 1;
+          mic.classList.add('on'); input.placeholder = '듣고 있어요… 말해 보세요';
+          let said = '';
+          rec.onresult = e => { said = [...e.results].map(r => r[0].transcript).join(''); input.value = said; };
+          rec.onerror = () => { toast('말을 알아듣지 못했어요. 다시 해 주세요.'); };
+          rec.onend = () => { mic.classList.remove('on'); input.placeholder = '메시지 보내기'; rec = null; if (said.trim()) { const q = said.trim(); input.value = ''; ask(q); gaEvent('semi_voice'); } };
+          try { rec.start(); } catch (e) { mic.classList.remove('on'); rec = null; }
+        }); } }
+    // ② 사진 한 장으로 기록: 카드 문자·영수증·거래내역 캡처를 AI가 읽어서 여러 건을 한 번에 적어요 (Pro 「캡처 AI 읽기」와 같은 서버·같은 한도)
+    { const cam = box.querySelector('.ai-cam input'), CK = 'donsem:ai-ok';
+      const agreed = () => { try { return localStorage.getItem(CK) === '1'; } catch (e) { return false; } };
+      const shrink = file => new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
+        im.onload = () => { const k = Math.min(1, 1568 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.85).split(',')[1]); };
+        im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u; });
+      const scroll = () => requestAnimationFrame(() => body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' }));
+      const scans = new Map(); let sid = 0;
+      box.querySelector('.ai-cam').addEventListener('click', e => {
+        if (agreed()) return;
+        e.preventDefault(); box.classList.add('chatting');
+        log.insertAdjacentHTML('beforeend', `<div class="ai-a"><b>사진으로 기록하기 📷</b><p>카드 결제 문자, 영수증, 은행·토스 거래내역 캡처를 올리면 AI가 읽어서 가계부에 한 번에 적어 드려요.</p><p class="ai-small">사진은 내용을 읽는 데만 쓰고 돈셈은 저장하지 않아요. 읽기는 미국 Anthropic의 AI(Claude)가 하며 사진이 그 서버로 보내져요. <a href="/privacy/#ai">자세히</a></p><div class="ai-btns"><button type="button" class="ai-ok" data-scan-agree>동의하고 사진 고르기</button></div></div>`); scroll();
+      });
+      box.addEventListener('click', e => {
+        if (e.target.closest('[data-scan-agree]')) { try { localStorage.setItem(CK, '1'); } catch (er) { /* 괜찮아요 */ } e.target.closest('.ai-a').innerHTML = '<b>동의했어요 ✓</b><p>이제 사진을 골라 주세요.</p>'; cam.click(); }
+        const sv = e.target.closest('[data-scan-save]'); if (!sv) return;
+        const rows = scans.get(sv.dataset.scanSave) || [], card = sv.closest('.ai-a'), on = [...card.querySelectorAll('input[data-i]')].filter(c => c.checked).map(c => rows[+c.dataset.i]);
+        if (!on.length) { toast('적을 기록을 골라 주세요.'); return; }
+        let bd; try { bd = JSON.parse(localStorage.getItem('donsem:budget')); } catch (er) { bd = null; } if (!bd || !Array.isArray(bd.entries)) bd = { entries: [], budget: (bd && bd.budget) || 0 };
+        on.forEach(x => bd.entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: x.type, cat: x.cat, amt: x.amt, date: x.date, memo: x.shop || '' }));
+        try { localStorage.setItem('donsem:budget', JSON.stringify(bd)); } catch (er) { toast('이 브라우저에서는 저장할 수 없어요.'); return; }
+        scans.delete(sv.dataset.scanSave); card.innerHTML = `<b>${on.length}건을 적었어요 ✓</b><a class="ai-go" href="/budget/">캘린더 보기 ›</a>`; gaEvent('semi_scan_save', { n: on.length });
+      });
+      cam.addEventListener('change', async () => {
+        const files = [...cam.files].slice(0, 5); cam.value = ''; if (!files.length) return;
+        box.classList.add('chatting');
+        log.insertAdjacentHTML('beforeend', `<div class="ai-q">📷 사진 ${files.length}장</div><div class="ai-a ai-thinking ai-searching"><img class="semi-lap" src="/img/semi-searching.png" width="52" height="52" alt=""><span>셈이가 사진을 읽고 있어요<i>.</i><i>.</i><i>.</i></span></div>`); scroll();
+        const wait = log.lastElementChild, got = []; let err = '';
+        for (const f of files) {
+          try { const img = await shrink(f);
+            const r = await fetch(COUNTER_URL + '/ai/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ img, type: 'image/jpeg', t: passes()[0] || '' }) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) { err = j.message || '사진을 읽지 못했어요.'; if (r.status === 429 || r.status === 403 || r.status === 503) break; continue; }
+            (j.items || []).forEach(x => got.push(x));
+          } catch (er) { err = '사진을 열지 못했어요. 다른 사진으로 해 주세요.'; }
+        }
+        wait.remove(); gaEvent('semi_scan', { n: files.length });
+        const seen = new Set(), rows = got.filter(x => { const k = `${x.date}|${x.type}|${x.amt}|${x.shop}`; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 40);
+        if (!rows.length) { log.insertAdjacentHTML('beforeend', `<div class="ai-a"><b>${/무료|이용권/.test(err) ? '이번 달 무료 사진 읽기를 다 썼어요' : '거래를 찾지 못했어요'}</b><p>${esc(err || '금액과 날짜가 잘 보이게 다시 찍어 주세요.')}</p>${/무료|이용권|free/.test(err) ? '<a class="ai-go" href="/budget/#pro">이용권 보기 ›</a>' : ''}</div>`); scroll(); return; }
+        const id = 's' + (++sid); scans.set(id, rows);
+        const sum = rows.filter(x => x.type === 'out').reduce((t, x) => t + x.amt, 0);
+        log.insertAdjacentHTML('beforeend', `<div class="ai-a ai-did"><span class="ai-src">사진에서 찾았어요</span><b>${rows.length}건 · 지출 ${won(sum)}</b><ul class="ai-scan">${rows.map((x, i) => `<li><label><input type="checkbox" data-i="${i}" checked><span>${+x.date.slice(5, 7)}/${+x.date.slice(8)} ${esc(x.shop || x.cat)}</span><em>${x.type === 'in' ? '+' : '−'}${won(x.amt)}</em></label></li>`).join('')}</ul><div class="ai-btns"><button type="button" class="ai-ok" data-scan-save="${id}">고른 기록 가계부에 적기</button></div><p class="ai-small">틀린 줄은 체크를 빼 주세요. 누르기 전에는 아무것도 저장하지 않아요.${err ? ' (' + esc(err) + ')' : ''}</p></div>`); scroll();
+      });
+    }
     // 피클처럼: 보내도 자판은 그대로 열려 있고, 답이 자판 바로 위에 보여요
     box.querySelector('.ai-form').addEventListener('submit', e => { e.preventDefault(); const typing = document.activeElement === input; ask(input.value); input.value = ''; if (typing) input.focus({ preventScroll: true }); });
     input.addEventListener('focus', () => { [80, 350, 700].forEach(t => setTimeout(() => body.scrollTo({ top: body.scrollHeight }), t)); }); // 자판이 올라오며 창이 줄어도 마지막 말이 입력창 위에 보이게
@@ -4208,6 +4280,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   btn.addEventListener('click', open);
   // 다른 곳(홈 '셈이가 챙겨 줄게요' 카드)에서도 셈이를 불러요. q가 있으면 바로 물어봐요
   window.donsemAsk = q => { open(); if (q) setTimeout(() => box.__ask(q), 350); };
+  { const sp = new URLSearchParams(location.search), q = (sp.get('q') || '').slice(0, 80); if (sp.get('semi') === 'ask' && q) setTimeout(() => window.donsemAsk(q), 700); } // 셈이 알림을 누르면 바로 물어봐요
   // 친구가 보낸 링크로 들어오면 (피클 '친구의 피클과 약속 잡기'처럼): 정산 요청이나 초대를 셈이가 먼저 말해 줘요
   {
     const sp = new URLSearchParams(location.search), tot = +sp.get('split'), N = +sp.get('n');
