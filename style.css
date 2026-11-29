@@ -338,8 +338,6 @@ button.btn.line { background: transparent; color: var(--blue); font: inherit; cu
 html { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  /* 휴대폰(터치): 자판이 올라올 때 아이폰이 화면을 올리는 동작과 겹쳐 드드득 끊겨서 꺼요 (버튼으로 이동할 땐 코드에서 따로 부드럽게) */
-  @media (hover: none) { html { scroll-behavior: auto; } }
 
   /* 페이지를 오갈 때: 메뉴바는 그대로, 내용만 방향에 맞춰 스르륵 */
   @view-transition { navigation: auto; }
@@ -5019,9 +5017,3 @@ html body .ai-form { min-height: 58px; gap: 2px; padding: 7px 7px 7px 6px; borde
 .apt-gu a b { grid-area: n; font-size: 15px; } .apt-gu a span { grid-area: s; font-size: 12.5px; color: var(--muted); } .apt-gu a em { grid-area: p; font-style: normal; font-weight: 700; font-size: 14px; color: var(--blue); white-space: nowrap; }
 .apt-near { flex-wrap: wrap; }
 .ai-btns a.ai-ok { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 14px; font-size: 15px; font-weight: 700; text-decoration: none; }
-
-/* 휴대폰: 화면 안 입력칸에 글자를 치는 동안(자판 열림)은 아래 탭바·+버튼을 숨기고 위 메뉴바는 제자리 (아이폰에서 자판 위로 떠서 덜덜 흔들렸어요) */
-@media (max-width: 640px) {
-  html.kb-typing .tabbar, html.kb-typing .fab-add { visibility: hidden; transition: none; }
-  html.kb-typing .topbar, html.kb-typing .pt-tabs { transition: none; }
-}
