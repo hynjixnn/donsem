@@ -4977,3 +4977,25 @@ html[data-theme="dark"] .bn-pts { background: #23232b; box-shadow: 0 0 0 1px rgb
 .ai-scan li label { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 14px; border-bottom: 1px dashed var(--line, rgba(0,0,0,.08)); }
 .ai-scan li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ai-scan li em { flex: none; font-style: normal; font-weight: 700; }
+
+/* 11-29 셈이 입력창 다듬기 (Claude·ChatGPT·Gemini 참고): 꽉 찬 알약, 아이콘 한 줄 정렬, 빈 칸이면 마이크·쓰면 보내기 */
+html body .ai-form { min-height: 58px; gap: 2px; padding: 7px 7px 7px 6px; border-radius: 30px; background: rgba(246, 246, 248, .94) !important; -webkit-backdrop-filter: blur(20px) saturate(160%) !important; backdrop-filter: blur(20px) saturate(160%) !important; border: 1px solid rgba(0, 0, 0, .06) !important; box-shadow: 0 10px 30px -14px rgba(0, 0, 0, .28) !important; }
+:root[data-theme="dark"] body .ai-form { background: rgba(38, 38, 42, .94) !important; border-color: rgba(255, 255, 255, .09) !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body .ai-form { background: rgba(38, 38, 42, .94) !important; border-color: rgba(255, 255, 255, .09) !important; } }
+.ai-form .ai-plus, .ai-form .ai-cam, .ai-form .ai-mic { flex: none; width: 42px; height: 42px; margin: 0; padding: 0; display: grid; place-items: center; align-self: center; border: 0; border-radius: 50%; background: none; color: var(--text); opacity: .78; cursor: pointer; line-height: 0; transition: background .15s, opacity .15s; }
+.ai-form .ai-cam { position: relative; }
+.ai-form .ai-cam input { position: absolute; inset: auto; width: 1px; height: 1px; padding: 0; flex: none; }
+.ai-form .ai-cam svg, .ai-form .ai-mic svg, .ai-form .ai-plus svg { display: block; }
+@media (hover: hover) { .ai-form .ai-plus:hover, .ai-form .ai-cam:hover, .ai-form .ai-mic:hover { opacity: 1; background: color-mix(in srgb, var(--text) 7%, transparent); } }
+.ai-form input[type="text"] { align-self: stretch; padding: 0 6px; font-size: 17px; }
+.ai-form input[type="text"]::placeholder { color: var(--muted); opacity: .8; }
+.ai-form .ai-send { flex: none; width: 44px; height: 44px; align-self: center; transition: transform .18s, opacity .18s; }
+.ai-form .ai-send:active { transform: scale(.92); }
+/* 마이크를 쓸 수 있으면: 빈 칸일 땐 보라 동그라미가 마이크, 글자를 쓰면 보내기 화살표로 바뀌어요 */
+.ai-form.can-talk:not(.has-text) .ai-send { display: none; }
+.ai-form.can-talk:not(.has-text) .ai-mic { width: 44px; height: 44px; opacity: 1; background: var(--blue); color: #fff; }
+.ai-form.can-talk.has-text .ai-mic:not(.on) { display: none; }
+.ai-form.can-talk.has-text .ai-mic.on + .ai-send { display: none; }
+.ai-form:not(.has-text) .ai-send { opacity: .45; }
+.ai-form.can-talk:not(.has-text) .ai-send, .ai-form.has-text .ai-send { opacity: 1; }
+.ai-form.can-talk .ai-mic.on { width: 44px; height: 44px; opacity: 1; background: #e5484d; color: #fff; }

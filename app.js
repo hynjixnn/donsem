@@ -3717,7 +3717,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     if (/^(안녕|하이|hi|hello|헬로|반가|ㅎㅇ)/i.test(t)) return '<b>안녕하세요! 셈이예요 🌱</b><p>계산 방법, 세금·금융 상식, 돈셈 쓰는 법을 찾아 드려요. "연봉 4천 실수령액", "이번 달 얼마 썼어?"처럼 물어보세요.</p>';
     if (/(고마워|고맙|감사|땡큐|thank)/i.test(t)) return '<b>천만에요! 😊</b><p>또 궁금한 게 생기면 언제든 불러 주세요.</p>';
     if (/(누구|이름이뭐|너뭐야|넌뭐|정체)/.test(t)) return '<b>저는 돈셈 도우미 셈이예요</b><p>연보라 새싹 털뭉치예요. 돈셈에 정리된 설명과 내 기록(이 기기에 저장된 가계부)을 찾아서 알려 드려요.</p>';
-    if (/(뭐먹|메뉴|점심|저녁|배고|맛집)/.test(t)) return '<b>메뉴는 못 골라 드려요 🍚</b><p>대신 식비 아끼는 건 도와드릴 수 있어요. 오늘 쓴 밥값을 캘린더에 적어 두면, 이번 달 식비가 얼마인지 알려 드려요.</p>' + go('/budget/', '캘린더에 적기');
+    if (/(뭐먹|메뉴|점심|저녁|배고|맛집)/.test(t) && !/\d|원|썼|먹었|샀|결제|냈|기록|적어|얼마/.test(t)) return '<b>메뉴는 못 골라 드려요 🍚</b><p>대신 식비 아끼는 건 도와드릴 수 있어요. 오늘 쓴 밥값을 캘린더에 적어 두면, 이번 달 식비가 얼마인지 알려 드려요.</p>' + go('/budget/', '캘린더에 적기');
     if (/(심심|놀아|재밌는거)/.test(t)) return '<b>그럼 돈 퀴즈 한 판 어때요? 🎯</b><p>하루 한 문제 풀면 돈나무가 자라요.</p>' + go('/quiz/', '오늘의 돈 퀴즈');
     return null;
   }
@@ -3782,11 +3782,15 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   const CAT_WORDS = [['카페·간식', /커피|카페|스벅|스타벅스|라떼|아메리카노|간식|빵|디저트|아이스크림|편의점/], ['식비', /점심|저녁|아침|밥|식비|식사|배달|치킨|피자|햄버거|국밥|라면|마라탕|술|회식|장보|마트/], ['교통', /택시|버스|지하철|교통|기름|주유|주차|KTX|기차|톨게이트/i], ['주거·통신', /월세|관리비|전기|가스|수도|통신|휴대폰|핸드폰|인터넷/], ['구독', /넷플|유튜브|구독|멜론|스포티|쿠팡와우|디즈니|티빙|웨이브/], ['쇼핑', /옷|신발|쇼핑|쿠팡|무신사|올리브영|화장품/], ['의료', /병원|약국|약값|치과|한의원/], ['문화·여가', /영화|공연|여행|숙소|호텔|게임|책|헬스|운동/], ['경조사', /축의|부의|조의|선물|경조/], ['생활', /다이소|생활|세탁|미용|헤어|미용실/]];
   const catOf = t => (CAT_WORDS.find(([, re]) => re.test(t)) || ['기타'])[0];
   const memoOf = t => t.replace(/[\d,.]+\s*(억|천만|백만|만|천|백)?\s*원?/g, ' ').replace(/(오늘|어제|썼어요?|썼다|썼음|씀|샀어요?|결제했?어?|냈어요?|지출|기록해?줘?|적어줘|받았어요?|들어왔어|매달|매월|고정지출?|등록해?줘?|에|으로|로|을|를)\s*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20);
+  const KD = { 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9 }, KU = { 십: 10, 백: 100, 천: 1000 };
+  const korNum = s => s.replace(/(^|[^가-힣])([일이삼사오육칠팔구십백천만억]+)\s*원/g, (m0, pre, w) => { let tot = 0, sec = 0, n = 0;
+    for (const c of w) { if (KD[c]) n = KD[c]; else if (KU[c]) { sec += (n || 1) * KU[c]; n = 0; } else { tot += ((sec + n) || 1) * (c === '만' ? 1e4 : 1e8); sec = 0; n = 0; } }
+    return `${pre}${tot + sec + n}원`; });
   const pend = new Map(); let pid = 0;
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const confirmCard = (title, rows, job, okLabel) => { const id = 'p' + (++pid); pend.set(id, job); return `<b>${title}</b><dl class="ai-do">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="ai-btns"><button type="button" class="ai-ok" data-ok="${id}">${okLabel}</button><button type="button" class="ai-no" data-no="${id}">취소</button></div><p class="ai-small">확인을 누르기 전에는 아무것도 저장하지 않아요.</p>`; };
   function act(q) {
-    const t = q.replace(/\s+/g, ' ').trim(), amt = money(t);
+    const t = korNum(q.replace(/\s+/g, ' ').trim()), amt = money(t);
     // ① 실수령액: "연봉 4천 실수령" "월급 300 세후"
     const sal = t.match(/(연봉|월급)\s*([\d,.]+\s*(?:억|천만|백만|만|천)?(?:\s*\d+\s*(?:천만|백만|만|천)?)?)/);
     if (sal && /실수령|세후|얼마|손에|통장/.test(t) && typeof takeHome === 'function') {
@@ -4124,7 +4128,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
         <div class="ai-prof"><span class="ai-ava">${semi(58, 'semi-bob', 'happy')}</span><b>셈이</b></div><button type="button" class="ai-inv">초대</button></div>
       <div class="ai-body"><div class="ai-log" aria-live="polite">${helloHtml()}</div></div>
       <div class="ai-foot"><div class="ai-chips">${SUGGEST.map(t => `<button type="button">${t}</button>`).join('')}</div>
-        <form class="ai-form"><button type="button" class="ai-plus" aria-label="바로 기록하기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="text" placeholder="메시지 보내기" aria-label="셈이에게 메시지" enterkeyhint="send" autocomplete="off"><label class="ai-cam" aria-label="사진으로 기록하기"><input type="file" accept="image/*" multiple class="sr-only"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><button type="button" class="ai-mic" aria-label="말로 하기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="ai-send" aria-label="보내기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
+        <form class="ai-form"><button type="button" class="ai-plus" aria-label="바로 기록하기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="text" placeholder="셈이에게 물어보기" aria-label="셈이에게 메시지" enterkeyhint="send" autocomplete="off"><label class="ai-cam" aria-label="사진으로 기록하기"><input type="file" accept="image/*" multiple class="sr-only"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><button type="button" class="ai-mic" aria-label="말로 하기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="ai-send" aria-label="보내기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
     document.body.append(box);
     // 피클처럼 위 버튼줄·아래 입력창이 대화 위에 떠 있어요 → 그 높이만큼 대화에 여백을 줘서 첫 말·마지막 말이 가려지지 않게
     { const hd = box.querySelector('.ai-head'), ft = box.querySelector('.ai-foot'), pad = () => { box.style.setProperty('--ai-hh', hd.offsetHeight + 'px'); box.style.setProperty('--ai-fh', ft.offsetHeight + 'px'); };
@@ -4177,17 +4181,19 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       setTimeout(() => body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' }), 400); // 입력창 높이가 바뀐 뒤에도 답이 가려지지 않게 한 번 더
     };
     box.__ask = ask;
+    const typed = () => box.querySelector('.ai-form').classList.toggle('has-text', !!input.value.trim());
+    input.addEventListener('input', typed);
     // ③ 말로 하기: 휴대폰 마이크로 말하면 글자로 바꿔서 바로 셈이에게 보내요 (브라우저 기능이라 돈이 들지 않아요)
     { const SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = box.querySelector('.ai-mic');
-      if (SR && mic) { mic.hidden = false; let rec = null;
+      if (SR && mic) { mic.hidden = false; box.querySelector('.ai-form').classList.add('can-talk'); let rec = null;
         mic.addEventListener('click', () => {
           if (rec) { rec.stop(); return; }
           rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 1;
           mic.classList.add('on'); input.placeholder = '듣고 있어요… 말해 보세요';
           let said = '';
-          rec.onresult = e => { said = [...e.results].map(r => r[0].transcript).join(''); input.value = said; };
+          rec.onresult = e => { said = [...e.results].map(r => r[0].transcript).join(''); input.value = said; typed(); };
           rec.onerror = () => { toast('말을 알아듣지 못했어요. 다시 해 주세요.'); };
-          rec.onend = () => { mic.classList.remove('on'); input.placeholder = '메시지 보내기'; rec = null; if (said.trim()) { const q = said.trim(); input.value = ''; ask(q); gaEvent('semi_voice'); } };
+          rec.onend = () => { mic.classList.remove('on'); input.placeholder = '셈이에게 물어보기'; rec = null; const q = said.trim(); input.value = ''; typed(); if (q) { ask(q); gaEvent('semi_voice'); } };
           try { rec.start(); } catch (e) { mic.classList.remove('on'); rec = null; }
         }); } }
     // ② 사진 한 장으로 기록: 카드 문자·영수증·거래내역 캡처를 AI가 읽어서 여러 건을 한 번에 적어요 (Pro 「캡처 AI 읽기」와 같은 서버·같은 한도)
@@ -4235,7 +4241,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       });
     }
     // 피클처럼: 보내도 자판은 그대로 열려 있고, 답이 자판 바로 위에 보여요
-    box.querySelector('.ai-form').addEventListener('submit', e => { e.preventDefault(); const typing = document.activeElement === input; ask(input.value); input.value = ''; if (typing) input.focus({ preventScroll: true }); });
+    box.querySelector('.ai-form').addEventListener('submit', e => { e.preventDefault(); const typing = document.activeElement === input; ask(input.value); input.value = ''; typed(); if (typing) input.focus({ preventScroll: true }); });
     input.addEventListener('focus', () => { [80, 350, 700].forEach(t => setTimeout(() => body.scrollTo({ top: body.scrollHeight }), t)); }); // 자판이 올라오며 창이 줄어도 마지막 말이 입력창 위에 보이게
     box.addEventListener('click', e => {
       const b = e.target.closest('.ai-chips button, .ai-more button, .ai-todo button[data-q]'); if (b) ask(b.dataset.q || b.textContent);
