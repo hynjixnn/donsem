@@ -4184,13 +4184,11 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   const todoHtml = () => { const l = semiTodos().slice(0, 3); return l.length ? `<div class="ai-a ai-todo"><b>먼저 챙겨 봤어요 👀</b><ul>${l.map(([ico, t, , go]) => `<li>${go.href ? `<a href="${go.href}">` : `<button type="button" data-q="${esc(go.q)}">`}<span aria-hidden="true">${ico}</span><span>${t}</span><em>›</em>${go.href ? '</a>' : '</button>'}</li>`).join('')}</ul></div>` : ''; };
   // 피클처럼: 위에 셈이 프로필, 아래로 말풍선이 쌓이는 친구 DM 화면
   const pushCard = () => semiCanPush() && !semiPushIsOn() ? '<div class="ai-a ai-push"><b>🔔 셈이가 먼저 챙겨 드릴까요?</b><p>고정지출 빠져나가기 전날, 월급날, 예산 80%를 넘었을 때, 기준금리 발표 같은 중요한 돈 일정을 알림으로 알려 드려요.</p><div class="ai-btns"><button type="button" class="ai-ok" data-semi-push>알림 받기</button></div></div>' : '';
+  // 11-29: 처음 켰을 때 한 화면에 다 보이게 (아래 입력창과 겹치지 않게) 꼭 필요한 말만 남겨요
   const helloHtml = () => `<p class="ai-time">${stamp()}</p>
-      <div class="ai-a">안녕하세요! 저는 계산만 해 주는 도우미가 아니라, 돈 관리를 같이 챙겨 주는 셈이예요.</div>
-      <div class="ai-a">저에 대해 몇 가지 알려 드릴게요:<ul><li>세금·금융 상식, 계산 방법, 돈셈 쓰는 법을 바로 찾아 드려요.</li><li>"이번 달 얼마 썼어?"처럼 물어보면 내 가계부 기록을 보고 알려 드려요.</li><li>놓치면 손해인 환급·지원금 일정도 챙겨 드려요.</li></ul></div>
+      <div class="ai-a">안녕하세요, 셈이예요 🌱<br>"커피 4500원 썼어"처럼 말만 하면 계산·기록·일정까지 대신 해 드려요.</div>
       ${todoHtml()}
-      ${pushCard()}
-      <div class="ai-a">"커피 4500원 썼어", "월세 50만 매달 25일"처럼 말만 하면 제가 대신 적고 등록해 드려요. 아래에서 골라도 돼요!</div>
-      <div class="ai-a ai-ex"><div class="ai-ex-h"><b><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>셈이 둘러보기</b><a href="/calculators/">더보기 ›</a></div><div class="ai-ex-in">${exploreHtml(0)}</div></div>`;
+      ${pushCard()}`;
   function build() {
     box = document.createElement('div');
     box.className = 'ai'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '셈이와 대화');
@@ -4198,7 +4196,14 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
         <div class="ai-prof"><span class="ai-ava">${semi(58, 'semi-bob', 'happy')}</span><b>셈이</b></div><button type="button" class="ai-inv">초대</button></div>
       <div class="ai-body"><div class="ai-log" aria-live="polite">${helloHtml()}</div></div>
       <div class="ai-foot"><div class="ai-chips">${SUGGEST.map(t => `<button type="button">${t}</button>`).join('')}</div>
-        <form class="ai-form"><button type="button" class="ai-plus" aria-label="바로 기록하기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="text" placeholder="셈이에게 물어보기" aria-label="셈이에게 메시지" enterkeyhint="send" autocomplete="off"><label class="ai-cam" aria-label="사진으로 기록하기"><input type="file" accept="image/*" multiple class="sr-only"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></label><button type="button" class="ai-mic" aria-label="말로 하기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="ai-send" aria-label="보내기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
+        <form class="ai-form"><button type="button" class="ai-plus" aria-label="더 보기" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="text" placeholder="셈이에게 물어보기" aria-label="셈이에게 메시지" enterkeyhint="send" autocomplete="off"><button type="button" class="ai-mic" aria-label="말로 하기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="ai-send" aria-label="보내기"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.2 13.8"/><path d="M21 3l-6.8 18-4-7.2-7.2-4z"/></svg></button></form>
+        <div class="ai-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-pick="photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="15.5" cy="8.5" r="1.6"/><path d="M3.8 16.5l5-5 9 9"/></svg>사진 / 캡처</button>
+          <button type="button" role="menuitem" data-pick="camera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>카메라</button>
+          <button type="button" role="menuitem" data-pick="file"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.5-7.5"/></svg>파일</button>
+          <button type="button" role="menuitem" data-pick="apps"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/></svg>연결된 앱 및 서비스</button>
+          <input type="file" accept="image/*" multiple class="sr-only" data-in="photo" tabindex="-1" aria-hidden="true"><input type="file" accept="image/*" capture="environment" class="sr-only" data-in="camera" tabindex="-1" aria-hidden="true"><input type="file" accept="image/*,.heic,.heif" multiple class="sr-only" data-in="file" tabindex="-1" aria-hidden="true">
+        </div></div>`;
     document.body.append(box);
     // 피클처럼 위 버튼줄·아래 입력창이 대화 위에 떠 있어요 → 그 높이만큼 대화에 여백을 줘서 첫 말·마지막 말이 가려지지 않게
     { const hd = box.querySelector('.ai-head'), ft = box.querySelector('.ai-foot'), pad = () => { box.style.setProperty('--ai-hh', hd.offsetHeight + 'px'); box.style.setProperty('--ai-fh', ft.offsetHeight + 'px'); };
@@ -4267,20 +4272,21 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
           try { rec.start(); } catch (e) { mic.classList.remove('on'); rec = null; }
         }); } }
     // ② 사진 한 장으로 기록: 카드 문자·영수증·거래내역 캡처를 AI가 읽어서 여러 건을 한 번에 적어요 (Pro 「캡처 AI 읽기」와 같은 서버·같은 한도)
-    { const cam = box.querySelector('.ai-cam input'), CK = 'donsem:ai-ok';
+    { const ins = { photo: box.querySelector('[data-in="photo"]'), camera: box.querySelector('[data-in="camera"]'), file: box.querySelector('[data-in="file"]') }, CK = 'donsem:ai-ok'; let want = 'photo';
       const agreed = () => { try { return localStorage.getItem(CK) === '1'; } catch (e) { return false; } };
       const shrink = file => new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
         im.onload = () => { const k = Math.min(1, 1568 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.85).split(',')[1]); };
         im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u; });
       const scroll = () => requestAnimationFrame(() => body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' }));
       const scans = new Map(); let sid = 0;
-      box.querySelector('.ai-cam').addEventListener('click', e => {
-        if (agreed()) return;
-        e.preventDefault(); box.classList.add('chatting');
+      // + 메뉴의 사진·카메라·파일: 처음 한 번은 사진이 AI로 보내진다는 걸 알리고 동의를 받아요
+      box.__pick = kind => {
+        want = kind; if (agreed()) { ins[kind].click(); return; }
+        box.classList.add('chatting');
         log.insertAdjacentHTML('beforeend', `<div class="ai-a"><b>사진으로 기록하기 📷</b><p>카드 결제 문자, 영수증, 은행·토스 거래내역 캡처를 올리면 AI가 읽어서 가계부에 한 번에 적어 드려요.</p><p class="ai-small">사진은 내용을 읽는 데만 쓰고 돈셈은 저장하지 않아요. 읽기는 미국 Anthropic의 AI(Claude)가 하며 사진이 그 서버로 보내져요. <a href="/privacy/#ai">자세히</a></p><div class="ai-btns"><button type="button" class="ai-ok" data-scan-agree>동의하고 사진 고르기</button></div></div>`); scroll();
-      });
+      };
       box.addEventListener('click', e => {
-        if (e.target.closest('[data-scan-agree]')) { try { localStorage.setItem(CK, '1'); } catch (er) { /* 괜찮아요 */ } e.target.closest('.ai-a').innerHTML = '<b>동의했어요 ✓</b><p>이제 사진을 골라 주세요.</p>'; cam.click(); }
+        if (e.target.closest('[data-scan-agree]')) { try { localStorage.setItem(CK, '1'); } catch (er) { /* 괜찮아요 */ } e.target.closest('.ai-a').innerHTML = '<b>동의했어요 ✓</b><p>이제 사진을 골라 주세요.</p>'; ins[want].click(); }
         const sv = e.target.closest('[data-scan-save]'); if (!sv) return;
         const rows = scans.get(sv.dataset.scanSave) || [], card = sv.closest('.ai-a'), on = [...card.querySelectorAll('input[data-i]')].filter(c => c.checked).map(c => rows[+c.dataset.i]);
         if (!on.length) { toast('적을 기록을 골라 주세요.'); return; }
@@ -4289,8 +4295,8 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
         try { localStorage.setItem('donsem:budget', JSON.stringify(bd)); } catch (er) { toast('이 브라우저에서는 저장할 수 없어요.'); return; }
         scans.delete(sv.dataset.scanSave); card.innerHTML = `<b>${on.length}건을 적었어요 ✓</b><a class="ai-go" href="/budget/">캘린더 보기 ›</a>`; gaEvent('semi_scan_save', { n: on.length });
       });
-      cam.addEventListener('change', async () => {
-        const files = [...cam.files].slice(0, 5); cam.value = ''; if (!files.length) return;
+      const onPick = async inp => {
+        const files = [...inp.files].slice(0, 5); inp.value = ''; if (!files.length) return;
         box.classList.add('chatting');
         log.insertAdjacentHTML('beforeend', `<div class="ai-q">📷 사진 ${files.length}장</div><div class="ai-a ai-thinking ai-searching"><img class="semi-lap" src="/img/semi-searching.png" width="52" height="52" alt=""><span>셈이가 사진을 읽고 있어요<i>.</i><i>.</i><i>.</i></span></div>`); scroll();
         const wait = log.lastElementChild, got = []; let err = '';
@@ -4308,7 +4314,8 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
         const id = 's' + (++sid); scans.set(id, rows);
         const sum = rows.filter(x => x.type === 'out').reduce((t, x) => t + x.amt, 0);
         log.insertAdjacentHTML('beforeend', `<div class="ai-a ai-did"><span class="ai-src">사진에서 찾았어요</span><b>${rows.length}건 · 지출 ${won(sum)}</b><ul class="ai-scan">${rows.map((x, i) => `<li><label><input type="checkbox" data-i="${i}" checked><span>${+x.date.slice(5, 7)}/${+x.date.slice(8)} ${esc(x.shop || x.cat)}</span><em>${x.type === 'in' ? '+' : '−'}${won(x.amt)}</em></label></li>`).join('')}</ul><div class="ai-btns"><button type="button" class="ai-ok" data-scan-save="${id}">고른 기록 가계부에 적기</button></div><p class="ai-small">틀린 줄은 체크를 빼 주세요. 누르기 전에는 아무것도 저장하지 않아요.${err ? ' (' + esc(err) + ')' : ''}</p></div>`); scroll();
-      });
+      };
+      Object.values(ins).forEach(inp => inp.addEventListener('change', () => onPick(inp)));
     }
     // 피클처럼: 보내도 자판은 그대로 열려 있고, 답이 자판 바로 위에 보여요
     box.querySelector('.ai-form').addEventListener('submit', e => { e.preventDefault(); const typing = document.activeElement === input; ask(input.value); input.value = ''; typed(); if (typing) input.focus({ preventScroll: true }); });
@@ -4336,7 +4343,17 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       const md = e.target.closest('[data-mem-del]'); if (md) { semiMemDel(md.dataset.memDel); const c = md.closest('.ai-a'); if (c) c.innerHTML = '<b>잊었어요.</b><p>마이 화면에서 셈이가 기억하는 것을 볼 수 있어요.</p>'; }
       if (e.target.closest('.ai-x')) close();
       if (e.target.closest('.ai-new')) { log.innerHTML = helloHtml(); box.classList.remove('chatting'); body.scrollTo({ top: 0 }); const ava = box.querySelector('.ai-ava img'); if (ava) ava.src = '/icons/semi-blink.svg'; }
-      if (e.target.closest('.ai-plus')) { close(); if (window.openQuickAdd) setTimeout(() => window.openQuickAdd(), 250); }
+      const menu = box.querySelector('.ai-menu'), plusB = box.querySelector('.ai-plus');
+      const shut = () => { menu.hidden = true; plusB.setAttribute('aria-expanded', 'false'); plusB.classList.remove('on'); };
+      if (e.target.closest('.ai-plus')) { const op = menu.hidden; menu.hidden = !op; plusB.setAttribute('aria-expanded', String(op)); plusB.classList.toggle('on', op); if (op) input.blur(); return; }
+      const pk = e.target.closest('[data-pick]');
+      if (pk) { shut(); const k = pk.dataset.pick;
+        if (k === 'apps') { box.classList.add('chatting'); const pOn = semiPushIsOn();
+          log.insertAdjacentHTML('beforeend', `<div class="ai-a ai-apps"><b>연결된 앱 및 서비스</b><ul><li><a href="/budget/"><span aria-hidden="true">📅</span><span>캘린더 · 가계부<small>셈이가 적은 기록이 여기에 쌓여요</small></span><em>연결됨</em></a></li><li><a href="/budget/#fixed"><span aria-hidden="true">🔁</span><span>고정지출<small>매달 빠져나가는 돈</small></span><em>연결됨</em></a></li><li>${pOn ? '<a href="/my/"><span aria-hidden="true">🔔</span><span>셈이 알림<small>중요한 돈 일정을 먼저 알려 드려요</small></span><em>켜짐</em></a>' : '<button type="button" data-semi-push><span aria-hidden="true">🔔</span><span>셈이 알림<small>중요한 돈 일정을 먼저 알려 드려요</small></span><em class="off">켜기</em></button>'}</li><li><a href="/my/"><span aria-hidden="true">💾</span><span>기록 백업 · 복원<small>기기를 바꿀 때 기록을 옮겨요</small></span><em class="off">마이</em></a></li></ul></div>`);
+          requestAnimationFrame(() => body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' })); }
+        else if (box.__pick) box.__pick(k);
+        return; }
+      if (!e.target.closest('.ai-menu')) shut();
     });
     box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     // 휴대폰 자판이 열려 있을 때: 자판 위 ∧∨✓ 막대에 가리지 않게 입력칸을 살짝 올리고, 아래 안내 문구는 잠깐 숨겨요

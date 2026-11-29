@@ -5017,3 +5017,24 @@ html body .ai-form { min-height: 58px; gap: 2px; padding: 7px 7px 7px 6px; borde
 .apt-gu a b { grid-area: n; font-size: 15px; } .apt-gu a span { grid-area: s; font-size: 12.5px; color: var(--muted); } .apt-gu a em { grid-area: p; font-style: normal; font-weight: 700; font-size: 14px; color: var(--blue); white-space: nowrap; }
 .apt-near { flex-wrap: wrap; }
 .ai-btns a.ai-ok { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 14px; font-size: 15px; font-weight: 700; text-decoration: none; }
+
+/* 11-29 셈이 입력창 2탄 (피클처럼): [+ 메뉴] [입력] [마이크] [보라 보내기]. 마이크는 늘 보통 아이콘, 보내기는 늘 보여요 */
+html body .ai-form.can-talk:not(.has-text) .ai-send, html body .ai-form .ai-send { display: grid; opacity: 1; }
+html body .ai-form.can-talk:not(.has-text) .ai-mic, html body .ai-form.can-talk.has-text .ai-mic:not(.on) { display: grid; width: 42px; height: 42px; background: none; color: var(--text); opacity: .78; }
+html body .ai-form.can-talk.has-text .ai-mic.on + .ai-send { display: grid; }
+.ai-form .ai-plus svg { transition: transform .2s; }
+.ai-form .ai-plus.on svg { transform: rotate(45deg); }
+.ai-menu { position: absolute; left: 14px; bottom: calc(100% - 4px); z-index: 5; min-width: 236px; padding: 8px; border-radius: 24px; background: color-mix(in srgb, var(--card, #fff) 88%, transparent); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 12px 40px rgba(0,0,0,.18), 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent); transform-origin: 20px 100%; animation: aiMenuIn .18s cubic-bezier(.2,.9,.3,1.2); }
+.ai-menu[hidden] { display: none; }
+.ai-menu button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 14px; border: 0; border-radius: 16px; background: none; color: var(--text); font: inherit; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer; }
+.ai-menu button svg { flex: none; opacity: .85; }
+.ai-menu button:active, .ai-menu button:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+@keyframes aiMenuIn { from { opacity: 0; transform: scale(.9) translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ai-menu { animation: none; } }
+.ai-apps ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.ai-apps li a, .ai-apps li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 2px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.ai-apps li + li { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.ai-apps li span:nth-child(2) { flex: 1; font-weight: 600; }
+.ai-apps small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.ai-apps em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--blue); }
+.ai-apps em.off { color: var(--muted); }
