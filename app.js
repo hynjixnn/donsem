@@ -1,3 +1,11 @@
+// ── 11-29 Google 애널리틱스 (Google 태그 GTM-WV9BTWCB): 모든 화면에서 한 번만 불러요. 테스트 서버(localhost)에서는 켜지 않아요 ──
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+(() => { if (!/(^|\.)doncalculator\.com$/.test(location.hostname) || document.getElementById('g-tag')) return;
+  gtag('js', new Date());
+  const s = document.createElement('script'); s.id = 'g-tag'; s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WV9BTWCB'; document.head.append(s); })();
+// 중요한 행동을 이벤트로 세요 (금액·글 내용은 보내지 않아요)
+const gaEvent = (name, p) => { try { gtag('event', name, Object.assign({ page: location.pathname }, p || {})); } catch (e) { /* 괜찮아요 */ } };
 // ── 돈셈 브랜드 글꼴: 로고·숫자는 Saira, 배너 큰 영문은 같은 집안의 Saira Stencil (크림처럼 사이트 전체가 한 목소리로) ──
 (() => { if (document.getElementById('f-brand')) return; const h = document.head;
   [['preconnect', 'https://fonts.googleapis.com'], ['preconnect', 'https://fonts.gstatic.com']].forEach(([r, u]) => { const l = document.createElement('link'); l.rel = r; l.href = u; if (u.includes('gstatic')) l.crossOrigin = ''; h.append(l); });
@@ -1256,7 +1264,8 @@ function addInsight(id) {
   const s = insights[id]();
   if (s) out.insertAdjacentHTML('beforeend', `<p class="insight"><b>한 줄 정리</b>${s}</p>`);
 }
-function runAll() { for (const id in calc) if (document.getElementById(id)) { calc[id](); addInsight(id); } afterRun(); }
+let gaCalced = false;
+function runAll(e) { for (const id in calc) if (document.getElementById(id)) { calc[id](); addInsight(id); } afterRun(); if (e && e.isTrusted && !gaCalced) { gaCalced = true; gaEvent('calculate'); } }
 
 // 입력할 때 콤마 자동 표시
 document.querySelectorAll('input[inputmode="numeric"]').forEach(el => {
@@ -3629,6 +3638,7 @@ async function semiPushOn() {
     if (!j.ok) return { ok: false, msg: j.message || '알림을 켜지 못했어요.' };
     localStorage.setItem(SEMI_PUSH_KEY, JSON.stringify({ on: 1, sig: '', day: '' }));
     semiPost('/push/semi-test', { endpoint: s.endpoint }).catch(() => {});
+    gaEvent('semi_push_on');
     return { ok: true, msg: '🔔 셈이 알림을 켰어요! 시험 알림을 보냈어요.' };
   } catch (e) { return { ok: false, msg: '이 브라우저에서는 알림을 켜지 못했어요.' }; }
 }
@@ -4108,6 +4118,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     const ask = async q => {
       q = q.trim(); if (!q) return;
       box.classList.add('chatting');
+      gaEvent('semi_ask', { agent: q.length > 26 ? 'multi' : 'quick' });
       { const d = new Date(); try { localStorage.setItem('donsem:semi-day', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`); } catch (e) { /* 괜찮아요 */ } } // 혜택·미션 「셈이에게 일 하나 맡기기」
       log.insertAdjacentHTML('beforeend', `<div class="ai-q">${esc(q)}</div>`);
       // 셈이가 생각하는 표정으로 잠깐 찾아보는 척해요 (바로 답이 튀어나오면 기계 같아서)
@@ -4166,6 +4177,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       // 정산 요청·초대: 휴대폰이면 카카오톡 등 공유 창이 뜨고, 컴퓨터면 링크를 복사해요
       const sh = e.target.closest('[data-share]'), inv = e.target.closest('.ai-inv');
       if (sh || inv) {
+        gaEvent('share', { method: sh ? 'split' : 'invite' });
         const url = sh ? sh.dataset.share : `${location.origin}/?semi=hi`, text = sh ? sh.dataset.st : '돈 계산·가계부를 말로 대신 해 주는 셈이 같이 쓰자! "커피 4500원 썼어"라고만 하면 알아서 적어 줘 🌱';
         if (navigator.share) navigator.share({ title: '돈셈 셈이', text, url }).catch(() => {});
         else if (navigator.clipboard) navigator.clipboard.writeText(`${text}\n${url}`).then(() => toast('링크를 복사했어요. 카카오톡에 붙여 넣어 보내세요.'), () => toast(url));
