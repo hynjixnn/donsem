@@ -777,8 +777,9 @@
       const out = $('mh-out'), raw = p.raw || {}, words = (raw.address_name || p.addr || '').split(/[\s,]+/), gu = words.find(w => LAWD[w]) || '', dong = gu && raw.address_name ? words[words.indexOf(gu) + 1] : '';
       if (!gu) { out.innerHTML = '<p class="re-tip">서울 아파트만 어림할 수 있어요.</p>'; return; }
       out.innerHTML = `<p class="re-empty semi-wait">${esc(p.name)} 실거래를 모으고 있어요</p>`;
-      const key = norm(p.name), all = (await Promise.all(yms(6).map(ym => month(gu, ym, 'trade')))).filter(Boolean).flat()
+      const key = norm(p.name), got = await Promise.all(yms(6).map(ym => month(gu, ym, 'trade'))), miss = got.filter(v => !v).length, all = got.filter(Boolean).flat()
         .filter(x => (!dong || x.dong === dong) && norm(x.apt).length > 1 && (norm(x.apt).includes(key) || key.includes(norm(x.apt)))).sort(byDate);
+      if (!all.length && miss) { out.innerHTML = `<p class="re-tip">국토교통부 실거래가 서버에서 자료를 받지 못했어요(6달 중 ${miss}달). 거래가 없는 게 아니라 연결 문제예요. 잠시 뒤 다시 찾아 주세요.</p>`; return; }
       if (!all.length) { out.innerHTML = `<p class="re-tip">${esc(p.name)}의 최근 6달 매매 신고를 찾지 못했어요. 거래가 없었거나 국토부 자료의 단지 이름이 달라서일 수 있어요.</p>`; return; }
       const areas = {}; all.forEach(x => { const a = Math.round(x.area); areas[a] = (areas[a] || 0) + 1; });
       cur = { p, all, areas }; area = +Object.entries(areas).sort((a, b) => b[1] - a[1])[0][0]; // 거래가 가장 많은 면적부터

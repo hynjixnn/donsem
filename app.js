@@ -3891,7 +3891,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       fr.src = c.path + '?' + qs.toString(); document.body.append(fr);
     });
   }
-  const STEP_SAY = { find_calculator: '맞는 계산기를 찾는 중', calculate: '돈셈 계산기로 계산하는 중', get_overview: '내 돈 현황을 보는 중', get_records: '가계부를 살펴보는 중', find_redev: '재건축 자료를 찾는 중', get_schedule: '돈 달력을 확인하는 중', search_guides: '매거진을 찾아보는 중' };
+  const STEP_SAY = { find_calculator: '맞는 계산기를 찾는 중', calculate: '돈셈 계산기로 계산하는 중', get_overview: '내 돈 현황을 보는 중', get_records: '가계부를 살펴보는 중', find_redev: '재건축 자료를 찾는 중', find_apt_price: '국토부 실거래가를 찾는 중', get_schedule: '돈 달력을 확인하는 중', search_guides: '매거진을 찾아보는 중' };
   const WROTE = '사용자 화면에 확인 카드를 띄웠어요. 아직 저장 전이에요. 저장됐다고 말하지 말고 확인 버튼을 눌러 달라고 짧게 안내해 주세요.';
   // 확인 버튼을 누르면 셈이 기억(hist)에 「저장 완료」를 남겨서, 다음 대답에서 헷갈리지 않게 해요
   const saved = (job, what) => () => { const out = job(); setTimeout(() => semiPushSync(true).catch(() => {}), 300); const h = hist[hist.length - 1]; if (h && h.role === 'assistant') h.content = (h.content + `\n(사용자가 확인을 눌러 저장 완료: ${what})`).slice(-1800); return out; };
@@ -3941,6 +3941,21 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       let l = es.filter(e => (!a.from || e.date >= a.from) && (!a.to || e.date <= a.to) && (!a.type || e.type === a.type) && (!a.cat || String(e.cat).includes(a.cat)) && (!q || String(e.memo || '').includes(q) || String(e.cat).includes(q)));
       const sum = t => l.filter(e => e.type === t).reduce((s, e) => s + e.amt, 0);
       return { count: l.length, spent: sum('out'), income: sum('in'), byCat: sumBy(l.filter(e => e.type === 'out')), items: l.slice(-40).map(e => ({ id: e.id, date: e.date, type: e.type, cat: e.cat, amt: e.amt, memo: e.memo || '', fixed: String(e.id).startsWith('fx-') || undefined })) };
+    }
+    if (name === 'find_apt_price') { // 서울 아파트 최근 6달 매매 실거래 (돈셈 집 시세와 같은 자료)
+      const LW = { 종로구: 11110, 중구: 11140, 용산구: 11170, 성동구: 11200, 광진구: 11215, 동대문구: 11230, 중랑구: 11260, 성북구: 11290, 강북구: 11305, 도봉구: 11320, 노원구: 11350, 은평구: 11380, 서대문구: 11410, 마포구: 11440, 양천구: 11470, 강서구: 11500, 구로구: 11530, 금천구: 11545, 영등포구: 11560, 동작구: 11590, 관악구: 11620, 서초구: 11650, 강남구: 11680, 송파구: 11710, 강동구: 11740 };
+      const gu = Object.keys(LW).find(g => String(a.gu || '').replace(/\s/g, '').startsWith(g.replace(/구$/, '')));
+      if (!gu) return '서울 25개 구 중 하나(gu)를 정확히 알려 줘야 해요. 서울 밖 아파트는 아직 찾을 수 없어요.';
+      const nm = v => String(v || '').replace(/\(.*?\)|\s|아파트|APT/gi, ''), key = nm(a.name), n = new Date(), yms = [];
+      for (let i = 0; i < 6; i++) { const d = new Date(n.getFullYear(), n.getMonth() - i, 1); yms.push(`${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`); }
+      const got = await Promise.all(yms.map(ym => fetch(`${COUNTER_URL}/apt?lawd=${LW[gu]}&ym=${ym}`).then(r => r.ok ? r.json() : null).catch(() => null)));
+      const miss = got.filter(x => !x || !x.items).length;
+      const rows = got.filter(x => x && x.items).flatMap(x => x.items).filter(x => { const k = nm(x.apt); return k.length > 1 && key.length > 1 && (k.includes(key) || key.includes(k)); }).sort((p, q) => (q.y * 1e4 + q.m * 100 + q.d) - (p.y * 1e4 + p.m * 100 + p.d));
+      cards.links.push(['/real-estate/#mh-q', '집 시세 자세히 보기']);
+      if (!rows.length) return `${gu} ${a.name}: 최근 6달(${yms[5]}~${yms[0]}) 매매 신고가 없어요${miss ? ` (국토부 서버 문제로 ${miss}달은 못 받았어요)` : ''}. 단지 이름이 국토부 자료와 다를 수도 있어요.`;
+      const by = {}; rows.forEach(x => { const ar = Math.round(x.area); (by[ar] = by[ar] || []).push(x); });
+      const eok = v => v >= 10000 ? `${Math.floor(v / 10000)}억${v % 10000 ? ' ' + (v % 10000).toLocaleString() + '만' : ''}원` : `${v.toLocaleString()}만원`;
+      return `${gu} ${rows[0].apt} 최근 6달 매매 실거래 ${rows.length}건 (국토교통부 신고, 전용면적별, 최신순):\n` + Object.entries(by).sort((p, q) => q[1].length - p[1].length).slice(0, 5).map(([ar, xs]) => `전용 ${ar}㎡: ` + xs.slice(0, 4).map(x => `${x.y}.${x.m}.${x.d} ${x.floor}층 ${eok(x.amt)}`).join(', ')).join('\n') + (miss ? `\n(국토부 서버 문제로 ${miss}달 자료는 못 받았어요)` : '') + '\n호가가 아니라 실제 신고된 거래가예요. 신고는 계약 후 30일 안에 해서 최근 달은 더 늘 수 있어요.';
     }
     if (name === 'find_redev') {
       [rz, rn] = await Promise.all([rz || getJ('/redev-seoul.json'), rn || getJ('/redev-news.json')]);
