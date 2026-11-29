@@ -3857,7 +3857,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       if (N < 2 || N > 50 || !tot) return null;
       const per = Math.ceil(tot / N / 10) * 10, memo = memoOf(t.replace(ppl[0], ' ').replace(/나눠줘|나눠|나누기|더치페이|더치|엔빵|n빵|정산|1인당|각자/gi, '')) || '더치페이';
       const url = `${location.origin}/?split=${tot}&n=${N}&w=${encodeURIComponent(memo)}`;
-      return { face: 'happy', html: `<span class="ai-src">대신 나눴어요</span><b>${won(tot)}을 ${N}명이 나누면 1인당 ${won(per)}이에요</b><p>10원 단위로 올려서, 다 모으면 ${won(per * N - tot)}이 남아요.</p><div class="ai-btns"><button type="button" class="ai-ok" data-share="${esc(url)}" data-st="${esc(`[돈셈 정산] ${memo} 1인당 ${won(per)} 보내 줘!`)}">친구들에게 정산 요청 보내기</button></div>` };
+      return { face: 'happy', html: `<span class="ai-src">대신 나눴어요</span><b>${won(tot)}을 ${N}명이 나누면 1인당 ${won(per)}이에요</b><p>${per * N > tot ? `10원 단위로 올려서, 다 모으면 ${won(per * N - tot)}이 남아요.` : '딱 나누어떨어져요. 남는 돈 없이 정산돼요.'}</p><div class="ai-btns"><button type="button" class="ai-ok" data-share="${esc(url)}" data-st="${esc(`[돈셈 정산] ${memo} 1인당 ${won(per)} 보내 줘!`)}">친구들에게 정산 요청 보내기</button></div>` };
     }
     if (!amt || amt > 1e11) return null;
     // 예산 정하기: 부탁하면 셈이가 바로 정해요 (되돌리기 쉬워서 확인 버튼 없이)

@@ -5038,3 +5038,6 @@ html body .ai-form.can-talk.has-text .ai-mic.on + .ai-send { display: grid; }
 .ai-apps small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
 .ai-apps em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--blue); }
 .ai-apps em.off { color: var(--muted); }
+
+/* 11-29: 「지난달보다 582,300원 덜 쓰는 중」이 휴대폰에서 「덜 쓰…」로 잘렸어요 → 두 줄까지 보여요 */
+html body .cal-pace b { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; line-height: 1.35; }
