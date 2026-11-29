@@ -5052,3 +5052,9 @@ html body .cal-pace b { white-space: normal; overflow: visible; text-overflow: c
 :root[data-theme="dark"] .ye-verify > b { color: #B69AD8; }
 .ye-trust { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
 .ye-trust a { color: #7040A1; font-weight: 700; text-decoration: none; }
+.ye-share { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 0; padding: 14px 16px; border-radius: 16px; background: var(--soft, #f5f5f7); font-weight: 600; }
+.ye-dday { display: block; margin: 12px 0; padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, #fff4e8, #ffe7d6); color: #191f28; text-decoration: none; border: 1px solid #ffd7b8; }
+.ye-dday b { display: block; font-size: 16px; color: #c2410c; }
+.ye-dday span { display: block; margin-top: 3px; font-size: 13.5px; color: #6b4a33; }
+:root[data-theme="dark"] .ye-dday { background: #2a1d14; border-color: #5a3a22; color: #f1e6dc; }
+:root[data-theme="dark"] .ye-dday b { color: #fdba74; } :root[data-theme="dark"] .ye-dday span { color: #d6bfae; }
