@@ -3789,6 +3789,22 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   const pend = new Map(); let pid = 0;
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const confirmCard = (title, rows, job, okLabel) => { const id = 'p' + (++pid); pend.set(id, job); return `<b>${title}</b><dl class="ai-do">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><div class="ai-btns"><button type="button" class="ai-ok" data-ok="${id}">${okLabel}</button><button type="button" class="ai-no" data-no="${id}">취소</button></div><p class="ai-small">확인을 누르기 전에는 아무것도 저장하지 않아요.</p>`; };
+  // 가계부에 바로 적기 (확인 버튼 없이) + 되돌리기
+  function recNow(type, cat, amt, date, memo) {
+    let b; try { b = JSON.parse(localStorage.getItem('donsem:budget')); } catch (e) { b = null; }
+    if (!b || !Array.isArray(b.entries)) b = { entries: [], budget: (b && b.budget) || 0 };
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    b.entries.push({ id, type, cat, amt, date, memo });
+    try { localStorage.setItem('donsem:budget', JSON.stringify(b)); } catch (e) { return null; }
+    const ym = date.slice(0, 7), mon = withFixed(b.entries).filter(e => e.type === 'out' && e.date.startsWith(ym)).reduce((x, e) => x + e.amt, 0);
+    return `<span class="ai-src">대신 적었어요</span><b>${type === 'in' ? '수입' : esc(cat)} ${type === 'in' ? '+' : '−'}${won(amt)} 적었어요 ✓</b><p>${+date.slice(5, 7)}월 ${+date.slice(8)}일${memo ? ` · ${esc(memo)}` : ''}${type === 'in' ? ` · ${esc(cat)}` : ''}. ${type === 'out' ? `이번 달 지출은 지금까지 ${won(mon)}이에요.${b.budget > 0 ? ` 예산이 ${won(Math.max(0, b.budget - mon))} 남았어요.` : ''}` : ''}</p><div class="ai-btns"><a class="ai-ok" href="/budget/">캘린더 보기</a><button type="button" class="ai-no" data-undo-rec="${id}">되돌리기</button></div>`;
+  }
+  document.addEventListener('click', e => {
+    const u = e.target.closest('[data-undo-rec]'); if (!u) return;
+    let b; try { b = JSON.parse(localStorage.getItem('donsem:budget')); } catch (er) { b = null; }
+    if (b && Array.isArray(b.entries)) { b.entries = b.entries.filter(x => x.id !== u.dataset.undoRec); try { localStorage.setItem('donsem:budget', JSON.stringify(b)); } catch (er) { /* 괜찮아요 */ } }
+    const card = u.closest('.ai-a') || u.parentElement; if (card) card.innerHTML = '<b>되돌렸어요. 기록을 지웠어요.</b>';
+  });
   function act(q) {
     const t = korNum(q.replace(/\s+/g, ' ').trim()), amt = money(t);
     // ① 실수령액: "연봉 4천 실수령" "월급 300 세후"
@@ -3843,14 +3859,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       const type = inc ? 'in' : 'out', cat = inc ? (/월급|급여|상여|보너스/.test(t) ? '월급' : /용돈/.test(t) ? '용돈' : /이자|배당/.test(t) ? '이자·배당' : '부수입') : catOf(t);
       const date = /어제/.test(t) ? (() => { const d = new Date(Date.now() - 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })() : today();
       const memo = memoOf(t);
-      return { face: 'default', html: confirmCard(`가계부에 ${inc ? '수입으로' : ''} 적을까요?`, [['날짜', `${+date.slice(5, 7)}월 ${+date.slice(8)}일`], ['금액', `${inc ? '+' : '−'}${won(amt)}`], ['분류', cat], ...(memo ? [['메모', esc(memo)]] : [])], () => {
-        let b; try { b = JSON.parse(localStorage.getItem('donsem:budget')); } catch (e) { b = null; }
-        if (!b || !Array.isArray(b.entries)) b = { entries: [], budget: (b && b.budget) || 0 };
-        b.entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type, cat, amt, date, memo });
-        localStorage.setItem('donsem:budget', JSON.stringify(b));
-        const ym = date.slice(0, 7), mon = withFixed(b.entries).filter(e => e.type === 'out' && e.date.startsWith(ym)).reduce((s, e) => s + e.amt, 0);
-        return `<b>적었어요 ✓</b><p>${type === 'out' ? `이번 달 지출은 지금까지 ${won(mon)}이에요.${b.budget > 0 ? ` 예산이 ${won(Math.max(0, b.budget - mon))} 남았어요.` : ''}` : '수입으로 적었어요.'}</p><a class="ai-go" href="/budget/">캘린더 보기 ›</a>`;
-      }, '적기') };
+      const h = recNow(type, cat, amt, date, memo); return h ? { face: 'happy', html: h } : null;
     }
     return null;
   }
@@ -4000,6 +4009,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     if (name === 'add_record') {
       if (!(amt > 0 && amt < MAX_REC)) return '금액이 이상해요. 다시 확인해 주세요.';
       const type = a.type === 'in' ? 'in' : 'out', cat = (type === 'in' ? CATS_IN : CATS_OUT).includes(a.cat) ? a.cat : (type === 'in' ? '기타' : catOf(memo)), date = OK_DATE(a.date) && a.date <= ISO(new Date()) ? a.date : today();
+      if (allowWrite) { const h = recNow(type, cat, amt, date, memo); if (h) { cards.push(h); return `저장 완료: 가계부에 ${date} ${cat} ${amt}원을 적었어요. 화면에 되돌리기 버튼이 있어요. "적었어요"라고 짧게 알려 주세요.`; } }
       cards.push(confirmCard(`가계부에 ${type === 'in' ? '수입으로 ' : ''}적을까요?`, [['날짜', `${+date.slice(5, 7)}월 ${+date.slice(8)}일`], ['금액', `${type === 'in' ? '+' : '−'}${won(amt)}`], ['분류', esc(cat)], ...(memo ? [['메모', esc(memo)]] : [])], saved(() => {
         let b = RD('donsem:budget'); if (!b || !Array.isArray(b.entries)) b = { entries: [], budget: (b && b.budget) || 0 };
         b.entries.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type, cat, amt, date, memo }); localStorage.setItem('donsem:budget', JSON.stringify(b));

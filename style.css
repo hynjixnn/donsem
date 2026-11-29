@@ -4999,3 +4999,21 @@ html body .ai-form { min-height: 58px; gap: 2px; padding: 7px 7px 7px 6px; borde
 .ai-form:not(.has-text) .ai-send { opacity: .45; }
 .ai-form.can-talk:not(.has-text) .ai-send, .ai-form.has-text .ai-send { opacity: 1; }
 .ai-form.can-talk .ai-mic.on { width: 44px; height: 44px; opacity: 1; background: #e5484d; color: #fff; }
+
+/* 11-29 아파트 실거래가 페이지 (/apt/) */
+.apt-page .apt-big b { font-size: clamp(28px, 7vw, 40px); }
+.apt-calcs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0 6px; }
+@media (min-width: 761px) { .apt-calcs { grid-template-columns: repeat(4, 1fr); } }
+.apt-calcs a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); color: var(--text); text-decoration: none; }
+.apt-calcs a b { font-size: 15px; } .apt-calcs a span { font-size: 13px; color: var(--muted); }
+.apt-tbl td small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+.apt-list { list-style: none; margin: 8px 0; padding: 0; }
+.apt-list li { display: grid; grid-template-columns: 86px 1fr auto; gap: 8px; align-items: center; padding: 10px 2px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); font-size: 14px; }
+.apt-list li span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.apt-list li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.apt-gu { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+@media (min-width: 761px) { .apt-gu { grid-template-columns: repeat(2, 1fr); } }
+.apt-gu a { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "n p" "s p"; gap: 2px 10px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); color: var(--text); text-decoration: none; }
+.apt-gu a b { grid-area: n; font-size: 15px; } .apt-gu a span { grid-area: s; font-size: 12.5px; color: var(--muted); } .apt-gu a em { grid-area: p; font-style: normal; font-weight: 700; font-size: 14px; color: var(--blue); white-space: nowrap; }
+.apt-near { flex-wrap: wrap; }
+.ai-btns a.ai-ok { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 14px; font-size: 15px; font-weight: 700; text-decoration: none; }
