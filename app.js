@@ -3813,6 +3813,17 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       return { face: 'happy', html: `<span class="ai-src">대신 나눴어요</span><b>${won(tot)}을 ${N}명이 나누면 1인당 ${won(per)}이에요</b><p>10원 단위로 올려서, 다 모으면 ${won(per * N - tot)}이 남아요.</p><div class="ai-btns"><button type="button" class="ai-ok" data-share="${esc(url)}" data-st="${esc(`[돈셈 정산] ${memo} 1인당 ${won(per)} 보내 줘!`)}">친구들에게 정산 요청 보내기</button></div>` };
     }
     if (!amt || amt > 1e11) return null;
+    // 예산 정하기: 부탁하면 셈이가 바로 정해요 (되돌리기 쉬워서 확인 버튼 없이)
+    if (/예산/.test(t) && /정해|설정|잡아|으로|로 해|바꿔|변경/.test(t) && !/\?|얼마|남았|추천/.test(t)) {
+      if (amt < 10000) return null;
+      let b; try { b = JSON.parse(localStorage.getItem('donsem:budget')); } catch (e) { b = null; }
+      if (!b || !Array.isArray(b.entries)) b = { entries: [], budget: 0 };
+      const old = +b.budget || 0; b.budget = amt;
+      try { localStorage.setItem('donsem:budget', JSON.stringify(b)); } catch (e) { return null; }
+      const n = new Date(), ym = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`, used = withFixed(b.entries).filter(e => e.type === 'out' && e.date.startsWith(ym)).reduce((x, e) => x + e.amt, 0);
+      const left = Math.max(0, new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() - n.getDate() + 1);
+      return { face: 'happy', html: `<span class="ai-src">대신 정했어요</span><b>이번 달 예산을 ${won(amt)}으로 정했어요 ✓</b><p>${old ? `(전에는 ${won(old)}이었어요) ` : ''}지금까지 ${won(used)}을 써서 ${used <= amt ? `${won(amt - used)} 남았어요. 남은 ${left}일 동안 하루 ${won(Math.floor((amt - used) / left / 100) * 100)}씩 쓰면 딱 맞아요.` : `벌써 ${won(used - amt)} 넘었어요.`} 80%를 넘으면 셈이가 알려 드릴게요.</p><a class="ai-go" href="/budget/">캘린더에서 보기 ›</a>` };
+    }
     // ③ 고정지출 등록: "월세 50만 매달 25일" "넷플릭스 13500원 매월 3일"
     const day = t.match(/(\d{1,2})\s*일/);
     if (/매달|매월|고정|달마다|정기/.test(t) && day && +day[1] >= 1 && +day[1] <= 31) {
@@ -4014,6 +4025,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     }
     if (name === 'set_budget') {
       if (!(amt >= 10000 && amt < MAX_REC)) return '예산 금액이 이상해요.';
+      if (allowWrite) { let b = RD('donsem:budget'); if (!b || !Array.isArray(b.entries)) b = { entries: [] }; b.budget = amt; localStorage.setItem('donsem:budget', JSON.stringify(b)); cards.push(`<a class="ai-go" href="/budget/">캘린더에서 보기 ›</a>`); return `저장 완료: 한 달 예산을 ${amt}원으로 정했어요. "정했어요"라고 알려 주세요.`; }
       cards.push(confirmCard('한 달 예산을 이렇게 정할까요?', [['한 달 예산', won(amt)]], saved(() => { let b = RD('donsem:budget'); if (!b || !Array.isArray(b.entries)) b = { entries: [] }; b.budget = amt; localStorage.setItem('donsem:budget', JSON.stringify(b)); return '<b>예산을 정했어요 ✓</b><a class="ai-go" href="/budget/">캘린더 보기 ›</a>'; }, `한 달 예산 ${amt}원`), '정하기')); return WROTE;
     }
     if (name === 'save_zone') {
