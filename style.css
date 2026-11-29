@@ -5041,3 +5041,14 @@ html body .ai-form.can-talk.has-text .ai-mic.on + .ai-send { display: grid; }
 
 /* 11-29: 「지난달보다 582,300원 덜 쓰는 중」이 휴대폰에서 「덜 쓰…」로 잘렸어요 → 두 줄까지 보여요 */
 html body .cal-pace b { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; line-height: 1.35; }
+
+/* 11-30 연말정산 정확성 검증 상자 */
+.ye-verify { margin: 18px 0 8px; padding: 18px 18px 14px; border-radius: 18px; background: color-mix(in srgb, #7040A1 7%, var(--card, #fff)); border: 1px solid color-mix(in srgb, #7040A1 22%, transparent); font-size: 14px; line-height: 1.6; }
+.ye-verify > b { display: block; font-size: 16px; color: #7040A1; margin-bottom: 6px; }
+.ye-verify p { margin: 6px 0; }
+.ye-verify ul { margin: 4px 0 6px 18px; padding: 0; }
+.ye-verify li { margin: 3px 0; }
+.ye-verify .ye-priv { margin-top: 10px; padding-top: 10px; border-top: 1px dashed color-mix(in srgb, #7040A1 25%, transparent); font-weight: 700; }
+:root[data-theme="dark"] .ye-verify > b { color: #B69AD8; }
+.ye-trust { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+.ye-trust a { color: #7040A1; font-weight: 700; text-decoration: none; }

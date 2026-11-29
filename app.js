@@ -223,6 +223,8 @@ const INS_Y27 = { pension: 0.05, penMin: 410000, penMax: 6590000, health: 0.0359
 const INS_2026 = Y27 ? INS_Y27 : INS_Y26; // 지금 받는 월급에 쓰는 요율
 // 연말정산은 지난해 소득을 정산해요: 2027년 1~2월에 하는 연말정산도 2026년 요율로 계산해야 해요 (2027년 귀속은 2027년 가을에 바꾸기)
 const INS_YEAR_END = INS_Y26;
+// 연말정산(2026년 귀속)은 1년 전체 국민연금을 더해요: 1~6월은 기준소득월액 상한 637만·하한 40만(2025.7~2026.6), 7~12월은 659만·41만
+const INS_Y26_H1 = { ...INS_Y26, penMin: 400000, penMax: 6370000 };
 const floor10 = n => Math.floor((n + 1e-6) / 10) * 10; // 2,800,000 × 0.009 = 25,199.99… 같은 소수점 오차를 막아요
 let taxRows;
 function tableTax(pay, fam) {
@@ -341,13 +343,15 @@ const TAX_BRACKETS = [[14e6, 0.06, 0], [5e7, 0.15, 1.26e6], [8.8e7, 0.24, 5.76e6
 const incomeTaxOf = tb => { const [, r, d] = TAX_BRACKETS.find(b => tb <= b[0]); return Math.max(0, tb * r - d); };
 function yearEndTax(o) { // o: pay, fam, kids, credit, debit, pension, rent, med, ins
   const Y = o.pay, month = Y / 12, ins4 = takeHome(month, 0, o.fam, o.kids, 1, 0, INS_YEAR_END);
-  const npsYear = ins4.pension * 12, hiYear = (ins4.health + ins4.care + ins4.job) * 12; // 국민연금, 건강·장기요양·고용보험료
+  const npsYear = takeHome(month, 0, o.fam, o.kids, 1, 0, INS_Y26_H1).pension * 6 + ins4.pension * 6, hiYear = (ins4.health + ins4.care + ins4.job) * 12; // 국민연금, 건강·장기요양·고용보험료
   // 신용카드 등: 총급여의 25%를 넘게 쓴 돈부터, 신용카드를 먼저 채운 걸로 보고 신용 15% · 체크·현금 30%
   const th = Y * 0.25, overCredit = Math.max(0, o.credit - th), overDebit = Math.max(0, o.debit - Math.max(0, th - o.credit));
-  const cardLimit = Y <= 7e7 ? 3e6 + Math.min(o.kids, 2) * 5e5 : 2.5e6 + Math.min(o.kids, 2) * 2.5e5;
+  // 카드 공제 한도는 20세 이하 자녀 수로 늘어요 (9세 이상 + 8세 이하 자녀, 2명까지)
+  const cardKids = Math.min(o.kids + (o.young || 0), 2), cardLimit = Y <= 7e7 ? 3e6 + cardKids * 5e5 : 2.5e6 + cardKids * 2.5e5;
   const card = Math.min(overCredit * 0.15 + overDebit * 0.3, cardLimit);
   const base = Y - earnedDed(Y) - 1.5e6 * o.fam - npsYear - card;
-  const kidCredit = o.kids <= 0 ? 0 : o.kids === 1 ? 25e4 : 55e4 + (o.kids - 2) * 40e4;
+  const kidCredit = o.kids <= 0 ? 0 : o.kids === 1 ? 25e4 : 55e4 + (o.kids - 2) * 40e4; // 2026년 귀속: 만 9세 이상(2017년 이전 출생) 자녀만
+  const wedCredit = o.wed ? 5e5 : 0; // 결혼세액공제: 2024~2026년 혼인신고, 평생 1번 50만 원
   const pensionCredit = Math.min(o.pension, 9e6) * (Y <= 5.5e7 ? 0.15 : 0.12);
   // extra: 교육비·기부금처럼 표준세액공제 대신 받는 다른 특별세액공제 (Pro 간소화 PDF에서 넘겨줘요, 없으면 0)
   const special = Math.min(o.ins, 1e6) * 0.12 + Math.max(0, o.med - Y * 0.03) * 0.15 + (Y <= 8e7 ? Math.min(o.rent, 1e7) * (Y <= 5.5e7 ? 0.17 : 0.15) : 0) + (+o.extra || 0);
@@ -355,15 +359,15 @@ function yearEndTax(o) { // o: pay, fam, kids, credit, debit, pension, rent, med
   const settle = (tb, extra) => {
     const calc = incomeTaxOf(Math.max(0, tb));
     const work = Math.min(calc <= 1.3e6 ? calc * 0.55 : 715000 + (calc - 1.3e6) * 0.3, workLimit);
-    return floor10(Math.max(0, calc - work - kidCredit - pensionCredit - extra));
+    return floor10(Math.max(0, calc - work - kidCredit - pensionCredit - wedCredit - extra));
   };
   // 보험료·의료비·월세 공제를 받는 쪽과, 대신 표준세액공제 13만 원을 받는 쪽 중 세금이 적은 쪽으로 정산돼요
   const tax = Math.min(settle(base - hiYear, special), settle(base, 13e4));
-  return { tax, card, th, kidCredit, pensionCredit, special };
+  return { tax, card, th, kidCredit, pensionCredit, special, wedCredit };
 }
 function yearEndInput() {
-  const kids = Math.max(0, Math.round(val('ys_kids')));
-  return { pay: val('ys_pay'), fam: Math.max(1, Math.round(val('ys_fam')), kids + 1), kids, credit: val('ys_credit'), debit: val('ys_debit'), pension: val('ys_pension'), rent: val('ys_rent'), med: val('ys_med'), ins: val('ys_ins') };
+  const kids = Math.max(0, Math.round(val('ys_kids'))), young = document.querySelector('input[data-k="ys_young"]') ? Math.max(0, Math.round(val('ys_young'))) : 0;
+  return { young, wed: document.querySelector('.seg[data-k="ys_wed"]') ? seg('ys_wed') === '1' : false, pay: val('ys_pay'), fam: Math.max(1, Math.round(val('ys_fam')), kids + young + 1), kids, credit: val('ys_credit'), debit: val('ys_debit'), pension: val('ys_pension'), rent: val('ys_rent'), med: val('ys_med'), ins: val('ys_ins') };
 }
 function yearEnd() {
   const out = document.getElementById('ys_out'), o = yearEndInput();
@@ -374,7 +378,8 @@ function yearEnd() {
   const paid = guessed ? Math.max(0, floor10(tableTax(o.pay / 12, Math.min(o.fam, 11)) - kidCut)) * 12 : val('ys_paid');
   const r = yearEndTax(o), paidAll = paid + floor10(paid * 0.1), taxAll = r.tax + floor10(r.tax * 0.1), diff = paidAll - taxAll;
   out.innerHTML = `<div>${diff >= 0 ? '예상 환급액 (지방소득세 포함)' : '더 낼 세금 (지방소득세 포함)'}</div><div class="big">${won(Math.abs(diff))}</div>` +
-    rows([[`이미 낸 세금${guessed ? ' (추정)' : ''}`, won(paidAll)], ['실제 낼 세금', won(taxAll)], ['신용카드 등 소득공제', won(r.card)], ['연금저축·IRP 세액공제', won(r.pensionCredit)], ['자녀 세액공제', won(r.kidCredit)], ['보험료·의료비·월세 세액공제', won(r.special)]]) +
+    rows([[`이미 낸 세금${guessed ? ' (추정)' : ''}`, won(paidAll)], ['실제 낼 세금', won(taxAll)], ['신용카드 등 소득공제', won(r.card)], ['연금저축·IRP 세액공제', won(r.pensionCredit)], ['자녀 세액공제', won(r.kidCredit)], ...(r.wedCredit ? [['결혼 세액공제', won(r.wedCredit)]] : []), ['보험료·의료비·월세 세액공제', won(r.special)]]) +
+    `<p class="ye-trust"><a href="#verify">✓ 22가지 사례로 정확성 검증</a> · 🔒 이 기기 안에서만 계산해요</p>` +
     (guessed ? '<p style="font-size:12px;color:var(--muted);margin:10px 0 0">이미 낸 세금을 비워 둬서, 매달 국세청 간이세액표대로 뗐다고 보고 추정했어요. 급여명세서의 소득세 × 12를 넣으면 더 정확해요.</p>' : '');
 }
 
