@@ -13,455 +13,310 @@
 <meta property="og:site_name" content="돈셈">
 <meta property="og:image" content="https://doncalculator.com/og/about.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0a10">
+<meta name="theme-color" content="#f4efff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:ital,wght@0,700;1,900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" as="image" href="/img/semi/happy.png">
 <style>
-:root{--p:#7040A1;--p2:#8B5CC9;--p3:#B69AD8;--ink:#191f28;--mut:#6b7684;--line:#eceef2;--soft:#f5f5f7;
---f:'Pretendard Variable',Pretendard,-apple-system,system-ui,sans-serif;--st:'Saira Stencil One','Saira',sans-serif;}
+/* 11-29: 피클·애플 소개 페이지처럼 — 큰 그림, 크고 단순한 글씨, 스크롤에 따라 움직이는 장면 */
+:root{--p:#7040A1;--p2:#8B5CC9;--p3:#B69AD8;--ink:#111014;--mut:#6e6b78;--line:#ecebf1;--bg:#fbfaff;
+--f:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--st:'Saira Stencil One',var(--f);}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:#0b0a10}
-body{font-family:var(--f);color:var(--ink);background:#0b0a10;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{background:var(--bg)}
+body{font-family:var(--f);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden;word-break:keep-all}
 a{color:inherit;text-decoration:none}
-img{display:block}
-/* 위 막대 */
-.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 max(16px,env(safe-area-inset-left));
-  background:rgba(11,10,16,.55);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);color:#fff;transition:background .4s,color .4s}
-.top.lt{background:rgba(245,245,247,.72);color:var(--ink)}
-.lg{display:block;width:118px;height:21px;background:currentColor;-webkit-mask:url(/logo-donsam.png) left center/contain no-repeat;mask:url(/logo-donsam.png) left center/contain no-repeat}
-.skip{font-size:13px;font-weight:600;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.14)}
-.top.lt .skip{background:#fff;box-shadow:0 0 0 1px var(--line)}
-/* 고정 장면 공통 */
-.pin{position:relative}
-.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-/* 1. 첫 화면 */
-#hero{height:230vh;background:#0b0a10}
-#hero .stick{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff}
-.glow{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;
-  background:radial-gradient(circle,rgba(139,92,201,.55) 0,rgba(112,64,161,.18) 38%,transparent 66%);pointer-events:none}
-.h-kick{font:700 13px/1 'Saira',sans-serif;letter-spacing:.32em;color:var(--p3);margin-bottom:18px}
-.h-big{font-family:var(--st);font-weight:400;font-size:clamp(52px,11vw,148px);line-height:.9;letter-spacing:.01em}
-.h-big span{display:block}
-.h-sub{margin-top:22px;font-size:clamp(17px,2.2vw,22px);font-weight:600;color:rgba(255,255,255,.72)}
-.h-semi{position:relative;width:clamp(150px,22vw,230px);margin-bottom:26px;will-change:transform;filter:drop-shadow(0 30px 60px rgba(112,64,161,.55))}
-.h-semi img{width:100%;height:auto}
-.cue{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.12em;color:rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;gap:8px}
-.cue i{width:1px;height:30px;background:linear-gradient(#fff,transparent);animation:cue 1.6s ease-in-out infinite}
-@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.wipe{position:absolute;inset:0;background:var(--soft);opacity:0;pointer-events:none}
-/* 2. 휴대폰 이야기 */
-#story{height:560vh;background:var(--soft)}
-#story .stick{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7vw;max-width:1100px;margin:0 auto;padding:0 40px}
-.beats{list-style:none;position:relative;height:300px}
-.beats li{position:absolute;left:0;right:0;top:50%;opacity:0;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1);transform:translateY(-35%)}
-.beats li.on{opacity:1;transform:translateY(-50%)}
-.beats h2{font-size:clamp(30px,4vw,52px)!important}
-.beats em{display:block;font:400 14px/1 var(--st);letter-spacing:.14em;color:var(--p);margin-bottom:10px}
-.beats h2{font-size:clamp(26px,3.3vw,40px);line-height:1.22;letter-spacing:-.02em;font-weight:800}
-.beats p{margin-top:10px;font-size:17px;line-height:1.55;color:var(--mut);max-width:400px}
-.prog{position:absolute;left:40px;right:40px;bottom:28px;height:3px;border-radius:3px;background:#e3e1ea;overflow:hidden;max-width:1020px;margin:0 auto}
-.prog i{display:block;height:100%;width:0;background:var(--p);border-radius:3px}
-/* 휴대폰 */
-.phone-wrap{width:316px;height:650px;transform-origin:center center}
-.phone{position:relative;width:316px;height:650px;border-radius:54px;background:#0e0e12;padding:11px;
-  box-shadow:0 0 0 1.5px #3a3840 inset,0 50px 90px -30px rgba(60,30,100,.45),0 30px 50px -30px rgba(0,0,0,.35)}
-.scrn{position:relative;width:100%;height:100%;border-radius:44px;background:#fff;overflow:hidden}
-.island{position:absolute;top:11px;left:50%;width:98px;height:29px;margin-left:-49px;border-radius:20px;background:#0e0e12;z-index:5}
-.sbar{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-size:14px;font-weight:700;z-index:4}
-.sbar s{text-decoration:none;display:flex;gap:5px;align-items:center}
-.sbar s i{display:block;width:22px;height:11px;border-radius:3.5px;border:1.5px solid #191f28;position:relative}
-.sbar s i:after{content:"";position:absolute;inset:1.5px 4px 1.5px 1.5px;background:#191f28;border-radius:1.5px}
-.home-ind{position:absolute;bottom:8px;left:50%;width:120px;height:4.5px;margin-left:-60px;border-radius:3px;background:#191f28;z-index:6}
-.app{position:absolute;inset:0;padding:58px 18px 0;opacity:0;transform:translateY(18px) scale(.985);transition:opacity .5s,transform .55s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.app.on{opacity:1;transform:none}
-.ah{display:flex;align-items:center;justify-content:space-between;margin:6px 0 16px}
-.ah b{font-size:21px;font-weight:800;letter-spacing:-.02em}
-.ah img{width:30px;height:30px}
-.bar{display:block;height:9px;border-radius:5px;background:#eef0f3}
-/* 연봉 (실제 돈셈 연봉 실수령액 화면처럼: 입력 → 아래 결과 막대 → 급여명세서로 내려가기) */
-.app.sal{padding:0;background:#f4f4f7;overflow:hidden}
-.app.sal::before{content:"";position:absolute;left:0;right:0;top:0;height:56px;background:linear-gradient(#f4f4f7 70%,rgba(244,244,247,0));z-index:3}
-.scol{padding:60px 14px 90px;will-change:transform}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg span{display:grid;place-items:center;height:32px;border-radius:16px;border:1.5px solid var(--p);color:var(--p);font-size:12px;font-weight:700}
-.seg span.on{background:var(--p);color:#fff}
-.sl{margin:13px 0 6px;font-size:12px;font-weight:800}
-.sin{display:flex;align-items:center;justify-content:flex-end;gap:6px;height:46px;line-height:1;padding:0 16px;border-radius:14px;background:#fff;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.sin small{font-size:12px;color:#8b95a1;font-weight:500;line-height:1}
-.sin span{line-height:1}
-.sin .caret{align-self:center;height:20px;margin:0}
-.chips{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:10.5px;font-weight:600}
-.chips span{padding:6px 9px;border-radius:14px;background:#e9e9ee}
-.chips i{font-style:normal;color:#6b7684;padding:0 4px}.chips em{margin-left:auto;font-style:normal;color:#8b95a1;font-weight:500}
-.rbar{position:absolute;left:8px;right:8px;bottom:22px;z-index:5;display:flex;align-items:center;gap:8px;height:44px;padding:0 13px;border-radius:15px;background:#26262b;color:#fff;transform:translateY(80px);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
-.rbar.on{transform:none;opacity:1}.rbar.gone{transform:translateY(80px);opacity:0}
-.rbar small{font-size:10px;opacity:.75}.rbar b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-.rbar i{margin-left:auto;font-style:normal;font-size:10.5px;color:#c9b6ea;font-weight:600;padding:5px 6px;border-radius:8px;transition:background .15s}
-.rbar i.press{background:rgba(255,255,255,.16)}
-.rcard{opacity:0;transition:opacity .4s;margin-top:22px;border-radius:18px;background:#fff;padding:15px 13px 13px}
-.rcard>small{font-size:11.5px;color:#6b7684}
-.rcard>b{display:block;margin:2px 0 11px;font-size:25px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.slip{border-radius:14px;border:1px solid #e5e5ea;border-top:3px solid #9a7aea;background:#f7f7f9;padding:10px 11px 11px}
-.slip>em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.18em;color:#6b7684}
-.slip>b{display:block;margin:3px 0 7px;font-size:13px;font-weight:800}
-.sh{display:flex;align-items:center;gap:6px;margin:8px 0 3px;font-size:11px;font-weight:800}
-.sh i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;font-style:normal;font-size:12px;font-weight:800;background:#e9e2f6;color:var(--p)}
-.sh i.mn{background:#fde4e4;color:#e5484d}
-.slip dl{display:grid}
-.slip dl div{display:flex;justify-content:space-between;padding:4.5px 0;border-bottom:1px dashed #dfe1e6;font-size:10.5px;font-variant-numeric:tabular-nums}
-.slip dt{color:#6b7684}.slip dd{font-weight:600}
-.slip .tot{border-bottom:0;border-top:1.5px solid #191f28;margin-top:2px;font-weight:800}.slip .tot dt{color:#191f28}
-.slip .tot dd.pu{color:var(--p);font-weight:800}.slip .tot dd.rd{color:#e5484d;font-weight:800}
-.net{margin-top:9px;border-radius:12px;background:#1d1d21;color:#fff;padding:11px 13px}
-.net small{font-size:10px;opacity:.8}.net b{display:block;margin:2px 0;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}.net span{font-size:9.5px;opacity:.7}
-.bar{display:block;height:9px;border-radius:5px;background:#eef0f3}
-.fill{margin-top:20px;display:grid;gap:9px}
-/* 캘린더 (실제 돈셈 캘린더처럼) */
-.app.gr{background:#f2f3f6}
-.cnav{display:flex;align-items:center;justify-content:center;gap:16px;margin:2px 0 9px}
-.cnav i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;font-style:normal;font-size:13px;color:#4e5968}
-.cnav b{font-size:16px;font-weight:800;letter-spacing:-.02em}.cnav b u{text-decoration:none;font-size:10px;color:#8b95a1;margin-left:3px}
-.csum{background:#fff;border-radius:16px;padding:11px 13px 9px}
-.csum .r{display:grid;grid-template-columns:1fr 1fr}
-.csum small{display:block;font-size:10.5px;color:#6b7684;font-weight:600}
-.csum .r b{display:block;margin-top:2px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.csum .r .in b{color:var(--p)}
-.cmp{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid #eceef2}
-.cmp p{font-size:10.5px;font-weight:800;letter-spacing:-.02em}.cmp p em{font-style:normal;color:var(--p)}
-.cmp p span{display:block;margin-top:2px;font-size:9px;font-weight:600;color:#8b95a1}
-.cmp svg{flex:none;width:78px;height:28px}
-.wk2,.cal2{display:grid;grid-template-columns:repeat(7,1fr)}
-.wk2{margin:9px 0 4px}.wk2 span{font-size:9.5px;text-align:center;color:#4e5968;font-weight:600}
-.wk2 span:first-child{color:#f04452}.wk2 span:last-child{color:#3182f6}
-.cal2{gap:3px;align-items:start}
-.cal2>div{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;height:60px;min-width:0;border-radius:8px;background:#fff;padding:4px 0 0;overflow:hidden}
-.cal2>div.nx{opacity:.45;background:#fafafb}.cal2>div.nx b{color:#8b95a1}
-.cal2>div.td{box-shadow:0 0 0 1.5px var(--p) inset}
-.cal2 b{display:block;flex:none;height:18px;line-height:18px;text-align:center;font-size:10.5px;font-weight:700}
-.cal2>div.su b{color:#f04452}.cal2>div.sa b{color:#3182f6}
-.cal2>div.td b{width:18px;margin:0 auto;border-radius:50%;background:var(--p);color:#fff}
-.cal2 i{display:block;flex:none;margin:2px 2px 0;padding:1px 2px;border-radius:4px;font-style:normal;font-size:7.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.cal2 i.sub{background:#fff;box-shadow:0 0 0 1px #dfe1e6 inset;color:#333d4b}
-.cal2 i.pk{background:#fde2e8;color:#d6336c}.cal2 i.tl{background:#d8f1f3;color:#0b7285}.cal2 i.lv{background:#e9e4fb;color:#5b3fc4}.cal2 i.or{background:#ffe8d4;color:#d9480f}
-.cal2 em{position:absolute;left:0;right:0;bottom:4px;display:block;text-align:center;font-style:normal;font-size:8px;font-weight:600;line-height:1;color:#8b95a1;letter-spacing:-.03em;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .35s}
-.cal2 em.in{color:var(--p);font-weight:800}
-.cal2>div.vis em{opacity:1;transform:none}
-/* 셈이 대화 (실제 셈이 채팅방처럼) */
-.chat{display:flex;flex-direction:column;gap:10px;padding-top:4px}
-.bub{max-width:80%;padding:10px 14px;border-radius:20px;font-size:14px;line-height:1.4;font-weight:500;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.25,1.2)}
-.bub.on{opacity:1;transform:none}
-.me{align-self:flex-end;background:var(--p);color:#fff;transform-origin:right bottom}
-.they{background:#f1f0f5;transform-origin:left bottom}
-.they.sr{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;font-size:12.5px;color:var(--mut);font-weight:600}
-.they.sr img{width:34px;height:34px;border-radius:50%;background:#fff;object-fit:cover;box-shadow:0 0 0 1px #ecebf1}
-.they.sr i{font-style:normal;animation:sdot 1.2s infinite both}.they.sr i:nth-child(2){animation-delay:.2s}.they.sr i:nth-child(3){animation-delay:.4s}
-@keyframes sdot{0%,20%{opacity:.15}40%,100%{opacity:1}}
-.cc{align-self:flex-start;width:82%;border-radius:18px;background:#f2f2f5;padding:13px 12px 11px;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
-.cc.on{opacity:1;transform:none}
-.cpic{align-self:flex-start;height:0;opacity:0;transform:scale(.6);transition:opacity .3s,transform .4s cubic-bezier(.2,1.5,.4,1),height .3s;margin-bottom:-6px;overflow:visible}
-.cpic.on{height:52px;opacity:1;transform:none}
-.cpic img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(30,20,50,.14))}
-.cc>b{display:block;font-size:13.5px;font-weight:800}
-.cc dl{margin:9px 0 10px;padding:8px 10px;border-radius:12px;background:#e8e8ed;display:grid;gap:6px}
-.cc dl div{display:flex;justify-content:space-between;font-size:11.5px}.cc dt{color:#6b7684}.cc dd{font-weight:800}
-.cc .bt{display:grid;grid-template-columns:1fr 54px;gap:6px}
-.cc button{border:0;border-radius:12px;padding:9px 0;font:800 13px var(--f);background:#e3e3e8;color:#191f28;transition:transform .15s}
-.cc button.ok{background:var(--p);color:#fff}.cc button.press{transform:scale(.95)}
-.cc>small{display:block;margin-top:7px;font-size:9px;color:#8b95a1}
-.cc>p{margin-top:5px;font-size:12.5px;line-height:1.45;color:#333d4b}
-.cc>a{display:inline-block;margin-top:7px;font-size:12px;font-weight:800;color:var(--p)}
-.cin{position:absolute;left:12px;right:12px;bottom:24px;height:44px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #eceef2,0 8px 18px -10px rgba(0,0,0,.2);display:flex;align-items:center;gap:10px;padding:0 5px 0 14px;font-size:13px;color:#b0b8c1}
-.cin b{font-size:20px;font-weight:400;color:#191f28}.cin span{flex:1}
-.cin i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--p);color:#fff;font-style:normal;font-size:16px;font-weight:800}
-/* 혜택 (실제 혜택·미션 화면처럼) */
-.istk{margin-bottom:7px;padding:7px 12px 7px;border-radius:16px;background:linear-gradient(160deg,#fff4e8,#ffe7d1)}
-.istk-t{display:flex;align-items:center;gap:9px}
-.istk-f{position:relative;flex:none;width:30px;height:35px}.ifl{width:30px;height:35px}
-.istk-f b{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:11px;font-weight:900;color:#fff}
-.istk-t small{display:block;font-size:9px;font-weight:700;color:#8b5a2b}.istk-t strong{display:block;font-size:15px;font-weight:900;letter-spacing:-.02em}
-.istk-w{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}
-.istk-w i{display:flex;flex-direction:column;align-items:center;gap:2px;font-style:normal}
-.istk-w em{font-style:normal;font-size:8px;font-weight:700;color:#8b95a1}
-.istk-w u{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;text-decoration:none;font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,.07)}
-.istk-w .d u{background:#ff9459}
-.ipm{display:flex;align-items:center;gap:9px;margin-top:10px;padding:8px 11px;border-radius:15px;background:#ebe5f8}
-.ipm-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #c6b3e0}.ipm-ic img{width:24px;height:24px;object-fit:contain}
-.ipm-tx{flex:1;min-width:0}.ipm-tx small{display:block;font-size:8.5px;font-weight:700;color:#7040A1}.ipm-tx b{display:block;margin:1px 0 4px;font-size:11.5px;letter-spacing:-.02em;white-space:nowrap}
-.ipm-tx i{display:block;height:5px;border-radius:4px;background:rgba(255,255,255,.75);overflow:hidden}.ipm-tx i u{display:block;width:2%;height:100%;background:#7040A1}
-.ipm>em{flex:none;font-style:normal;font-size:10px;font-weight:800;color:#7040A1}
-.ilm{display:flex;align-items:center;gap:9px;margin-top:7px;padding:8px 11px;border-radius:15px;background:#191f28;color:#fff}
-.ilm-ic svg{display:block;width:28px;height:32px}.ilm-tx{flex:1;min-width:0}.ilm-tx small{display:block;font-size:8.5px;font-weight:700;color:#e9a466}
-.ilm-tx b{display:block;margin:1px 0;font-size:11.5px;letter-spacing:-.02em}.ilm-tx span{font-size:9px;opacity:.65}.ilm>em{font-style:normal;font-size:15px;opacity:.6}
-#bcol{will-change:transform}
-.app[data-a="3"]:before{content:"";position:absolute;top:0;left:0;right:0;height:50px;background:#fff;z-index:3}
-.pts{border-radius:18px;background:#191f28;color:#fff;padding:13px 14px 12px}
-.pts small{font-size:10.5px;opacity:.6;font-weight:600}
-.pts b{display:flex;justify-content:space-between;align-items:baseline;margin-top:3px;font-size:20px}
-.pts b u{text-decoration:none;font:400 21px var(--st);color:var(--p3);font-variant-numeric:tabular-nums}
-.pts .tr{margin-top:10px;height:6px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}
-.pts .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p3),#fff);border-radius:5px;transition:width .4s}
-.pts p{margin-top:7px;font-size:10.5px;opacity:.7}
-.msh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px}
-.msh b{font-size:15px;font-weight:800}.msh b em{font-style:normal;color:var(--p)}.msh span{font-size:9.5px;color:#6b7684}.msh span u{text-decoration:none;color:var(--p);font-weight:800}
-.mis{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.mi{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:106px;border-radius:15px;padding:10px 10px 9px;background:var(--c)}
-.mi img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
-.mi b{font-size:11.5px;line-height:1.3;letter-spacing:-.02em}
-.mi small{margin-top:auto;font-size:9px;color:#4e5968}
-.mi u{position:absolute;top:8px;right:8px;text-decoration:none;font-size:9px;font-weight:800;padding:4px 7px;border-radius:99px;background:rgba(255,255,255,.8);color:#4e5968;transition:background .3s,color .3s}
-.mi.ok u,.mi.got u{background:var(--th);color:#fff}
-.mi.wide{grid-column:1/-1;display:grid;grid-template-columns:36px 1fr;column-gap:10px;row-gap:1px;align-items:center;min-height:0;padding-right:84px}
-.mi.wide img{grid-row:1/3}.mi.wide b{align-self:end}.mi.wide small{margin-top:0;align-self:start}.mi.wide u{top:50%;transform:translateY(-50%)}
-/* 3. 계산기 띠 */
-#tools{height:220vh;background:#fff}
-#tools .stick{display:flex;flex-direction:column;justify-content:center;gap:22px}
-.t-hd{text-align:center;padding:0 20px;margin-bottom:18px}
-.t-hd em{font:400 14px/1 var(--st);letter-spacing:.14em;color:var(--p)}
-.t-hd h2{margin-top:10px;font-size:clamp(28px,4.2vw,50px);font-weight:800;letter-spacing:-.025em;line-height:1.18}
-.row{display:flex;gap:16px;will-change:transform;width:max-content}
-.tile{flex:none;width:168px;height:168px;border-radius:30px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:var(--bg)}
-.tile img{width:70px;height:70px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.12))}
-.tile b{font-size:15px;font-weight:700;letter-spacing:-.01em}
-/* 4. 글자 밝히기 */
-#words{height:200vh;background:#0b0a10}
-#words .stick{display:flex;align-items:center;justify-content:center;padding:0 24px}
-.say{max-width:900px;font-size:clamp(38px,6vw,72px);line-height:1.22;font-weight:800;letter-spacing:-.03em;color:#fff;text-align:center}
-.say span{opacity:.16;transition:opacity .35s}
-.say span.lit{opacity:1}
-.say span.pu{color:var(--p3)}
-.say{word-break:keep-all}
-.say small{display:inline-block;margin-top:.6em;font-size:.56em;line-height:1.4;letter-spacing:-.02em}
-/* 5. 시작 */
-.cta{background:var(--p);color:#fff;text-align:center;padding:110px 24px 90px;position:relative;overflow:hidden}
-.cta img{width:190px;height:190px;object-fit:contain;margin:0 auto 24px;filter:drop-shadow(0 24px 40px rgba(0,0,0,.3))}
-.cta h2{font-family:var(--st);font-weight:400;font-size:clamp(44px,8vw,96px);line-height:.92;letter-spacing:.01em}
-.cta p{margin-top:16px;font-size:18px;opacity:.8;font-weight:600}
-.go{display:inline-flex;align-items:center;gap:8px;margin-top:34px;padding:17px 34px;border-radius:99px;background:#fff;color:var(--p);font-size:17px;font-weight:800;box-shadow:0 18px 40px -14px rgba(0,0,0,.45);transition:transform .2s}
-.go:active{transform:scale(.96)}
-.foot{margin-top:22px;font-size:13px;opacity:.6}
-.foot a{text-decoration:underline;text-underline-offset:3px}
-/* 휴대폰 화면 */
-@media (max-width:760px){
-  #story .stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:0;padding:62px 16px 0;align-items:start;justify-items:center}
-  .beats{width:100%;height:130px}
-  .beats li{top:0;text-align:center;transform:translateY(12px)}
-  .beats li.on{transform:none}
-  .beats h2{font-size:23px!important}
-  .beats em{font-size:12px;margin-bottom:7px}
-  .beats h2{font-size:23px}
-  .beats p{font-size:14px;margin:6px auto 0;max-width:330px}
-  .phone-wrap{transform-origin:top center;margin-top:6px}
-  .prog{left:16px;right:16px;bottom:14px}
-  .tile{width:128px;height:128px;border-radius:24px;padding:14px}
-  .tile img{width:54px;height:54px}
-  .tile b{font-size:13px}
-  .row{gap:12px}
-  #tools .stick{gap:12px}
-}
-@media (prefers-reduced-motion:reduce){.cue i,.dots i,.caret,.they.sr img,.they.sr i{animation:none}}
+img{display:block;user-select:none;-webkit-user-drag:none}
+.h{font-weight:800;letter-spacing:-.045em;line-height:1.12}
+.sub{color:var(--mut);font-weight:500;letter-spacing:-.02em;line-height:1.55}
 
-/* 11-27 새 셈이 */
-.isemi{object-fit:contain;filter:drop-shadow(0 8px 8px rgba(30,20,50,.16));pointer-events:none}
-.rcard{position:relative}.isemi.rc{position:absolute;right:10px;top:8px;width:58px;height:58px}
-.ihint{display:flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px 3px 4px;border-radius:14px;background:rgba(112,64,161,.07);font-size:10.5px;font-weight:700;color:#4e5968}
-.ifold{text-align:center;margin-top:3px;font-size:10.5px;color:#8b95a1}
-.ihint img{width:34px;height:34px;object-fit:contain;flex:none}
-.isemi.th{display:block;width:96px;height:96px;margin:0 auto 6px}
-#words .stick{flex-direction:column;gap:14px}.isemi.say-s{width:110px;height:110px}
-@media (max-width:760px){.isemi.th{width:76px;height:76px}.isemi.say-s{width:90px;height:90px}}
+/* 위 막대 */
+.top{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 max(20px,env(safe-area-inset-left));transition:background .35s,color .35s,box-shadow .35s}
+.top.on{background:rgba(251,250,255,.72);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.top.dk{background:rgba(10,10,12,.6);color:#fff;box-shadow:none}
+.lg{display:block;width:112px;height:20px;background:currentColor;-webkit-mask:url(/logo-donsam.png) left center/contain no-repeat;mask:url(/logo-donsam.png) left center/contain no-repeat}
+.go{font-size:14px;font-weight:700;padding:9px 16px;border-radius:99px;background:var(--ink);color:#fff;transition:transform .2s}
+.top.dk .go{background:#fff;color:var(--ink)}
+.go:active{transform:scale(.95)}
+
+/* 1. 첫 장면: 연보라 하늘과 모래 언덕 위에 셈이들 */
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;margin:0 10px;border-radius:0 0 34px 34px;overflow:hidden;
+  background:radial-gradient(120% 70% at 50% 0%,#e7ddff 0%,#f3edff 45%,#fff3ea 100%)}
+.dune{position:absolute;left:-20%;right:-20%;border-radius:50%;will-change:transform}
+.d1{bottom:-38%;height:70%;background:radial-gradient(60% 60% at 40% 20%,#fbe9dc,#f1d6c3 70%);box-shadow:0 -20px 60px rgba(255,236,222,.7) inset}
+.d2{bottom:-52%;height:72%;left:-40%;right:10%;background:radial-gradient(60% 60% at 60% 18%,#fdf0e6,#f4dccb 72%)}
+.d3{bottom:-58%;height:74%;left:20%;right:-45%;background:radial-gradient(60% 60% at 40% 16%,#fff5ed,#f6e2d3 72%)}
+.hz{position:absolute;inset:0;display:grid;place-items:center;text-align:center;z-index:5;padding:0 24px;will-change:transform,opacity}
+.hz h1{font-size:clamp(40px,8.2vw,96px)}
+.hz p{margin-top:18px;font-size:clamp(16px,2vw,21px)}
+.bob{position:absolute;will-change:transform}
+.bob img{width:100%;height:auto;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(112,64,161,.18))}
+.bob.far img{filter:blur(2.5px) saturate(.9);opacity:.85}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+.down{position:absolute;left:50%;bottom:26px;z-index:6;width:26px;height:26px;margin-left:-13px;color:var(--ink);opacity:.6;animation:dn 1.8s ease-in-out infinite}
+@keyframes dn{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+/* 2. 셈이 소개 + 휴대폰 */
+.meet{padding:120px 20px 0;text-align:center}
+.meet h2{font-size:clamp(36px,6.4vw,72px)}
+.btns{display:flex;justify-content:center;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 24px;border-radius:16px;font-size:17px;font-weight:700;background:#f1eff6;color:var(--ink);transition:transform .2s,background .2s}
+.btn.pr{background:var(--p);color:#fff}
+.btn:active{transform:scale(.96)}
+.stage{position:relative;height:260vh}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.phone{position:relative;z-index:3;width:min(300px,62vw,36svh);aspect-ratio:9/19.3;border-radius:46px;background:#fff;box-shadow:0 0 0 10px #f4f3f7,0 0 0 11px #e5e3eb,0 40px 80px -20px rgba(40,20,80,.35);overflow:hidden;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;padding:16px 26px 0;font-size:13px;font-weight:700}
+.ph{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px}
+.ph img{width:44px;height:44px;border-radius:50%;background:#f1ecfb}
+.ph b{font-size:11px;padding:2px 8px;border-radius:99px;background:#f4f3f7}
+.chat{flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 28px);mask-image:linear-gradient(transparent,#000 28px);display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:10px 12px 8px;font-size:12.5px;line-height:1.45;letter-spacing:-.02em}
+.m{max-width:84%;padding:9px 12px;border-radius:16px;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .35s,transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.m.in{opacity:1;transform:none}
+.m.q{align-self:flex-end;background:var(--p);color:#fff;border-bottom-right-radius:6px}
+.m.a{align-self:flex-start;background:#f4f3f7;border-bottom-left-radius:6px}
+.m.a small{display:block;font-size:10.5px;font-weight:700;color:var(--p)}
+.m.a b{display:block;font-size:13.5px}
+.bar{display:flex;align-items:center;gap:8px;margin:0 10px 18px;padding:6px 6px 6px 14px;border-radius:99px;background:#f4f3f7;font-size:12px;color:#9a97a3}
+.bar span{flex:1}
+.bar i{width:28px;height:28px;border-radius:50%;background:var(--p);display:grid;place-items:center}
+.pal{position:absolute;z-index:4;will-change:transform}
+.pal img{width:100%;height:auto;filter:drop-shadow(0 24px 30px rgba(60,30,110,.22))}
+
+/* 3. 기능 장면 */
+.feat{padding:140px 20px;text-align:center;overflow:hidden}
+.feat .k{display:block;font-size:15px;font-weight:800;color:var(--p);letter-spacing:.02em;margin-bottom:14px}
+.feat h2{font-size:clamp(34px,6vw,68px)}
+.feat .sub{margin:18px auto 0;max-width:560px;font-size:clamp(16px,1.9vw,20px)}
+.vis{position:relative;margin:56px auto 0;max-width:880px}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.big{font-family:var(--st);font-size:clamp(56px,13vw,150px);line-height:1;letter-spacing:-.01em;color:var(--p)}
+.big small{font-family:var(--f);font-size:.32em;font-weight:800;color:var(--ink);margin-left:6px}
+.cap{margin-top:14px;font-size:15px;color:var(--mut);font-weight:600}
+.flo{position:absolute;width:clamp(90px,16vw,170px)}
+.flo img{width:100%;height:auto;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(112,64,161,.2))}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:520px;margin:0 auto;padding:22px;border-radius:30px;background:#fff;box-shadow:0 30px 70px -30px rgba(40,20,80,.3),0 0 0 1px var(--line)}
+.cal i{font-style:normal;font-size:12px;font-weight:700;color:var(--mut);padding-bottom:4px}
+.cal div{aspect-ratio:1/1.15;border-radius:12px;background:#f8f7fb;padding:6px 4px;text-align:left;font-size:12px;font-weight:700;display:flex;flex-direction:column;justify-content:space-between}
+.cal div em{font-style:normal;font-size:9.5px;font-weight:700;color:#8b8896;text-align:center}
+.cal div em.p{color:var(--p)}
+.cal div.t{background:var(--p);color:#fff}.cal div.t em{color:#fff}
+.mis{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:0 auto;text-align:left}
+.mi{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;background:#fff;box-shadow:0 20px 50px -30px rgba(40,20,80,.3),0 0 0 1px var(--line);font-weight:700;font-size:16px}
+.mi img{width:40px;height:40px}
+.mi span{flex:1}
+.mi b{color:var(--p);font-size:15px}
+.mi.dn b{color:#fff;background:var(--p);padding:4px 10px;border-radius:99px;font-size:13px}
+.streak{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;padding:10px 18px;border-radius:99px;background:#fff1e6;color:#d2560c;font-weight:800;font-size:17px}
+
+/* 4. 어두운 장면: 가볍고 안전하게 */
+.dark{background:#000;color:#fff;padding:140px 20px 120px;text-align:center}
+.dark h2{font-size:clamp(34px,5.6vw,64px)}
+.dark .sub{color:#a1a1aa;margin:20px auto 0;max-width:520px;font-size:clamp(16px,1.9vw,19px)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1040px;margin:64px auto 0}
+.cd{border-radius:30px;background:#1c1c1f;padding:34px 26px 28px;text-align:left;overflow:hidden}
+.cd img{width:62%;max-width:190px;margin:0 auto 28px;filter:drop-shadow(0 24px 30px rgba(0,0,0,.6))}
+.cd small{display:block;color:#8a8a93;font-size:13px;font-weight:700;margin-bottom:6px}
+.cd b{display:block;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.35}
+.cd p{margin-top:8px;color:#a1a1aa;font-size:14.5px;line-height:1.55}
+
+/* 5. 계산기 띠 */
+.all{padding:130px 0 40px;text-align:center;overflow:hidden}
+.all h2{font-size:clamp(32px,5.4vw,60px);padding:0 20px}
+.row{display:flex;gap:12px;width:max-content;margin-top:22px;will-change:transform}
+.row:first-of-type{margin-top:48px}
+.chip{display:flex;align-items:center;gap:10px;padding:12px 20px 12px 12px;border-radius:99px;background:#fff;box-shadow:0 0 0 1px var(--line);font-weight:700;font-size:17px;white-space:nowrap}
+.chip img{width:38px;height:38px}
+
+/* 6. 마지막 */
+.end{position:relative;padding:150px 20px 160px;text-align:center;overflow:hidden}
+.end h2{font-size:clamp(40px,8vw,96px)}
+.end .sub{margin-top:18px;font-size:clamp(16px,2vw,21px)}
+.end .flo{z-index:0}.end>h2,.end>p,.end>.btns{position:relative;z-index:1}
+.foot{padding:28px 20px 40px;text-align:center;color:var(--mut);font-size:13px}
+.foot a{margin:0 8px}
+
+@media (max-width:760px){
+  .hero{margin:0;border-radius:0 0 26px 26px}
+  .cards{grid-template-columns:1fr;max-width:420px}
+  .cd{display:grid;grid-template-columns:96px 1fr;gap:4px 16px;align-items:center;padding:22px}
+  .cd img{grid-row:span 3;width:96px;margin:0}
+  .feat,.dark{padding-top:110px;padding-bottom:110px}
+  .meet{padding-top:96px}
+  .pal{width:96px!important}
+  .vis .flo{width:84px}
+  .hero .mw{left:4%!important;top:61%!important;width:96px!important}
+  .hero .mc{right:4%!important;top:63%!important;width:88px!important}
+  .hero .mp{top:17%!important;width:110px!important}
+  .hero .mk{top:19%!important;width:100px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .bob img,.flo img,.down{animation:none}
+  .rv,.m{opacity:1;transform:none;transition:none}
+}
 </style>
 </head>
 <body>
-<header class="top" id="top"><a href="/" aria-label="DONSAM 홈"><span class="lg"></span></a><a class="skip" href="/" data-go>돈셈 바로 가기</a></header>
+<header class="top" id="top"><a href="/" class="lg" aria-label="돈셈 홈" data-go></a><a href="/" class="go" data-go>돈셈 시작하기</a></header>
 
-<section class="pin" id="hero"><div class="stick">
-  <div class="glow" id="glow"></div>
-  <div class="h-semi" id="hsemi"><img src="/img/semi/wave.png" alt="돈셈 캐릭터 셈이" width="230" height="230"></div>
-  <div id="htx">
-    <p class="h-kick">DONSAM</p>
-    <h1 class="h-big"><span>MONEY,</span><span>SIMPLE.</span></h1>
-    <p class="h-sub">복잡한 돈 계산, 셈이가 대신 해 줄게요</p>
-  </div>
-  <div class="cue" id="cue">SCROLL<i></i></div>
-  <div class="wipe" id="wipe"></div>
-</div></section>
-
-<section class="pin" id="story"><div class="stick">
-  <ol class="beats" id="beats">
-    <li class="on"><em>01 SALARY</em><h2>연봉만 넣으면<br>월 실수령액이 바로</h2><p>국민연금·건강보험·소득세가 얼마씩 빠지는지 한눈에 보여요.</p></li>
-    <li><em>02 CALENDAR</em><h2>한 달 돈 흐름을<br>달력 한 장에</h2><p>들어온 돈은 보라, 나간 돈은 날짜 칸 아래에. 구독·돈 일정도 달력에 함께 보여요.</p></li>
-    <li><em>03 SEMI AI</em><h2>말만 하면<br>셈이가 대신 기록</h2><p>“점심 국밥 9,000원” 한마디면 셈이가 날짜·금액·분류를 채워 줘요. 「적기」만 누르면 끝.</p></li>
-    <li><em>04 BENEFITS</em><h2>매일 미션하고<br>셈 포인트 모으기</h2><p>출석·퀴즈·가계부·셈이·계산기 미션 5개로 하루 최대 50P. 100P마다 한 단계씩 올라요.</p></li>
-  </ol>
-  <div class="phone-wrap" id="pw"><div class="phone"><div class="scrn">
-    <div class="island"></div>
-    <div class="sbar"><span>9:41</span><s><i></i></s></div>
-
-    <div class="app sal on" data-a="0">
-      <div class="scol" id="scol">
-        <div class="seg"><span class="on">연봉</span><span>월급</span></div>
-        <div class="sl">금액 (세전)</div>
-        <div class="sin"><span id="typ"></span><span class="caret" id="crt"></span><small>원</small></div>
-        <div class="chips"><span>+100만</span><span>+1000만</span><span>+1억</span><i>지우기</i><em id="kor"></em></div>
-        <div class="sl">비과세액 (식대 등, 한 달)</div>
-        <div class="sin"><span>200,000</span><small>원</small></div>
-        <div class="chips"><span>+1만</span><span>+10만</span><span>+100만</span><i>지우기</i><em>20만 원</em></div>
-        <div class="rcard" id="rcard">
-          <small>한 달 실수령액</small><b id="net">2,935,813원</b>
-          <div class="slip"><em>PAYSLIP</em><b>연봉 4,000만 원 급여명세서</b>
-            <div class="sh"><i>+</i>받는 돈</div>
-            <dl><div><dt>기본급</dt><dd>3,133,333원</dd></div><div><dt>비과세 (식대 등)</dt><dd>200,000원</dd></div><div class="tot"><dt>지급 총액</dt><dd class="pu">3,333,333원</dd></div></dl>
-            <div class="sh"><i class="mn">−</i>빠지는 돈</div>
-            <dl id="ded"><div><dt>국민연금 (4.75%)</dt><dd>-148,810원</dd></div><div><dt>건강보험 (3.595%)</dt><dd>-112,640원</dd></div><div><dt>장기요양보험</dt><dd>-14,800원</dd></div><div><dt>고용보험 (0.9%)</dt><dd>-28,190원</dd></div><div><dt>근로소득세</dt><dd>-84,620원</dd></div><div><dt>지방소득세</dt><dd>-8,460원</dd></div><div class="tot"><dt>공제 총액</dt><dd class="rd" id="dtot">-397,520원</dd></div></dl>
-            <div class="net"><small>실수령액 (차인지급액)</small><b id="net2">2,935,813원</b><span>1년이면 35,229,756원</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="rbar" id="rbar"><small>한 달 실수령액</small><b id="rnet">0원</b><i id="rgo">결과 보기 ↓</i></div>
-    </div>
-
-    <div class="app gr" data-a="1">
-      <div class="cnav"><i>‹</i><b>2026년 11월<u>⌄</u></b><i>›</i></div>
-      <div class="csum"><div class="r"><div><small>지출</small><b id="sout">0원</b></div><div class="in"><small>수입</small><b id="sin">+0원</b></div></div>
-        <div class="cmp"><p>지난달보다 <em>109,000원</em> 더 쓰는 중<span>분석·고정 지출 보기 ›</span></p><svg viewBox="0 0 78 28" aria-hidden="true"><path d="M2 26H48V22H58V16H78V26Z" fill="#eceef2"/><path id="cline" d="M2 25H20L28 24H40V19H46V14H52V9H60L64 5H70" fill="none" stroke="#7040A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="cdot" cx="70" cy="5" r="2.4" fill="#7040A1" opacity="0"/></svg></div></div>
-      <div class="wk2"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-      <div class="cal2" id="cal"></div>
-      <div class="ihint" id="calhint"><img src="/img/semi/calendar.png" alt="" width="46" height="46"><span>셈이가 이번 달 돈 흐름을 날짜마다 정리했어요</span></div>
-      <div class="ifold">︿ 한 주만 보기</div>
-    </div>
-
-    <div class="app" data-a="2">
-      <div class="ah"><b>셈이</b><img src="/icons/semi-blink.svg" alt="" style="width:34px;height:34px"></div>
-      <div class="chat">
-        <div class="bub me" id="c1">점심 국밥 9,000원</div>
-        <div class="bub they sr" id="c2"><img src="/img/semi-searching.png" alt=""><span>셈이가 찾아보고 있어요<i>.</i><i>.</i><i>.</i></span></div>
-        <div class="cpic" id="c3p"><img src="/img/semi/wallet.png" alt="" width="52" height="52"></div>
-        <div class="cc" id="c3"></div>
-      </div>
-      <div class="cin"><b>+</b><span>메시지 보내기</span><i>↑</i></div>
-    </div>
-
-    <div class="app" data-a="3">
-      <div id="bcol">
-      <div class="ah" style="margin-bottom:8px"><b>혜택·미션</b><img src="/img/semi/medal.png" alt="" style="width:42px;height:42px;object-fit:contain"></div>
-      <div class="istk"><div class="istk-t"><span class="istk-f"><svg class="ifl" viewBox="0 0 48 56" aria-hidden="true"><defs><linearGradient id="ifl1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffb21a"/></linearGradient></defs><path d="M24 2c3 9 15 15 15 30a15 15 0 0 1-30 0c0-7 4-12 7-15 0 5 2 8 5 9-1-9 1-17 3-24z" fill="url(#ifl1)"/><path d="M24 30c2 4 7 6 7 13a7 7 0 0 1-14 0c0-4 2-6 4-8 0 2 1 3 2 4 0-4 0-6 1-9z" fill="#ffe27a"/></svg><b>5</b></span><div><small>연속 기록</small><strong>5일 연속</strong></div></div><div class="istk-w"><i class="d"><em>월</em><u>✓</u></i><i class="d"><em>화</em><u>✓</u></i><i class="d"><em>수</em><u>✓</u></i><i class="d"><em>목</em><u>✓</u></i><i class="d"><em>금</em><u>✓</u></i><i class=""><em>토</em><u></u></i><i class=""><em>일</em><u></u></i></div></div>
-      <div class="pts"><small>내 셈 포인트</small><b><span id="lvt">3단계</span><u id="pt">210P</u></b><div class="tr"><i id="ptb"></i></div><p id="ptt">90P 더 모으면 4단계</p></div>
-      <div class="ipm"><span class="ipm-ic"><img src="/icons/salary.webp" alt="" width="26" height="26"></span><span class="ipm-tx"><small>돈 관리 코스 · 섹션 1 · 유닛 1</small><b>다음 칸: 연봉 실수령액</b><i><u></u></i></span><em>1/79</em></div>
-      <div class="ilm"><span class="ilm-ic"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 36 8v14c0 11-7 18-16 22C11 40 4 33 4 22V8z" fill="#cd7f32"/><path d="M20 7 31 11v11c0 8-5 13-11 16-6-3-11-8-11-16V11z" fill="#fff" opacity=".28"/></svg></span><span class="ilm-tx"><small>주간 리그</small><b>이번 주 리그에 참가해 보세요</b><span>이번 주 40 XP</span></span><em>›</em></div>
-      <div class="msh"><b>오늘의 미션 <em id="mdone">0</em>/5</b><span>모두 하면 최대 <u>50P</u></span></div>
-      <div class="mis" id="mis">
-        <div class="mi" style="--c:#d6f0eb;--th:#22b59c"><u>참여하기</u><img src="/icons/money-calendar.webp" alt=""><b>오늘 출석하고<br>10P 받기</b><small>+10P</small></div>
-        <div class="mi" style="--c:#fde7d9;--th:#ff9459"><u>참여하기</u><img src="/icons/quiz.webp" alt=""><b>오늘의 돈 퀴즈<br>한 문제 풀기</b><small>+10P</small></div>
-        <div class="mi" style="--c:#dcedfb;--th:#4ea3e6"><u>참여하기</u><img src="/icons/budget.webp" alt=""><b>가계부에<br>오늘 쓴 돈 적기</b><small>+10P</small></div>
-        <div class="mi" style="--c:#ebe5f8;--th:#9a7aea"><u>참여하기</u><img src="/icons/semi-blink.svg" alt=""><b>셈이에게<br>일 하나 맡기기</b><small>+10P</small></div>
-        <div class="mi wide" style="--c:#fbe3ea;--th:#f2708f"><u>참여하기</u><img src="/icons/percent.webp" alt=""><b>계산기로 하나 따져 보기</b><small>+10P</small></div>
-      </div>
-    </div>
-    </div>
-
-    <div class="home-ind"></div>
-  </div></div></div>
-  <div class="prog"><i id="prog"></i></div>
-</div></section>
-
-<section class="pin" id="tools"><div class="stick">
-  <div class="t-hd"><img class="isemi th" src="/img/semi/calc.png" alt="" width="96" height="96"><em>ALL IN ONE</em><h2>생활 속 돈 계산,<br>여기 다 있어요</h2></div>
-  <div class="row" id="r1"></div>
-  <div class="row" id="r2"></div>
-</div></section>
-
-<section class="pin" id="words"><div class="stick">
-  <img class="isemi say-s" src="/img/semi/flower.png" alt="" width="110" height="110">
-  <p class="say" id="say">계산은 <span class="pu">돈셈이,</span><br>결정은 <span class="pu">당신이.</span><br><small>모르고 놓치는 돈 없이, 오늘부터 가볍게.</small></p>
-</div></section>
-
-<section class="cta">
-  <img src="/img/semi/rocket.png" alt="" width="190" height="190">
-  <h2>START<br>DONSAM</h2>
-  <p>가입 없이, 무료로 바로 써요</p>
-  <a class="go" href="/" data-go>돈셈 시작하기 →</a>
-  <p class="foot"><a href="/calculators/" data-go>모든 계산기 보기</a></p>
+<main>
+<!-- 1. 첫 장면 -->
+<section class="hero" id="hero" aria-label="돈셈">
+  <div class="dune d2" data-y=".10"></div><div class="dune d3" data-y=".14"></div><div class="dune d1" data-y=".06"></div>
+  <div class="bob far" style="left:16%;top:15%;width:7vw;min-width:46px" data-y="-.5"><img src="/img/semi/coin.png" alt="" style="animation-delay:-1s"></div>
+  <div class="bob far" style="right:20%;top:12%;width:6vw;min-width:42px" data-y="-.55"><img src="/img/semi/gift.png" alt="" style="animation-delay:-3s"></div>
+  <div class="bob far" style="left:44%;top:9%;width:5vw;min-width:38px" data-y="-.6"><img src="/img/semi/bell.png" alt="" style="animation-delay:-2s"></div>
+  <div class="bob mp" style="left:3%;top:24%;width:13vw;min-width:84px" data-y="-.32"><img src="/img/semi/piggy.png" alt="" style="animation-delay:-.5s"></div>
+  <div class="bob mk" style="right:4%;top:22%;width:12vw;min-width:80px" data-y="-.36"><img src="/img/semi/calc.png" alt="" style="animation-delay:-2.5s"></div>
+  <div class="bob mw" style="left:21%;top:50%;width:11vw;min-width:72px" data-y="-.22"><img src="/img/semi/wallet.png" alt="" style="animation-delay:-4s"></div>
+  <div class="bob mc" style="right:22%;top:54%;width:10vw;min-width:66px" data-y="-.25"><img src="/img/semi/chart.png" alt="" style="animation-delay:-1.5s"></div>
+  <div class="bob" style="left:-3%;bottom:4%;width:22vw;min-width:130px" data-y="-.14"><img src="/img/semi/house.png" alt="" style="animation-delay:-3.5s"></div>
+  <div class="bob" style="right:-2%;bottom:2%;width:24vw;min-width:140px" data-y="-.12"><img src="/img/semi/happy.png" alt="" style="animation-delay:-.8s"></div>
+  <div class="bob" style="left:40%;bottom:6%;width:15vw;min-width:96px" data-y="-.18"><img src="/img/semi/coffee.png" alt="" style="animation-delay:-2.2s"></div>
+  <div class="hz" id="hz"><div><h1 class="h">복잡한 돈 계산,<br>셈이가 대신 해 줄게요</h1><p class="sub">돈셈에서 시작하세요</p></div></div>
+  <svg class="down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 </section>
 
+<!-- 2. 셈이와 휴대폰 -->
+<section class="meet">
+  <h2 class="h rv">말만 하면 끝나는<br>나만의 돈 비서, 셈이</h2>
+  <div class="btns rv"><a href="/" class="btn pr" data-go>돈셈 시작하기</a><a href="/calculators/" class="btn" data-go>모든 계산기</a></div>
+</section>
+<section class="stage" id="stage" aria-label="셈이와 대화하는 모습">
+  <div class="stick">
+    <div class="pal" data-pal="-1,-1" style="width:clamp(120px,19vw,250px)"><img src="/img/semi/wave.png" alt=""></div>
+    <div class="pal" data-pal="1,-1" style="width:clamp(110px,17vw,220px)"><img src="/img/semi/coffee.png" alt=""></div>
+    <div class="pal" data-pal="-1,1" style="width:clamp(110px,17vw,230px)"><img src="/img/semi/piggy.png" alt=""></div>
+    <div class="pal" data-pal="1,1" style="width:clamp(120px,19vw,250px)"><img src="/img/semi/calendar.png" alt=""></div>
+    <div class="phone" aria-hidden="true">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="ph"><img src="/icons/semi-blink.svg" alt=""><b>셈이</b></div>
+      <div class="chat">
+        <div class="m q">점심 만원 썼어</div>
+        <div class="m a"><small>대신 적었어요</small><b>식비 −10,000원 ✓</b>11월 29일 · 점심</div>
+        <div class="m q">연봉 4천 실수령액</div>
+        <div class="m a"><small>대신 계산했어요</small><b>한 달 2,935,813원</b>국민연금·건강보험·세금을 뺀 금액이에요</div>
+        <div class="m q">넷플릭스 13500원 매달 3일</div>
+        <div class="m a"><small>대신 등록했어요</small><b>고정지출 13,500원 ✓</b>매달 3일, 하루 전에 알려 드려요</div>
+      </div>
+      <div class="bar"><span>셈이에게 물어보기</span><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.2 13.8"/><path d="M21 3l-6.8 18-4-7.2-7.2-4z"/></svg></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 기능 -->
+<section class="feat">
+  <span class="k rv">연봉 실수령액</span>
+  <h2 class="h rv">연봉만 넣으면<br>통장에 들어올 돈이 바로</h2>
+  <p class="sub rv">국민연금·건강보험·소득세가 얼마씩 빠지는지 한눈에 보여요.</p>
+  <div class="vis rv">
+    <div class="flo" style="right:-1%;top:-62%"><img src="/img/semi/briefcase.png" alt=""></div>
+    <div class="big" id="num" data-to="2935813">0<small>원</small></div>
+    <p class="cap">연봉 4,000만 원 · 비과세 20만 원일 때 한 달 실수령액</p>
+  </div>
+</section>
+
+<section class="feat" style="background:#f6f3fc">
+  <span class="k rv">캘린더 가계부</span>
+  <h2 class="h rv">한 달 돈 흐름이<br>달력 한 장에</h2>
+  <p class="sub rv">들어온 돈은 보라, 나간 돈은 회색. 고정지출과 돈 일정도 함께 보여요.</p>
+  <div class="vis rv">
+    <div class="flo" style="right:-3%;top:-30%"><img src="/img/semi/calendar.png" alt=""></div>
+    <div class="cal">
+      <i>일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i>토</i>
+      <div>16<em>−2.3만</em></div><div>17<em>−6천</em></div><div>18<em>−1.5만</em></div><div>19<em>−4천</em></div><div>20<em>−1.4만</em></div><div>21<em class="p">+5만</em></div><div>22<em>−7.8만</em></div>
+      <div>23<em>−8천</em></div><div>24<em>−1.2만</em></div><div>25<em class="p">+320만</em></div><div>26<em>−4.5천</em></div><div>27<em>−50만</em></div><div>28<em>−3만</em></div><div class="t">29<em>−1만</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="feat">
+  <span class="k rv">혜택 · 미션</span>
+  <h2 class="h rv">매일 조금씩,<br>돈 습관이 쌓여요</h2>
+  <p class="sub rv">출석·퀴즈·가계부·셈이·계산기 미션으로 포인트를 모으고 연속 기록을 이어 가요.</p>
+  <div class="vis rv">
+    <div class="flo" style="left:0;top:-12%"><img src="/img/semi/medal.png" alt=""></div>
+    <div class="streak">🔥 5일 연속 기록 중</div>
+    <div class="mis">
+      <div class="mi dn"><img src="/img/semi/calendar.png" alt=""><span>오늘 출석하기</span><b>완료</b></div>
+      <div class="mi"><img src="/img/semi/grad.png" alt=""><span>오늘의 돈 퀴즈 한 문제</span><b>+10P</b></div>
+      <div class="mi"><img src="/img/semi/pencil.png" alt=""><span>가계부에 오늘 쓴 돈 적기</span><b>+10P</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 어두운 장면 -->
+<section class="dark" id="dark">
+  <h2 class="h rv">가입 없이, 내 기기 안에서<br>가볍고 안전하게</h2>
+  <p class="sub rv">돈셈은 이메일도 비밀번호도 묻지 않아요. 열자마자 바로 계산하고 기록해요.</p>
+  <div class="cards">
+    <div class="cd rv"><img src="/img/semi/key.png" alt=""><small>가입 없음</small><b>열자마자 바로</b><p>회원가입 없이 모든 계산기와 가계부를 무료로 써요.</p></div>
+    <div class="cd rv"><img src="/img/semi/umbrella.png" alt=""><small>내 기기 저장</small><b>기록은 내 휴대폰에</b><p>가계부와 관심 단지는 이 기기 브라우저에만 저장돼요.</p></div>
+    <div class="cd rv"><img src="/img/semi/scale.png" alt=""><small>근거 공개</small><b>왜 이 금액인지까지</b><p>세율과 공제 기준을 결과와 함께 보여 드려요.</p></div>
+  </div>
+</section>
+
+<!-- 5. 계산기 띠 -->
+<section class="all">
+  <h2 class="h rv">생활 속 돈 계산,<br>여기 다 있어요</h2>
+  <div class="row" id="r1">
+    <a class="chip" href="/salary/" data-go><img src="/img/semi/briefcase.png" alt="">연봉 실수령액</a><a class="chip" href="/year-end-tax/" data-go><img src="/img/semi/scroll.png" alt="">연말정산</a><a class="chip" href="/loan/" data-go><img src="/img/semi/key.png" alt="">대출 이자</a><a class="chip" href="/savings/" data-go><img src="/img/semi/piggy.png" alt="">적금 이자</a><a class="chip" href="/severance/" data-go><img src="/img/semi/umbrella.png" alt="">퇴직금</a><a class="chip" href="/unemployment/" data-go><img src="/img/semi/cushion.png" alt="">실업급여</a><a class="chip" href="/holiday-pay/" data-go><img src="/img/semi/coffee.png" alt="">주휴수당</a><a class="chip" href="/budget/" data-go><img src="/img/semi/calendar.png" alt="">캘린더 가계부</a>
+  </div>
+  <div class="row" id="r2">
+    <a class="chip" href="/real-estate/" data-go><img src="/img/semi/house.png" alt="">부동산 지도</a><a class="chip" href="/acquisition-tax/" data-go><img src="/img/semi/scale.png" alt="">취득세</a><a class="chip" href="/dutch-pay/" data-go><img src="/img/semi/wallet.png" alt="">더치페이</a><a class="chip" href="/hidden-money/" data-go><img src="/img/semi/search.png" alt="">숨은 돈 찾기</a><a class="chip" href="/quiz/" data-go><img src="/img/semi/grad.png" alt="">돈 퀴즈</a><a class="chip" href="/redev/" data-go><img src="/img/semi/crown.png" alt="">재건축</a><a class="chip" href="/discount/" data-go><img src="/img/semi/bag.png" alt="">할인율</a><a class="chip" href="/goal/" data-go><img src="/img/semi/rocket.png" alt="">목표 저축</a>
+  </div>
+</section>
+
+<!-- 6. 마지막 -->
+<section class="end">
+  <div class="flo" style="left:5%;top:8%"><img src="/img/semi/flower.png" alt=""></div>
+  <div class="flo" style="right:5%;bottom:6%"><img src="/img/semi/rocket.png" alt="" style="animation-delay:-2s"></div>
+  <h2 class="h rv">오늘부터,<br>가볍게</h2>
+  <p class="sub rv">계산은 돈셈이, 결정은 당신이.</p>
+  <div class="btns rv"><a href="/" class="btn pr" data-go>돈셈 시작하기</a><a href="/calculators/" class="btn" data-go>모든 계산기</a></div>
+</section>
+</main>
+<footer class="foot"><a href="/about/">사이트 소개</a>·<a href="/terms/">이용약관</a>·<a href="/privacy/">개인정보처리방침</a>·<a href="/contact/">문의</a></footer>
+
 <script>
-(()=>{
-const $=id=>document.getElementById(id),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ez=t=>1-Math.pow(1-t,3),won=n=>Math.round(n).toLocaleString('ko-KR');
 try{localStorage.setItem('donsem:intro-seen','1')}catch(e){}
-try{document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('donsem:intro-seen','1')}catch(e){}}))}catch(e){}
-
-/* 캘린더 칸: 2026년 11월 1일 = 일요일 (실제 돈셈 캘린더처럼 칸 안 일정 + 아래 금액) */
-const AM={2:-8900,3:-4400,13:-31500,16:-31500,19:-33000,20:-4500,23:-10000,24:-31500,25:2935813};
-const EV={2:[['sub','♫ 음악 구독']],3:[['sub','☁ 클라우드']],11:[['pk','11.11 쇼핑데이']],19:[['sub','✳ AI 구독']],26:[['tl','한국은행 기준금리']],27:[['pk','블랙프라이데이']],30:[['lv','연말정산 간소화'],['or','종합소득세'],['pk','사이버먼데이']]};
-const cal=$('cal'),cells=[];
-for(let k=0;k<35;k++){const d=k<30?k+1:k-29,c=document.createElement('div'),w=k%7;
-  if(k>=30)c.className='nx';else{if(d==26)c.classList.add('td');(EV[d]||[]).forEach(e=>{})}
-  if(w==0)c.classList.add('su');if(w==6)c.classList.add('sa');
-  let h='<b>'+d+'</b>';if(k<30){(EV[d]||[]).forEach(e=>h+='<i class="'+e[0]+'">'+e[1]+'</i>');if(AM[d]){const v=AM[d];h+='<em'+(v>0?' class="in">+'+Math.round(v/1e4)+'만':'>-'+won(-v))+'</em>';cells.push([c,v])}}
-  c.innerHTML=h;cal.appendChild(c)}
-
-/* 계산기 띠 */
-const T=[['salary','연봉 실수령액','#ebe5f8'],['loan','대출 이자','#dcedfb'],['savings','적금 이자','#d6f0eb'],['severance','퇴직금','#fde7d9'],['year-end-tax','연말정산 환급','#fbe3ea'],['unemployment','실업급여','#ebe5f8'],['acquisition-tax','취득세','#dcedfb'],['dutch-pay','더치페이','#d6f0eb'],['hidden-money','숨은 돈 찾기','#fde7d9'],
-['wage','시급·월급·연봉','#fbe3ea'],['real-estate','부동산','#ebe5f8'],['compound','복리 투자','#dcedfb'],['pension','연금저축·IRP','#d6f0eb'],['discount','할인율','#fde7d9'],['budget','캘린더 가계부','#fbe3ea'],['rent','전월세 전환','#ebe5f8'],['dividend','배당금','#dcedfb'],['vat','부가세','#d6f0eb']];
-const tile=t=>'<div class="tile" style="--bg:'+t[2]+'"><img src="/icons/'+t[0]+'.webp" alt="" loading="lazy" width="70" height="70"><b>'+t[1]+'</b></div>';
-$('r1').innerHTML=T.slice(0,9).concat(T.slice(0,9)).map(tile).join('');$('r2').innerHTML=T.slice(9).concat(T.slice(9)).map(tile).join('');
-
-/* 글자 하나씩 밝히기 */
-const say=$('say');const parts=[];const sp=t=>t.split(/(\s+)/).map(w=>w.trim()?'<span>'+w+'</span>':w).join('');say.childNodes.forEach(n=>{if(n.nodeType==3)parts.push(sp(n.textContent));else if(n.tagName=='SMALL')parts.push('<small>'+sp(n.textContent)+'</small>');else parts.push(n.outerHTML)});say.innerHTML=parts.join('');const W=[...say.querySelectorAll('span')];
-
-const top=$('top'),apps=[...document.querySelectorAll('.app')],beats=[...$('beats').children],mis=[...$('mis').children],dedR=[...$('ded').children];
-const prog=el=>{const r=el.getBoundingClientRect();return cl(-r.top/(el.offsetHeight-innerHeight))};
-const pw=$('pw');
-function fit(){const m=innerWidth<=760,h=innerHeight,s=m?Math.min(1,(h-62-130-36)/650,(innerWidth-32)/316):Math.min(1,(h-90)/650),ph=pw.firstElementChild;
-  ph.style.transform='scale('+s+')';ph.style.transformOrigin='top left';pw.style.width=316*s+'px';pw.style.height=650*s+'px'}
-let cur=-1;
+(()=>{
+const $=id=>document.getElementById(id),cl=v=>Math.max(0,Math.min(1,v)),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const top=$('top'),hero=$('hero'),hz=$('hz'),stage=$('stage'),dark=$('dark'),num=$('num');
+const ys=[...hero.querySelectorAll('[data-y]')],pals=[...stage.querySelectorAll('[data-pal]')],msgs=[...stage.querySelectorAll('.m')];
+/* 나타나기 */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);if(e.target.contains(num))count();}}),{threshold:.18});
+document.querySelectorAll('.rv').forEach(x=>io.observe(x));
+/* 숫자 올라가기 */
+let counted=false;function count(){if(counted)return;counted=true;const to=+num.dataset.to,t0=performance.now(),d=still?0:1400,f=n=>n.toLocaleString('ko-KR');
+  const step=t=>{const p=d?cl((t-t0)/d):1,e=1-Math.pow(1-p,3);num.firstChild.nodeValue=f(Math.round(to*e));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function frame(){
-  /* 1. 첫 화면 */
-  const a=prog($('hero'));
-  $('hsemi').style.transform='translateY('+(a*40)+'px) scale('+(1+a*.55)+') rotate('+(a*-8)+'deg)';
-  $('htx').style.opacity=1-cl(a*2.2);$('htx').style.transform='scale('+(1-a*.12)+')';
-  $('cue').style.opacity=1-cl(a*6);$('glow').style.transform='scale('+(1+a*1.4)+')';
-  $('wipe').style.opacity=cl((a-.62)/.38);
-  /* 2. 휴대폰 */
-  const s=$('story'),p=prog(s),r=s.getBoundingClientRect();
-  top.classList.toggle('lt',(r.top<=52&&r.bottom>52)||$('tools').getBoundingClientRect().top<=52&&$('tools').getBoundingClientRect().bottom>52);
-  $('prog').style.width=p*100+'%';
-  const b=Math.min(3,Math.floor(p*4)),q=cl(p*4-b);
-  if(b!==cur){cur=b;apps.forEach((x,i)=>x.classList.toggle('on',i===b));beats.forEach((x,i)=>x.classList.toggle('on',i===b))}
-  // 연봉: 금액 입력 → 아래 결과 막대 → 「결과 보기」 → 급여명세서로 내려가기
-  const s0=b>0?1:q,txt='40,000,000',k=Math.ceil(cl(s0/.24)*txt.length);
-  $('typ').textContent=txt.slice(0,k);$('crt').style.display=s0>.45?'none':'';$('kor').textContent=k>=txt.length?'4,000만 원':'';
-  const rb=$('rbar');rb.classList.toggle('on',s0>.27);rb.classList.toggle('gone',s0>.5);$('rnet').textContent=won(2935813*ez(cl((s0-.27)/.15)))+'원';$('rgo').classList.toggle('press',s0>.42&&s0<.5);
-  const sc=ez(cl((s0-.48)/.3)),rc=$('rcard');rc.style.opacity=s0>.3?1:0;$('scol').style.transform='translateY('+(-sc*(rc.offsetTop-52))+'px)';
-  const rq=cl((s0-.62)/.3);dedR.forEach((x,i)=>x.style.opacity=rq*7>i?1:.15);$('dtot').textContent='-'+won(397520*ez(rq))+'원';
-  // 캘린더
-  const s1=b>1?1:b<1?0:q,n=Math.round(cl(s1/.7)*cells.length);let o=0,inc=0;
-  cells.forEach(([c,v],i)=>{c.classList.toggle('vis',i<n);if(i<n){if(v>0)inc+=v;else o-=v}});
-  $('sout').textContent=(o?'-':'')+won(o)+'원';$('sin').textContent='+'+won(inc)+'원';
-  const lq=cl((s1-.7)/.25);$('cline').style.strokeDashoffset=1-lq;$('cdot').setAttribute('opacity',lq>=1?1:0);
-  // 셈이: 보내기 → 찾아보는 중 → 가계부에 적을까요? 카드 → 적기 → 적었어요
-  const s2=b>2?1:b<2?0:q;
-  $('c1').classList.toggle('on',s2>.08);$('c2').classList.toggle('on',s2>.2&&s2<=.4);$('c2').style.display=s2>.4?'none':'';
-  $('c3').classList.toggle('on',s2>.4);$('c3p').classList.toggle('on',s2>.4);
-  const st=s2>=.68?2:s2>.6?1:0;if(st!==window._cs){window._cs=st;$('c3').innerHTML=st==2?'<b>적었어요 ✓</b><p>이번 달 지출은 지금까지 164,300원이에요.</p><a>캘린더 보기 ›</a>':'<b>가계부에 적을까요?</b><dl><div><dt>날짜</dt><dd>11월 26일</dd></div><div><dt>금액</dt><dd>−9,000원</dd></div><div><dt>분류</dt><dd>식비</dd></div><div><dt>메모</dt><dd>국밥</dd></div></dl><div class="bt"><button type="button" class="ok'+(st==1?' press':'')+'" tabindex="-1">적기</button><button type="button" tabindex="-1">취소</button></div><small>확인을 누르기 전에는 아무것도 저장하지 않아요.</small>'}
-  // 혜택: 미션을 하면 ₩ 받기 → 누르면 받기 완료 +10P
-  const s3=b<3?0:q;let gotN=0,okN=0;
-  const bc=$('bcol'),ba=bc.parentElement,bmax=Math.max(0,bc.offsetHeight-(ba.clientHeight-parseFloat(getComputedStyle(ba).paddingTop)-26));bc.style.transform='translateY('+(-ez(cl((s3-.12)/.2))*bmax)+'px)';
-  mis.forEach((m,i)=>{const ok=s3>.34+i*.12,got=s3>.4+i*.12;okN+=ok;gotN+=got;m.classList.toggle('ok',ok&&!got);m.classList.toggle('got',got);m.querySelector('u').textContent=got?'₩ 받기 완료':ok?'₩ 받기':'참여하기';m.querySelector('small').textContent=got?'+10P 적립했어요':ok?'+10P 받을 수 있어요':'+10P'});
-  const pt=210+10*gotN,lv=1+Math.floor(pt/100);
-  $('pt').textContent=pt+'P';$('lvt').textContent=lv+'단계';$('ptb').style.width=(pt%100)+'%';$('ptt').textContent=(100-pt%100)+'P 더 모으면 '+(lv+1)+'단계';$('mdone').textContent=okN;
-  /* 3. 계산기 띠 */
-  const t=prog($('tools'));$('r1').style.transform='translateX('+(-t*38)+'%)';$('r2').style.transform='translateX('+(-50+t*38)+'%)';
-  /* 4. 글자 */
-  const w=prog($('words')),lit=Math.round(cl(w/.8)*W.length);W.forEach((x,i)=>x.classList.toggle('lit',i<lit));
-  /* 위 막대 색 */
-  const hr=$('hero').getBoundingClientRect();if(hr.bottom>52&&a>.8)top.classList.add('lt');
+  const y=scrollY,vh=innerHeight;
+  /* 위 막대 */
+  top.classList.toggle('on',y>40);
+  const dr=dark.getBoundingClientRect();top.classList.toggle('dk',dr.top<56&&dr.bottom>56);
+  if(still)return;
+  /* 1. 첫 장면: 셈이들은 깊이에 따라 다른 속도로 올라가고, 글씨는 살짝 작아지며 흐려져요 */
+  if(y<vh*1.2){ys.forEach(el=>el.style.transform=`translate3d(0,${y*+el.dataset.y}px,0)`);
+    const p=cl(y/(vh*.7));hz.style.opacity=1-p;hz.style.transform=`translate3d(0,${y*.25}px,0) scale(${1-p*.08})`}
+  /* 2. 휴대폰: 셈이들이 휴대폰 뒤에서 바깥으로 퍼지고, 대화가 하나씩 올라와요 */
+  const r=stage.getBoundingClientRect(),len=r.height-vh,p=cl(-r.top/len),w=innerWidth;
+  const ph=stage.querySelector('.phone'),pw=ph.offsetWidth/2,phh=ph.offsetHeight/2,k=cl(p/.45);
+  pals.forEach(el=>{const [a,b]=el.dataset.pal.split(',').map(Number),ew=el.offsetWidth,sx=(pw+ew*(w<760?.28:.45))*(.2+.8*k),sy=phh*(w<760?.78:.55)*(.4+.6*k);el.style.transform=`translate3d(calc(-50% + ${a*sx}px),calc(-50% + ${b*sy}px),0) rotate(${a*b*8*k}deg) scale(${.7+.3*k})`});
+  msgs.forEach((m,i)=>m.classList.toggle('in',p>.12+i*.12));
+  /* 5. 계산기 띠: 스크롤에 따라 양쪽으로 흘러요 */
+  const r1=$('r1'),r2=$('r2'),ar=r1.parentElement.getBoundingClientRect(),q=cl((vh-ar.top)/(vh+ar.height));
+  r1.style.transform=`translate3d(${-q*40}%,0,0)`;r2.style.transform=`translate3d(${-50+q*40}%,0,0)`;
 }
-let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;frame()})}},{passive:true});
-addEventListener('resize',()=>{fit();frame()});fit();frame();
+pals.forEach(el=>{el.style.left='50%';el.style.top='50%'});
+let tk=false;addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{tk=false;frame()})}},{passive:true});
+addEventListener('resize',frame);frame();
+if(still)msgs.forEach(m=>m.classList.add('in'));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('donsem:intro-seen','1')}catch(e){}}));
 })();
 </script>
 </body>
