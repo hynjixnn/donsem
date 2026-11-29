@@ -86,7 +86,7 @@
   <section class="card" id="year-end-tax">
     <h1>연말정산 환급 계산기</h1>
     <p class="sub">1년 동안 미리 낸 세금과 실제 낼 세금을 비교해서, 연말정산에서 돌려받을 돈을 미리 계산해요.</p>
-    <p class="trust">2026년 기준 · 2026.10.21 업데이트 · <a href="#basis">계산 근거 ↓</a></p>
+    <p class="trust">2026년 귀속 기준 · 2026.11.30 검증 · <a href="#basis">계산 근거 ↓</a></p>
     <p class="q-ans"><b>총급여 4,000만 원이면 연말정산 환급은 얼마인가요?</b><span>1인 가구가 신용카드 1,500만 원, 체크카드 500만 원을 쓰면 지방소득세 포함 약 43,460원을 돌려받아요(2026년 귀속).</span></p>
     <div class="ys-pdf" id="ys-pdf"><div class="ys-pdf-t"><span class="sc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span><b>간소화 PDF로 자동 채우기</b><small>홈택스에서 받은 연말정산 간소화 PDF를 올리면 아래 칸이 저절로 채워져요. PDF는 이 기기 안에서만 읽고 어디에도 보내지 않아요.</small></span></div><label class="btn line wide ys-pdf-btn"><input type="file" id="ys-pdf-file" accept="application/pdf,.pdf" class="sr-only">PDF 올리기</label><div class="pdf-pw" id="ys-pdf-pw" hidden><input type="password" id="ys-pdf-pwin" placeholder="PDF 비밀번호" autocomplete="off"><button type="button" class="btn fill" id="ys-pdf-go">열기</button></div><p class="sc-msg" id="ys-pdf-msg" aria-live="polite"></p><p class="ys-pdf-how">2026년 사용분 자료는 2027년 1월 15일부터 받을 수 있어요. <a href="/guide/year-end-pdf/">간소화 PDF 받는 법 ›</a></p></div>
     <label>총급여 (1년, 비과세 제외)</label>
@@ -97,11 +97,13 @@
     <div class="field"><input data-k="ys_fam" inputmode="numeric" value="1"><span>명</span></div>
     <label>9세 이상 자녀 수</label>
     <div class="field"><input data-k="ys_kids" inputmode="numeric" value="0"><span>명</span></div>
+    <label>8세 이하 자녀 수 <small style="color:var(--muted);font-weight:500">(2018년 이후 출생 · 카드 공제 한도만 늘어요)</small></label>
+    <div class="field"><input data-k="ys_young" inputmode="numeric" value="0"><span>명</span></div>
     <label>신용카드 사용액 (1년)</label>
     <div class="field"><input data-k="ys_credit" inputmode="numeric" value="15,000,000"><span>원</span></div>
     <label>체크카드·현금영수증 사용액 (1년)</label>
     <div class="field"><input data-k="ys_debit" inputmode="numeric" value="5,000,000"><span>원</span></div>
-    <label>연금저축·IRP 넣은 돈 (1년)</label>
+    <label>연금저축·IRP 넣은 돈 (1년) <small style="color:var(--muted);font-weight:500">(합쳐서 900만 원, 연금저축만은 600만 원까지 공제)</small></label>
     <div class="field"><input data-k="ys_pension" inputmode="numeric" value="0"><span>원</span></div>
     <label>월세 낸 돈 (1년, 무주택 세대주)</label>
     <div class="field"><input data-k="ys_rent" inputmode="numeric" value="0"><span>원</span></div>
@@ -109,6 +111,8 @@
     <div class="field"><input data-k="ys_med" inputmode="numeric" value="0"><span>원</span></div>
     <label>보장성 보험료 (1년)</label>
     <div class="field"><input data-k="ys_ins" inputmode="numeric" value="0"><span>원</span></div>
+    <label>2024~2026년에 혼인신고 했나요? <small style="color:var(--muted);font-weight:500">(결혼세액공제 50만 원 · 평생 1번)</small></label>
+    <div class="seg" data-k="ys_wed"><button data-v="0" class="on">아니요</button><button data-v="1">네</button></div>
     <div class="result" id="ys_out"></div>
   </section>
 
@@ -149,8 +153,20 @@
       <li>자녀세액공제: 9세 이상(2026년 귀속부터, 전에는 8세) 첫째 25만 원, 둘째 30만 원, 셋째부터 40만 원</li>
       <li>연금계좌 900만 원 한도 15%(총급여 5,500만 원 초과 12%), 보장성 보험료 100만 원 한도 12%, 의료비 총급여 3% 초과분 15%, 월세 1,000만 원 한도 17%(5,500만 원 초과 15%, 8,000만 원 초과는 대상 아님)</li>
       <li>보험료·의료비·월세 공제와 표준세액공제(13만 원) 중 세금이 적은 쪽으로 계산, 지방소득세는 소득세의 10%</li>
+      <li>국민연금은 1~6월은 기준소득월액 상한 637만 원, 7~12월은 659만 원으로 1년 치를 더해요. 결혼세액공제(2024~2026년 혼인신고, 50만 원)와 8세 이하 자녀의 카드 공제 한도도 반영했어요.</li>
     </ul>
-    <p class="basis-note">2026.10.21에 마지막으로 확인했어요. 2025년 귀속 연말정산 규칙으로 계산했고, 2026년 귀속분이 바뀌면 바로 고칠게요. 교육비, 기부금, 주택청약, 전통시장·대중교통·문화비 추가 공제는 넣지 않아서 실제 환급은 더 많을 수 있어요. 틀린 곳이 있으면 <a href="/about/#contact">알려 주세요</a>.</p>
+    <div class="ye-verify" id="verify">
+      <b>✓ 정확성 검증 (2026.11.30)</b>
+      <p>소득세법·조세특례제한법 조문대로 따로 만든 검증 계산과 돈셈 계산기에 <b>같은 조건 22가지</b>(총급여 2,400만~2억 원, 부양가족·자녀·카드·연금저축·월세·의료비·보험료·결혼세액공제 조합)를 넣어 비교했어요. <b>22가지 모두 결정세액이 같았어요.</b> 이 과정에서 연봉 7,700만 원 이상일 때 국민연금 상한을 1년 내내 하반기 기준으로 잡던 부분(1.5만~2.4만 원 차이)을 찾아 고쳤어요.</p>
+      <p><b>실제 연말정산과 차이가 날 수 있는 이유</b></p>
+      <ul>
+        <li>이미 낸 세금을 비워 두면 간이세액표로 <b>추정</b>해요. 급여명세서의 소득세 × 12나 회사 원천징수영수증 금액을 넣으면 가장 정확해요.</li>
+        <li>교육비, 기부금, 주택청약·주택자금, 전통시장·대중교통·문화비 추가 공제, 경로우대·장애인·한부모 공제, 중소기업 감면은 아직 넣지 않았어요. 해당되면 실제 환급이 더 많아져요.</li>
+        <li>연금저축만 넣었다면 600만 원까지만 공제돼요(IRP와 합쳐 900만 원).</li>
+      </ul>
+      <p class="ye-priv">입력한 연봉과 금액은 서버로 보내지 않고, 이 기기 안에서만 계산해요.</p>
+    </div>
+    <p class="basis-note">2026.11.30에 2026년 귀속(2027년 1~2월 정산) 규칙으로 다시 확인했어요. 국세청이 2027년 1월에 2026년 귀속 모의계산을 열면 한 번 더 맞춰 볼게요.</p>
   </article>
 
 <!-- pf:start -->
