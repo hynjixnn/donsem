@@ -5019,3 +5019,9 @@ html body .ai-form { min-height: 58px; gap: 2px; padding: 7px 7px 7px 6px; borde
 .apt-gu a b { grid-area: n; font-size: 15px; } .apt-gu a span { grid-area: s; font-size: 12.5px; color: var(--muted); } .apt-gu a em { grid-area: p; font-style: normal; font-weight: 700; font-size: 14px; color: var(--blue); white-space: nowrap; }
 .apt-near { flex-wrap: wrap; }
 .ai-btns a.ai-ok { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 14px; font-size: 15px; font-weight: 700; text-decoration: none; }
+
+/* 휴대폰: 화면 안 입력칸에 글자를 치는 동안(자판 열림)은 아래 탭바·+버튼을 숨기고 위 메뉴바는 제자리 (아이폰에서 자판 위로 떠서 덜덜 흔들렸어요) */
+@media (max-width: 640px) {
+  html.kb-typing .tabbar, html.kb-typing .fab-add { visibility: hidden; transition: none; }
+  html.kb-typing .topbar, html.kb-typing .pt-tabs { transition: none; }
+}

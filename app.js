@@ -3419,6 +3419,7 @@ setTimeout(() => document.documentElement.classList.remove('mm-in-next', 'mm-in-
   const check = () => {
     raf = 0;
     const y = Math.max(0, window.scrollY), dy = y - lastY;
+    if (root.classList.contains('kb-typing')) { lastY = y; return; } // 자판이 열린 동안은 메뉴바를 움직이지 않아요 (아이폰에서 화면이 덜덜 흔들렸어요)
     if (!phone.matches || root.classList.contains('qa-open') || root.classList.contains('gnav-open') || root.classList.contains('ai-open')) { set(false); lastY = y; return; }
     root.classList.toggle('near-top', y < 360);   // 홈 첫 화면: 「+」 버튼이 바로가기 아이콘을 가리지 않게 조금 내려야 나타나요
     if (y < 80) set(false);                       // 맨 위 근처에서는 항상 보여요
@@ -3428,6 +3429,10 @@ setTimeout(() => document.documentElement.classList.remove('mm-in-next', 'mm-in-
   };
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
   window.addEventListener('pageshow', () => { set(false); lastY = window.scrollY; root.classList.toggle('near-top', lastY < 360); });
+  // 휴대폰: 화면 안 입력칸에 글자를 치는 동안(자판이 열린 동안)은 아래 탭바를 숨기고 메뉴바를 멈춰요
+  const isField = el => el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|reset|file|color)$/.test(el.type))) && !el.closest('.qa, .gnav-layer, .ai-form, dialog');
+  document.addEventListener('focusin', e => { if (phone.matches && isField(e.target)) root.classList.add('kb-typing'); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!isField(document.activeElement)) root.classList.remove('kb-typing'); }, 80));
   root.classList.toggle('near-top', window.scrollY < 360);
 })();
 
