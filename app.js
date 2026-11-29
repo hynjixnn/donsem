@@ -3783,7 +3783,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   const catOf = t => (CAT_WORDS.find(([, re]) => re.test(t)) || ['기타'])[0];
   const memoOf = t => t.replace(/[\d,.]+\s*(억|천만|백만|만|천|백)?\s*원?/g, ' ').replace(/(오늘|어제|썼어요?|썼다|썼음|씀|샀어요?|결제했?어?|냈어요?|지출|기록해?줘?|적어줘|받았어요?|들어왔어|매달|매월|고정지출?|등록해?줘?|에|으로|로|을|를)\s*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20);
   const KD = { 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9 }, KU = { 십: 10, 백: 100, 천: 1000 };
-  const korNum = s => s.replace(/(^|[^가-힣])([일이삼사오육칠팔구십백천만억]+)\s*원/g, (m0, pre, w) => { let tot = 0, sec = 0, n = 0;
+  const korNum = s => s.replace(/(^|[^가-힣\d.,])([일이삼사오육칠팔구십백천만억]+)\s*원/g, (m0, pre, w) => { let tot = 0, sec = 0, n = 0;
     for (const c of w) { if (KD[c]) n = KD[c]; else if (KU[c]) { sec += (n || 1) * KU[c]; n = 0; } else { tot += ((sec + n) || 1) * (c === '만' ? 1e4 : 1e8); sec = 0; n = 0; } }
     return `${pre}${tot + sec + n}원`; });
   const pend = new Map(); let pid = 0;
