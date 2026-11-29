@@ -4017,7 +4017,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   }
   async function askAI(q, onStep) {
     const run = hist.map(m => ({ role: m.role, content: m.content })).concat([{ role: 'user', content: q }]);
-    const cards = []; cards.links = []; let j, r, steps = 0;
+    const cards = []; cards.links = []; const said = []; let j, r, steps = 0;
     const allowWrite = /기록|적어|적기|써\s?줘|써줘|썼어|샀어|냈어|받았어|추가|등록|저장|고쳐|고치|수정|바꿔|지워|삭제|빼\s?줘|예산.*(정해|잡아|설정|으로)|관심/.test(q);
     for (;;) {
       try {
@@ -4028,6 +4028,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       if (!r.ok || !j.ok) return steps ? { face: 'worry', html: `<p>${esc(j.message || '셈이가 대답을 마치지 못했어요. 다시 물어봐 주세요.')}</p>` } : null;
       if (j.done || !Array.isArray(j.calls) || !j.calls.length || ++steps > 10) break;
       run.push({ role: 'assistant', content: j.content });
+      if (Array.isArray(j.content)) j.content.forEach(c => { if (c && c.type === 'text' && String(c.text || '').trim()) said.push(String(c.text).trim()); }); // 도구를 부르며 먼저 한 설명도 버리지 않아요
       const results = [];
       for (const c of j.calls.slice(0, 6)) {
         if (onStep && STEP_SAY[c.name]) onStep(STEP_SAY[c.name]);
@@ -4036,7 +4037,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       }
       run.push({ role: 'user', content: results });
     }
-    const reply = String(j.reply || '').trim() || (cards.some(h => h.includes('기억했어요')) ? '기억해 둘게요 🌱 다음 대화부터 이걸 알고 도와 드릴게요.' : cards.length ? '말씀하신 대로 준비했어요. 아래에서 확인해 주세요.' : '할 일을 마쳤어요.');
+    const reply = said.concat(String(j.reply || '').trim()).filter(Boolean).join('\n\n') || (cards.some(h => h.includes('기억했어요')) ? '기억해 둘게요 🌱 다음 대화부터 이걸 알고 도와 드릴게요.' : cards.length ? '말씀하신 대로 준비했어요. 아래에서 확인해 주세요.' : '할 일을 마쳤어요.');
     hist.push({ role: 'user', content: q }, { role: 'assistant', content: reply.slice(0, 1500) }); if (hist.length > 8) hist.splice(0, hist.length - 8);
     const seen = new Set(), links = cards.links.filter(([h]) => !seen.has(h) && seen.add(h)).slice(0, 3).map(([h, l]) => `<a class="ai-go" href="${esc(h)}">${esc(l)} ›</a>`).join(' ');
     return { face: 'happy', html: `<p>${esc(reply).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</p>${links}${j.paid || j.left == null ? '' : `<p class="ai-small">오늘 남은 무료 대화 ${j.left}번</p>`}`, cards: cards.map(h => `<div class="ai-a ai-did">${h}</div>`).join('') };
