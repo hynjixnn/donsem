@@ -5188,3 +5188,6 @@ html.sp-lock, html.sp-lock body { overflow: hidden; }
 .sp-empty small { color: var(--muted, #888); font-size: 13.5px; line-height: 1.5; word-break: keep-all; max-width: 300px; }
 .sp-ask { margin-top: 8px; border: 0; border-radius: 99px; padding: 11px 20px; background: #7040A1; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .semi-prof, .sp-pill { transition: none !important; } }
+
+/* 11-30: 마이에서 「내 계산기」 카드 숨김 */
+html body #my-likes-card { display: none !important; }
