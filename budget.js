@@ -360,6 +360,31 @@
       }).join('') + '<button type="button" class="link cb-edit-link" id="b-cb-edit">분류별 예산 바꾸기</button>';
     }
     $('b-cb-edit').addEventListener('click', () => { editingCats = true; render(); });
+    drawCatRec(box);
+  }
+  // 셈이의 다음 달 예산 추천: 지난 3개월(이번 달 빼고) 분류별 평균을 보고, 줄이기 쉬운 분류만 10% 줄여서 추천해요
+  const CUT_OK = ['식비', '카페·간식', '쇼핑', '생활', '문화·여가', '기타']; // 고정에 가까운 교통·주거·구독·의료·경조사는 그대로 둬요
+  function catRec() {
+    const t = new Date(), mons = [1, 2, 3].map(k => { const d = new Date(t.getFullYear(), t.getMonth() - k, 1); return iso(d).slice(0, 7); });
+    const sum = {}, used = new Set();
+    data.entries.forEach(e => { if (e.type !== 'out' || String(e.id || '').startsWith('fx-')) return; const ym = String(e.date).slice(0, 7); if (!mons.includes(ym)) return; used.add(ym); sum[e.cat] = (sum[e.cat] || 0) + e.amt; });
+    if (used.size < 2) return null; // 두 달 이상 기록이 있어야 추천해요
+    const n = used.size, man = v => Math.round(v / 1e4) * 1e4;
+    const rows = CATS.out.filter(c => sum[c] / n >= 1e4).map(c => { const avg = sum[c] / n, cut = CUT_OK.includes(c) && avg >= 3e4; const rec = cut ? man(avg * 0.9) : man(avg); return { c, avg, rec: Math.max(rec, 1e4), cut: cut && man(avg) - Math.max(rec, 1e4) >= 1e4 }; });
+    if (!rows.length) return null;
+    return { n, rows, save: rows.reduce((a, r) => a + (r.cut ? man(r.avg) - r.rec : 0), 0) };
+  }
+  function drawCatRec(box) {
+    const r = catRec();
+    if (!r || !r.save) return;
+    const keep = r.rows.filter(x => !x.cut), cuts = r.rows.filter(x => x.cut).sort((a, b) => (b.avg - b.rec) - (a.avg - a.rec));
+    const div = document.createElement('div'); div.className = 'cb-rec';
+    div.innerHTML = `<h3><img class="semi" src="/img/semi/happy.png" alt="" width="30" height="30">셈이의 다음 달 예산 추천</h3><p>지난 ${r.n}개월 평균을 보고, 무리 없이 줄일 수 있는 분류만 약 10%씩 줄였어요.</p>` +
+      cuts.map(x => `<div class="cb-rec-row"><span>${catIcon(x.c)}${esc(x.c)}</span><span><s>평균 ${won(Math.round(x.avg / 1e4) * 1e4)}</s><b>${won(x.rec)}</b></span></div>`).join('') +
+      (keep.length ? `<div class="cb-rec-row"><span>${keep.slice(0, 3).map(x => esc(x.c)).join(' · ')}${keep.length > 3 ? ` 외 ${keep.length - 3}개` : ''}</span><span>그대로 ${won(keep.reduce((a, x) => a + x.rec, 0))}</span></div>` : '') +
+      `<div class="cb-rec-sum">이대로면 <b>한 달 ${won(r.save)}</b>, 1년이면 <b>${won(r.save * 12)}</b>을 아껴요.</div><button type="button" class="btn fill wide" id="b-cb-rec">이 예산으로 정하기</button>`;
+    box.append(div);
+    $('b-cb-rec').addEventListener('click', () => { const c = {}; r.rows.forEach(x => { c[x.c] = x.rec; }); data.cats = cleanCats({ ...data.cats, ...c }); save(); render(); toast('셈이가 추천한 분류별 예산으로 정했어요.'); });
   }
 
   // ④ 6개월 흐름: 보고 있는 달까지 6달 지출 막대 + 평균선
