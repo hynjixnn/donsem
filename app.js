@@ -2666,7 +2666,7 @@ const MENU = [
   ['대출 · 집', [['/redev/', '재건축 조합원 도우미', '재건축 재개발 분담금 비례율 권리가액 조합원 분양가 이주비 정비구역 총회 관리처분'], ['/real-estate/', '부동산 지도', '서울 아파트 지도 관심 단지 실거래가 시세 부동산 뉴스 재건축 재개발 압구정 성수 한남 은마'], ['/acquisition-tax/', '취득세', '주택 아파트 취득세 다주택 중과 생애최초'], ['/brokerage-fee/', '중개수수료', '복비 부동산 중개보수 전세 월세 매매'], ['/jeonse-check/', '전세 안심 진단', '깡통전세 전세사기 보증금 근저당 전세가율 보증보험'], ['/subscription-score/', '청약 가점', '청약 가점 점수 무주택 부양가족 청약통장 84점 분양'], ['/loan-limit/', '대출 한도', 'DSR 대출 한도 주담대 신용대출 스트레스 얼마까지 빌릴 수'], ['/loan/', '대출 이자', '원리금 균등 상환'], ['/refinance/', '대출 갈아타기', '대환'], ['/prepayment/', '중도상환수수료', '조기 상환'],
     ['/car-loan/', '자동차 할부', '차 할부'], ['/rent/', '전월세 전환', '전세 월세'], ['/pyeong/', '평수', '제곱미터 평당']]],
   ['월급 · 일', [['/salary/', '연봉 실수령액', '월급 세금 4대보험'], ['/salary-rank/', '연봉 상위 %', '연봉 순위 백분위 퍼센트'], ['/asset-rank/', '순자산 상위 %', '자산 순위 재산 백분위 가계금융복지조사'], ['/time-value/', '내 시간 가치', '시급 노동 시간 가격 몇 시간 충동구매'], ['/lump-sum/', '목돈 굴리기 비교', '1000만원 예금 파킹통장 채권 ISA 어디에 넣을까 이자'], ['/wage/', '시급·월급·연봉', '알바 최저시급'], ['/holiday-pay/', '주휴수당', '알바'],
-    ['/severance/', '퇴직금', '퇴사'], ['/unemployment/', '실업급여', '퇴사 구직급여'], ['/year-end-tax/', '연말정산 환급', '13월의 월급 세금'], ['/guide/year-end-1231/', '12월 31일 전 연말정산 체크리스트', '연말정산 12월 31일 연금저축 IRP 고향사랑기부 결혼세액공제 혼인신고 월세 전입신고 체크카드 못 받는 돈'], ['/year-end-recover/', '놓친 연말정산 5년 되찾기', '경정청구 연말정산 누락 환급 5년 월세 부양가족 의료비 되찾기 수수료'], ['/year-end/', '연말정산 모아보기', '미리보기 체크리스트 일정 환급']]],
+    ['/severance/', '퇴직금', '퇴사'], ['/unemployment/', '실업급여', '퇴사 구직급여'], ['/year-end-tax/', '연말정산 환급', '13월의 월급 세금'], ['/guide/year-end-1231/', '12월 31일 전 연말정산 체크리스트', '연말정산 12월 31일 연금저축 IRP 고향사랑기부 결혼세액공제 혼인신고 월세 전입신고 체크카드 못 받는 돈'], ['/year-end-recover/', '놓친 연말정산 5년 되찾기', '경정청구 연말정산 누락 환급 5년 월세 부양가족 의료비 되찾기 수수료'], ['/apt-budget/', '내 예산으로 살 수 있는 아파트', '예산 9억 10억 아파트 어디 살 수 있나 실거래가 집값 서울 단지 찾기'], ['/year-end/', '연말정산 모아보기', '미리보기 체크리스트 일정 환급']]],
   ['생활 · 사업', [['/vat/', '부가세', '공급가액 세금'], ['/income-tax/', '종합소득세', '프리랜서 3.3% 환급 개인사업자 5월'], ['/corporate-tax/', '법인세', '법인 사업자 세율'], ['/discount/', '할인율', '세일 가격'], ['/percent/', '퍼센트', '비율 증가율'], ['/unit-price/', '단가 비교', '100g당 가격'], ['/used-price/', '중고 시세', '중고거래 얼마에 팔까 감가 시세'], ['/delivery/', '배달비', '배달 음식 배달팁 멤버십 구독 포장 픽업 외식'], ['/fan-budget/', '덕질 비용', '덕질 아이돌 앨범 굿즈 포토카드 콘서트 팬미팅 멤버십 팬사인회'],
     ['/fuel/', '유류비', '기름값 연비'], ['/dutch-pay/', '더치페이', 'n빵 정산'], ['/date/', '날짜', '디데이 d-day 며칠']]],
 ];
@@ -4875,6 +4875,12 @@ const GUIDE_FOR = {
           t: `놓치면 손해 · ${e.tag}${sub ? ' · 알림 받는 중' : ''}`, m: mcHook(e, dn), sub: e.t, go: e.go ? e.go[0] : '/budget/', r: e.soft ? '예정' : dn ? `D-${dn}` : 'D-DAY', hot: dn === 0 || (sub && dn <= 3), u: dn + 0.5 });
       });
     }
+    // ⑨ 관심 단지 새 실거래 (단지 페이지에서 ☆ 저장 → 새로 신고된 거래가 있으면, aptFavNews가 미리 받아 둔 것)
+    const afn = read('donsem:apt-fav-news');
+    (afn && Array.isArray(afn.items) ? afn.items : []).forEach(x => {
+      const ch = x.prev ? x.amt - x.prev : 0, chs = ch ? ` · 지난 거래보다 ${ch > 0 ? '▲' : '▼'} ${aptMan(Math.abs(ch))}` : '';
+      out.push({ id: `aptfav-${x.id}-${x.d}`, ico: '🏠', bg: '#EEE6FA', t: '관심 단지 · 새 실거래', m: `${x.t} 전용 ${x.a}㎡가 ${aptWon(x.amt)}에 거래됐어요 (${x.f}층)${chs}`, sub: `${Math.floor(x.d / 100) % 100}월 ${x.d % 100}일 거래 · 국토부 신고`, go: `/apt/${x.id}/`, r: '새 거래', u: 2 });
+    });
     // ⑧ 내 재건축 구역 일정 (/redev/에서 저장한 구역의 총회·인가 등, 14일 안)
     const rdm = read('donsem:redev-my');
     (rdm && Array.isArray(rdm.events) ? rdm.events : []).forEach(e => {
@@ -5810,4 +5816,30 @@ const PARTNER_LINKS = {
 })();
 
 // 아파트 단지 페이지: 「다른 단지와 비교」 차트는 필요할 때만 따로 불러와요 (/apt/cmp.js)
-if (/^\/apt\/\d+-[0-9a-f]{6}\/$/.test(location.pathname)) { const s = document.createElement("script"); s.src = "/apt/cmp.js?v=2"; s.defer = true; document.body.appendChild(s); }
+if (/^\/apt\/\d+-[0-9a-f]{6}\/$/.test(location.pathname)) { const s = document.createElement("script"); s.src = "/apt/cmp.js?v=3"; s.defer = true; document.body.appendChild(s); }
+
+// ── 관심 단지 ☆ (단지 페이지에서 저장, donsem:apt-fav): 새로 신고된 실거래를 하루 한 번 확인해서 알림함·마이에 보여 줘요 ──
+function aptWon(v) { const t = aptMan(v); return t.endsWith('만') ? t + ' 원' : t + (v % 10000 ? '만 원' : ' 원'); }
+function aptMan(v) { v = Math.round(v); const e = Math.floor(v / 10000), r = v % 10000; return e ? `${e}억${r ? ' ' + r.toLocaleString('ko-KR') : ''}` : `${r.toLocaleString('ko-KR')}만`; }
+(async () => {
+  const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const fav = rd('donsem:apt-fav') || {}, ids = Object.keys(fav);
+  const onMy = location.pathname === '/my/';
+  if (!ids.length) { try { localStorage.removeItem('donsem:apt-fav-news'); } catch (e) { /* 저장소를 못 쓰면 그냥 넘어가요 */ } return; }
+  const old = rd('donsem:apt-fav-news') || {};
+  if (!onMy && old.at && Date.now() - old.at < 6 * 36e5 && old.n === ids.length) return; // 6시간 안에 확인했으면 건너뛰어요
+  let D; try { D = await (await fetch('/apt/cmp.json')).json(); } catch (e) { return; }
+  const near = (c, a) => Object.keys(c.a).map(Number).sort((x, y) => Math.abs(x - a) - Math.abs(y - a))[0];
+  const items = [], all = [];
+  ids.forEach(id => { const c = D[id], f = fav[id]; if (!c) return; const a = c.a[f.a] ? f.a : near(c, f.a), s = c.a[a];
+    const x = { id, t: c.t, g: c.g, a, amt: s.l, d: s.d, f: s.f, prev: s.p }; all.push(x); if (s.d > (f.seen || 0)) items.push(x); });
+  try { localStorage.setItem('donsem:apt-fav-news', JSON.stringify({ at: Date.now(), n: ids.length, items })); } catch (e) { /* 저장 실패는 무시 */ }
+  if (!onMy) return;
+  // 마이 화면: 관심 단지 카드
+  const anchor = document.getElementById('my-usage') || document.getElementById('my');
+  if (!anchor || document.getElementById('my-aptfav')) return;
+  const sec = document.createElement('section'); sec.className = 'card sub-card af-card'; sec.id = 'my-aptfav';
+  sec.innerHTML = `<h2>관심 단지 <small>☆ ${all.length}곳 · 이 기기에만 저장</small></h2><ul>${all.map(x => { const ch = x.prev ? x.amt - x.prev : 0, isNew = items.some(y => y.id === x.id);
+    return `<li><a href="/apt/${x.id}/"><span><b>${x.t}${isNew ? ' <i>새 거래</i>' : ''}</b><small>${x.g} · 전용 ${x.a}㎡ · ${Math.floor(x.d / 100) % 100}월 ${x.d % 100}일</small></span><em>${aptMan(x.amt)}${ch ? `<small class="${ch > 0 ? 'up' : 'dn'}">${ch > 0 ? '▲' : '▼'} ${aptMan(Math.abs(ch))}</small>` : ''}</em></a></li>`; }).join('')}</ul>`;
+  anchor.after(sec);
+})();

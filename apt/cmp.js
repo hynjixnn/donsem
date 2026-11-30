@@ -24,6 +24,18 @@
   const fits = (k, a) => Math.abs(nearArea(D[k], a) - a) <= 10; // 면적이 ±10㎡ 안이어야 같은 면적으로 비교해요
   const nearOf = a => ids.filter(k => D[k].n >= 6 && fits(k, a)).sort((x, y) => Math.abs(D[x].p - me.p) - Math.abs(D[y].p - me.p)).slice(0, 6); // 평당가가 비슷한 단지
 
+  // ☆ 관심 단지: 제목 옆 버튼, 이 기기에만 저장 (donsem:apt-fav). 페이지를 열면 지금 최신 거래까지 본 것으로 기억해요
+  const FK = 'donsem:apt-fav', rdF = () => { try { return JSON.parse(localStorage.getItem(FK)) || {}; } catch (e) { return {}; } }, wrF = v => { try { localStorage.setItem(FK, JSON.stringify(v)); localStorage.removeItem('donsem:apt-fav-news'); } catch (e) { /* 저장소를 못 쓰면 그냥 넘어가요 */ } };
+  const mainA = areasOf(me)[0], h1 = document.querySelector('.apt-page h1');
+  if (h1) {
+    const fv = rdF(); if (fv[m[1]]) { const a = me.a[fv[m[1]].a] ? fv[m[1]].a : mainA; fv[m[1]].seen = me.a[a].d; wrF(fv); }
+    const star = document.createElement('button'); star.type = 'button'; star.className = 'apt-star';
+    const paint = () => { const on = !!rdF()[m[1]]; star.textContent = on ? '★ 관심 단지' : '☆ 관심 단지'; star.classList.toggle('on', on); star.setAttribute('aria-pressed', String(on)); };
+    star.addEventListener('click', () => { const fv = rdF(); if (fv[m[1]]) delete fv[m[1]]; else fv[m[1]] = { a: mainA, seen: me.a[mainA].d, t: me.t }; wrF(fv); paint();
+      const tip = document.createElement('p'); tip.className = 'apt-star-tip'; tip.textContent = fv[m[1]] ? '저장했어요. 새 거래가 신고되면 알림함과 마이에서 알려 드려요.' : '관심 단지에서 뺐어요.';
+      document.querySelectorAll('.apt-star-tip').forEach(x => x.remove()); h1.after(tip); setTimeout(() => tip.remove(), 3500); });
+    paint(); h1.append(star);
+  }
   const box = document.createElement('section');
   box.className = 'apt-cmp';
   anchor.before(box);

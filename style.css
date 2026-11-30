@@ -5338,3 +5338,45 @@ html body #my-likes-card { display: none !important; }
 .ye-recover{display:block;margin:12px 0 0;padding:13px 16px;border-radius:14px;border:1.5px solid var(--accent);text-decoration:none;color:var(--text)}
 .ye-recover b{display:block;font-size:14.5px}
 .ye-recover span{font-size:13px;color:var(--accent)}
+/* 2026-11-30 내 예산으로 살 수 있는 아파트 (/apt-budget/) */
+.bd-page label small{color:var(--muted);font-weight:500;font-size:12px}
+.bd-quick{display:flex;gap:6px;margin:8px 0 0;flex-wrap:wrap}
+.bd-quick button,.bd-gu button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:20px;padding:6px 12px;cursor:pointer}
+.bd-link{display:inline-block;font-size:13px;color:var(--accent);margin:10px 0 0;font-weight:600;text-decoration:none}
+.bd-seg{display:flex;background:var(--card);border-radius:10px;padding:3px;margin:14px 0 0}
+.bd-seg button{flex:1;font:inherit;font-size:13px;border:0;background:none;color:var(--muted);padding:8px 0;border-radius:8px;cursor:pointer}
+.bd-seg button.on{background:var(--bg);color:var(--text);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.bd-sum{display:flex;gap:8px;margin:12px 0 0}
+.bd-sum div{flex:1;background:var(--accent-soft);border-radius:12px;padding:10px 12px}
+.bd-sum div+div{background:var(--card)}
+.bd-sum small{display:block;font-size:11.5px;color:var(--muted)}
+.bd-sum b{font-size:15px;color:var(--accent)} .bd-sum div+div b{color:var(--text)}
+.bd-cnt{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin:18px 0 8px}
+.bd-cnt small{font-size:12px;color:var(--muted);white-space:nowrap}
+.bd-gu{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;margin:0 0 4px;scrollbar-width:none}
+.bd-gu::-webkit-scrollbar{display:none}
+.bd-gu button{flex:0 0 auto;font-size:12.5px;padding:5px 11px}
+.bd-gu button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.bd-list{list-style:none;margin:0;padding:0}
+.bd-list li>a,.bd-list li>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
+.bd-list li:first-child>a,.bd-list li:first-child>div{border-top:0}
+.bd-list span{min-width:0} .bd-list b{font-size:14.5px} .bd-list small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.bd-list em{font-style:normal;font-weight:800;font-size:14.5px;white-space:nowrap}
+.bd-list a em::after{content:' ›';color:var(--muted);font-weight:500}
+.bd-more{display:block;width:100%;margin:10px 0 0}
+.bd-load,.bd-none{color:var(--muted);font-size:14px;margin:16px 0}
+/* 2026-11-30 관심 단지 ☆ */
+.apt-star{font:inherit;font-size:13px;font-weight:700;vertical-align:middle;margin-left:8px;border:1.5px solid var(--accent);color:var(--accent);background:var(--bg);border-radius:20px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.apt-star.on{background:var(--accent);color:#fff}
+.apt-star-tip{font-size:13px;color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin:6px 0 0}
+.af-card h2 small{font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
+.af-card ul{list-style:none;margin:0;padding:0}
+.af-card li a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
+.af-card li:first-child a{border-top:0}
+.af-card b{font-size:14.5px} .af-card b i{font-style:normal;font-size:11px;color:#fff;background:var(--accent);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.af-card span small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.af-card em{font-style:normal;font-weight:800;font-size:14.5px;text-align:right;white-space:nowrap}
+.af-card em small{display:block;font-size:11.5px;font-weight:700}
+.af-card .up{color:#d9364b} .af-card .dn{color:#2f6fd6}
+.re-budget{margin:12px 0}
+#my-aptfav{order:3}
