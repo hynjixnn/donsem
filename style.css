@@ -5128,3 +5128,19 @@ html.yw-open { overflow: hidden; }
 .set-ic.set-semi { background: color-mix(in srgb, #7040A1 7%, transparent) !important; padding: 0; display: grid; place-items: center; overflow: hidden; }
 .set-ic.set-semi img { width: 34px; height: 34px; display: block; }
 .set-badge { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: #7040A1; background: color-mix(in srgb, #7040A1 12%, transparent); padding: 3px 8px; border-radius: 99px; margin-right: 4px; }
+
+/* 11-30 마이 화면 (피클처럼): 가운데 셈이 프로필 + 「나의 돈셈」, 자주 쓰는 설정(꾸미기·내 돈 관리)을 바로 위로 */
+.wrap:has(> #my-usage) { display: flex; flex-direction: column; }
+.wrap:has(> #my-usage) > #my { order: 1; } .wrap:has(> #my-usage) > #my-usage { order: 2; }
+.wrap:has(> #my-usage) > [aria-labelledby="sg2"] { order: 3; } .wrap:has(> #my-usage) > [aria-labelledby="sg1"] { order: 4; }
+.wrap:has(> #my-usage) > [aria-labelledby="sg0"] { order: 5; } .wrap:has(> #my-usage) > [aria-labelledby="sg0b"] { order: 6; }
+.wrap:has(> #my-usage) > #my-semi { order: 7; } .wrap:has(> #my-usage) > .set-pro { order: 8; }
+.wrap:has(> #my-usage) > #my-attend { order: 9; } .wrap:has(> #my-usage) > #my-temp { order: 10; } .wrap:has(> #my-usage) > #my-mission { order: 11; }
+.wrap:has(> #my-usage) > [aria-labelledby="sg3"] { order: 12; } .wrap:has(> #my-usage) > [aria-labelledby="sg4"] { order: 13; }
+.wrap:has(> #my-usage) > #my-likes-card { order: 14; } .wrap:has(> #my-usage) > footer { order: 30; }
+html body #my.my-top { background: none !important; box-shadow: none !important; border: 0 !important; padding: 6px 4px 4px !important; }
+.my-ava { display: flex; flex-direction: column; align-items: center; margin: 4px auto 6px; border: 0; background: none; cursor: pointer; padding: 0; color: var(--text); }
+.my-ava-c { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, #7040A1 10%, var(--card, #fff)); box-shadow: 0 10px 28px -10px rgba(112, 64, 161, .45), 0 0 0 4px var(--card, #fff); }
+.my-ava-c img { width: 76px; height: 76px; }
+.my-ava b { margin-top: -12px; padding: 5px 14px; border-radius: 99px; background: var(--card, #fff); box-shadow: 0 2px 10px rgba(0,0,0,.1); font-size: 15px; font-weight: 800; position: relative; }
+.my-h1 { font-size: 26px !important; font-weight: 800; letter-spacing: -.03em; margin: 16px 2px 2px !important; }
