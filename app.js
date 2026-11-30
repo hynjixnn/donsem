@@ -5816,30 +5816,21 @@ const PARTNER_LINKS = {
 })();
 
 // 아파트 단지 페이지: 「다른 단지와 비교」 차트는 필요할 때만 따로 불러와요 (/apt/cmp.js)
-if (/^\/apt\/\d+-[0-9a-f]{6}\/$/.test(location.pathname)) { const s = document.createElement("script"); s.src = "/apt/cmp.js?v=3"; s.defer = true; document.body.appendChild(s); }
+if (/^\/apt\/\d+-[0-9a-f]{6}\/$/.test(location.pathname)) { const s = document.createElement("script"); s.src = "/apt/cmp.js?v=4"; s.defer = true; document.body.appendChild(s); }
 
-// ── 관심 단지 ☆ (단지 페이지에서 저장, donsem:apt-fav): 새로 신고된 실거래를 하루 한 번 확인해서 알림함·마이에 보여 줘요 ──
+// ── 관심 단지 ☆ (단지 페이지에서 저장, donsem:apt-fav): 새로 신고된 실거래를 6시간마다 확인해서 알림함에 보여 줘요 (마이 화면에는 아무것도 넣지 않아요) ──
 function aptWon(v) { const t = aptMan(v); return t.endsWith('만') ? t + ' 원' : t + (v % 10000 ? '만 원' : ' 원'); }
 function aptMan(v) { v = Math.round(v); const e = Math.floor(v / 10000), r = v % 10000; return e ? `${e}억${r ? ' ' + r.toLocaleString('ko-KR') : ''}` : `${r.toLocaleString('ko-KR')}만`; }
 (async () => {
   const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const fav = rd('donsem:apt-fav') || {}, ids = Object.keys(fav);
-  const onMy = location.pathname === '/my/';
   if (!ids.length) { try { localStorage.removeItem('donsem:apt-fav-news'); } catch (e) { /* 저장소를 못 쓰면 그냥 넘어가요 */ } return; }
   const old = rd('donsem:apt-fav-news') || {};
-  if (!onMy && old.at && Date.now() - old.at < 6 * 36e5 && old.n === ids.length) return; // 6시간 안에 확인했으면 건너뛰어요
+  if (old.at && Date.now() - old.at < 6 * 36e5 && old.n === ids.length) return; // 6시간 안에 확인했으면 건너뛰어요
   let D; try { D = await (await fetch('/apt/cmp.json')).json(); } catch (e) { return; }
   const near = (c, a) => Object.keys(c.a).map(Number).sort((x, y) => Math.abs(x - a) - Math.abs(y - a))[0];
   const items = [], all = [];
   ids.forEach(id => { const c = D[id], f = fav[id]; if (!c) return; const a = c.a[f.a] ? f.a : near(c, f.a), s = c.a[a];
     const x = { id, t: c.t, g: c.g, a, amt: s.l, d: s.d, f: s.f, prev: s.p }; all.push(x); if (s.d > (f.seen || 0)) items.push(x); });
   try { localStorage.setItem('donsem:apt-fav-news', JSON.stringify({ at: Date.now(), n: ids.length, items })); } catch (e) { /* 저장 실패는 무시 */ }
-  if (!onMy) return;
-  // 마이 화면: 관심 단지 카드
-  const anchor = document.getElementById('my-usage') || document.getElementById('my');
-  if (!anchor || document.getElementById('my-aptfav')) return;
-  const sec = document.createElement('section'); sec.className = 'card sub-card af-card'; sec.id = 'my-aptfav';
-  sec.innerHTML = `<h2>관심 단지 <small>☆ ${all.length}곳 · 이 기기에만 저장</small></h2><ul>${all.map(x => { const ch = x.prev ? x.amt - x.prev : 0, isNew = items.some(y => y.id === x.id);
-    return `<li><a href="/apt/${x.id}/"><span><b>${x.t}${isNew ? ' <i>새 거래</i>' : ''}</b><small>${x.g} · 전용 ${x.a}㎡ · ${Math.floor(x.d / 100) % 100}월 ${x.d % 100}일</small></span><em>${aptMan(x.amt)}${ch ? `<small class="${ch > 0 ? 'up' : 'dn'}">${ch > 0 ? '▲' : '▼'} ${aptMan(Math.abs(ch))}</small>` : ''}</em></a></li>`; }).join('')}</ul>`;
-  anchor.after(sec);
 })();
