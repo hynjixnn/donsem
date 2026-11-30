@@ -4367,6 +4367,8 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     input.addEventListener('blur', () => box.classList.remove('kb'));
     // 자판이 열린 채로 추천 질문·보내기를 누르면, 자판이 먼저 닫히며 버튼이 손가락 밑에서 미끄러져 눌리지 않았어요 → 누르는 순간 입력칸을 붙잡아 둬요
     box.addEventListener('pointerdown', e => { if (document.activeElement === input && e.target.closest('.ai-chips button, .ai-more button, .ai-form button')) e.preventDefault(); });
+    // 아이폰: 버튼을 누르는 순간(손 뗄 때) 입력칸 선택이 풀려 자판이 내려가요 → 자판이 열려 있으면 기본 동작을 막고 직접 눌러 줘요 (피클처럼 자판 위에 메뉴만 떠요)
+    box.addEventListener('touchend', e => { const p = e.target.closest('.ai-plus'); if (p && document.activeElement === input) { e.preventDefault(); p.click(); setTimeout(() => { if (document.activeElement !== input) input.focus({ preventScroll: true }); }, 0); } }, { passive: false });
     box.offsetHeight; // 처음 열 때도 아래에서 부드럽게 올라오게
   }
   function open() {
