@@ -3591,11 +3591,17 @@ function semiMemAdd(t) {
   const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t, at: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
   l.push(it); semiMemSave(l); return it;
 }
+// 셈이가 한 일 기록 (마이 → 셈이 프로필 「셈이가 한 일」)
+const SEMI_DID_KEY = 'donsem:semi-did';
+function semiDidList() { try { const m = JSON.parse(localStorage.getItem(SEMI_DID_KEY)); return Array.isArray(m) ? m : []; } catch (e) { return []; } }
+function semiDid(t) { try { const d = new Date(), l = semiDidList(); l.push({ t: String(t).replace(/<[^>]*>/g, '').slice(0, 80), at: d.toISOString() }); localStorage.setItem(SEMI_DID_KEY, JSON.stringify(l.slice(-80))); } catch (e) { /* 저장이 막힌 브라우저 */ } }
 function semiMemDel(id) { semiMemSave(semiMemList().filter(x => x.id !== id)); }
 
 // ── 11-28 셈이 2단계 「먼저 챙기기」: 앞으로 14일 동안 셈이가 먼저 알려 줄 일을 이 기기 기록으로 만들어요 ──
 // 알림을 켠 사람만, 알림 제목·짧은 글·날짜를 워커에 맡겨서 그날 아침 9시(am)·저녁 8시(pm)에 받아요
-function semiAlerts() {
+const SEMI_OFF_KEY = 'donsem:semi-alert-off';
+const semiAlertOff = () => { try { return JSON.parse(localStorage.getItem(SEMI_OFF_KEY)) || []; } catch (e) { return []; } };
+function semiAlerts(all) {
   const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), day = k => new Date(t0.getTime() + k * 864e5), out = [];
@@ -3618,7 +3624,8 @@ function semiAlerts() {
   }
   // 매주 월요일 아침: 지난주 결산 (기록이 있는 사람만)
   if (b && Array.isArray(b.entries) && b.entries.length) for (let k = 1; k <= 14; k++) { const d = day(k); if (d.getDay() === 1) add(d, 'am', `wk-${iso(d)}`, '지난주 결산이 나왔어요 📊', '지난주 얼마 썼는지, 어디에 많이 썼는지 셈이가 정리해 드릴게요.', '/?semi=ask&q=' + encodeURIComponent('지난주 얼마 썼어? 어디에 많이 썼는지 정리해 줘')); }
-  return out.sort((x, y) => (x.date + x.slot).localeCompare(y.date + y.slot)).slice(0, 30);
+  const off = all ? [] : semiAlertOff();
+  return out.filter(a => !off.includes(a.id)).sort((x, y) => (x.date + x.slot).localeCompare(y.date + y.slot)).slice(0, 30);
 }
 const SEMI_PUSH_KEY = 'donsem:semi-push';
 const semiCanPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -3801,6 +3808,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     b.entries.push({ id, type, cat, amt, date, memo });
     try { localStorage.setItem('donsem:budget', JSON.stringify(b)); } catch (e) { return null; }
+    semiDid(`가계부에 ${type === 'in' ? '수입' : cat} ${won(amt)} 적었어요`);
     const ym = date.slice(0, 7), mon = withFixed(b.entries).filter(e => e.type === 'out' && e.date.startsWith(ym)).reduce((x, e) => x + e.amt, 0);
     return `<span class="ai-src">대신 적었어요</span><b>${type === 'in' ? '수입' : esc(cat)} ${type === 'in' ? '+' : '−'}${won(amt)} 적었어요 ✓</b><p>${+date.slice(5, 7)}월 ${+date.slice(8)}일${memo ? ` · ${esc(memo)}` : ''}${type === 'in' ? ` · ${esc(cat)}` : ''}. ${type === 'out' ? `이번 달 지출은 지금까지 ${won(mon)}이에요.${b.budget > 0 ? ` 예산이 ${won(Math.max(0, b.budget - mon))} 남았어요.` : ''}` : ''}</p><div class="ai-btns"><a class="ai-ok" href="/budget/">캘린더 보기</a><button type="button" class="ai-no" data-undo-rec="${id}">되돌리기</button></div>`;
   }
@@ -3826,6 +3834,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     f.items.push({ id, name, cat, amt, cycle: 'month', day });
     try { wrJ('donsem:fixed', f); } catch (e) { return null; }
+    semiDid(`고정지출 ${name} ${won(amt)}을 매달 ${day}일로 등록했어요`);
     const sum = f.items.filter(x => +x.amt > 0 && x.cycle !== 'year').reduce((t, x) => t + +x.amt, 0);
     return `<span class="ai-src">대신 등록했어요</span><b>고정지출 ${esc(name)} ${won(amt)} 등록했어요 ✓</b><p>매달 ${day}일 캘린더에 들어가고, 3일 전부터 셈이가 알려 드려요. 한 달 고정지출은 모두 ${won(sum)}이에요.</p><div class="ai-btns"><a class="ai-ok" href="/budget/#fixed">고정지출 보기</a>${undoBtn(() => { const g = rdJ('donsem:fixed'); if (g && Array.isArray(g.items)) { g.items = g.items.filter(x => x.id !== id); wrJ('donsem:fixed', g); } return '되돌렸어요. 고정지출 등록을 취소했어요.'; })}</div>`;
   }
@@ -3834,11 +3843,13 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     const b = rdJ('donsem:budget'); if (!b || !Array.isArray(b.entries)) return null;
     const at = b.entries.findIndex(x => x.id === e.id); if (at < 0) return null;
     b.entries.splice(at, 1); try { wrJ('donsem:budget', b); } catch (er) { return null; }
+    semiDid(`${e.cat} ${won(e.amt)} 기록을 지웠어요`);
     return `<span class="ai-src">대신 지웠어요</span><b>기록을 지웠어요 ✓</b><p>${recRow(e)}</p><div class="ai-btns"><a class="ai-ok" href="/budget/">캘린더 보기</a>${undoBtn(() => { const g = rdJ('donsem:budget') || { entries: [] }; if (!Array.isArray(g.entries)) g.entries = []; if (!g.entries.some(x => x.id === e.id)) g.entries.splice(Math.min(at, g.entries.length), 0, e); wrJ('donsem:budget', g); return '되돌렸어요. 지운 기록을 다시 살렸어요.'; })}</div>`;
   }
   function editNow(e, nx) {
     const b = rdJ('donsem:budget'); if (!b || !Array.isArray(b.entries) || !b.entries.some(x => x.id === e.id)) return null;
     b.entries = b.entries.map(x => (x.id === e.id ? nx : x)); try { wrJ('donsem:budget', b); } catch (er) { return null; }
+    semiDid(`${nx.cat} 기록을 ${won(nx.amt)}으로 고쳤어요`);
     return `<span class="ai-src">대신 고쳤어요</span><b>기록을 고쳤어요 ✓</b><dl class="ai-do"><div><dt>전</dt><dd>${recRow(e)}</dd></div><div><dt>후</dt><dd>${recRow(nx)}</dd></div></dl><div class="ai-btns"><a class="ai-ok" href="/budget/">캘린더 보기</a>${undoBtn(() => { const g = rdJ('donsem:budget'); if (g && Array.isArray(g.entries)) { g.entries = g.entries.map(x => (x.id === e.id ? e : x)); wrJ('donsem:budget', g); } return '되돌렸어요. 고치기 전으로 돌려놨어요.'; })}</div>`;
   }
   function act(q) {
@@ -3945,7 +3956,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   const STEP_SAY = { find_calculator: '맞는 계산기를 찾는 중', calculate: '돈셈 계산기로 계산하는 중', get_overview: '내 돈 현황을 보는 중', get_records: '가계부를 살펴보는 중', find_redev: '재건축 자료를 찾는 중', find_apt_price: '국토부 실거래가를 찾는 중', get_schedule: '돈 달력을 확인하는 중', search_guides: '매거진을 찾아보는 중' };
   const WROTE = '사용자 화면에 확인 카드를 띄웠어요. 아직 저장 전이에요. 저장됐다고 말하지 말고 확인 버튼을 눌러 달라고 짧게 안내해 주세요.';
   // 확인 버튼을 누르면 셈이 기억(hist)에 「저장 완료」를 남겨서, 다음 대답에서 헷갈리지 않게 해요
-  const saved = (job, what) => () => { const out = job(); setTimeout(() => semiPushSync(true).catch(() => {}), 300); const h = hist[hist.length - 1]; if (h && h.role === 'assistant') h.content = (h.content + `\n(사용자가 확인을 눌러 저장 완료: ${what})`).slice(-1800); return out; };
+  const saved = (job, what) => () => { const out = job(); semiDid(what); setTimeout(() => semiPushSync(true).catch(() => {}), 300); const h = hist[hist.length - 1]; if (h && h.role === 'assistant') h.content = (h.content + `\n(사용자가 확인을 눌러 저장 완료: ${what})`).slice(-1800); return out; };
   const WRITE_TOOLS = ['add_record', 'edit_record', 'delete_record', 'add_fixed', 'save_zone']; // 예산 정하기는 셈이가 먼저 제안해도 돼요 (확인 카드라 누르기 전엔 저장 안 돼요)
   // 예산이 없을 때: 지난 1~3달(다 지난 달만) 평균 지출로 한 달 예산과 남은 날 하루 금액을 추천해요
   function budgetTip(es, b, n) {
@@ -4027,7 +4038,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     }
     // ── 기억하기 (이 기기에만, 바로 저장하고 「잊기」 버튼을 붙여요) ──
     if (name === 'remember') {
-      const it = semiMemAdd(a.text); if (!it) return '기억할 내용이 비어 있어요.';
+      const it = semiMemAdd(a.text); if (it) semiDid(`「${it.t}」 기억해 뒀어요`); if (!it) return '기억할 내용이 비어 있어요.';
       cards.push(`<span class="ai-src">기억했어요</span><p>${esc(it.t)}</p><div class="ai-btns"><button type="button" class="ai-no" data-mem-del="${esc(it.id)}">잊어 줘</button></div>`);
       return '기억했어요. 다음 대화부터 이 내용을 알고 있어요.';
     }
@@ -5701,4 +5712,61 @@ const PARTNER_LINKS = {
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) close(); });
   draw(); hero.before(wrap); document.body.appendChild(sheet);
+})();
+
+// 마이 → 셈이 아이콘을 누르면 셈이 프로필 (피클식: 한 일 · 예약 · 추억)
+(() => {
+  const ava = document.querySelector('.my-ava'); if (!ava) return;
+  ava.removeAttribute('onclick'); ava.setAttribute('aria-label', '셈이 프로필 보기');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const WD = '일월화수목금토';
+  const dayH = iso => { const d = new Date(iso.length > 10 ? iso : iso + 'T00:00:00'), t = new Date(); const k = x => x.toDateString(); const y = new Date(); y.setDate(t.getDate() - 1); const tm = new Date(); tm.setDate(t.getDate() + 1);
+    const lab = k(d) === k(t) ? '오늘' : k(d) === k(y) ? '어제' : k(d) === k(tm) ? '내일' : ''; return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})${lab ? ' · ' + lab : ''}`; };
+  const group = (items, key) => { const g = []; items.forEach(x => { const h = dayH(key(x)); let last = g[g.length - 1]; if (!last || last.h !== h) g.push(last = { h, l: [] }); last.l.push(x); }); return g; };
+  const hm = iso => { const d = new Date(iso); return `${d.getHours() < 12 ? '오전' : '오후'} ${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const SVG = { back: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>', share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>', pen: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>' };
+  let tab = 0, el = null;
+  const empty = (t, b) => `<div class="sp-empty"><img src="/icons/semi-blink.svg" width="64" height="64" alt=""><b>${t}</b><small>${b}</small><button type="button" class="sp-ask">셈이에게 말 걸기</button></div>`;
+  const body = () => {
+    if (tab === 0) { const l = semiDidList().slice().sort((x, y) => (y.at > x.at ? 1 : -1)); if (!l.length) return empty('아직 셈이가 한 일이 없어요', '"점심 9천 원 썼어", "넷플릭스 매달 17일 등록해 줘"처럼 말하면 셈이가 대신 해 드려요.');
+      return group(l, x => x.at).map(g => `<h3 class="sp-dh">${g.h}</h3><ul class="sp-list">${g.l.map(x => `<li><span class="sp-ic">✓</span><div><b>${esc(x.t)}</b><small>${hm(x.at)}</small></div></li>`).join('')}</ul>`).join(''); }
+    if (tab === 1) { const on = semiPushIsOn(), off = semiAlertOff(), l = semiAlerts(true);
+      const head = `<div class="sp-push"><div><b>먼저 챙기기 알림</b><small>${on ? '켜져 있어요 · 아침 9시·저녁 8시에 알려 드려요' : '켜면 예약된 일을 휴대폰 알림으로 받아요'}</small></div><button type="button" class="sp-tg${on ? ' on' : ''}" data-push role="switch" aria-checked="${on}"><i></i></button></div>`;
+      if (!l.length) return head + empty('예약된 작업이 없어요', '고정지출·월급날·돈 일정을 등록하면 셈이가 미리 알려 드릴 일정이 여기에 쌓여요.');
+      return head + group(l, x => x.date).map(g => `<h3 class="sp-dh">${g.h}</h3><ul class="sp-list">${g.l.map(x => { const o = !off.includes(x.id); return `<li class="${o && on ? '' : 'sp-off'}"><span class="sp-ic sp-clock">${x.slot === 'pm' ? '🌙' : '☀️'}</span><div><b>${esc(x.title)}</b><small>${x.slot === 'pm' ? '저녁 8시' : '아침 9시'}</small></div><button type="button" class="sp-tg${o ? ' on' : ''}" data-al="${esc(x.id)}" role="switch" aria-checked="${o}" aria-label="${esc(x.title)} 알림"><i></i></button></li>`; }).join('')}</ul>`).join(''); }
+    const l = semiMemList().slice().reverse().sort((x, y) => ((y.at || '') > (x.at || '') ? 1 : (y.at || '') < (x.at || '') ? -1 : 0)); if (!l.length) return empty('아직 함께한 추억이 없어요', '"월급날은 25일이야", "올해 목표는 천만 원 모으기"처럼 말하면 셈이가 기억해 둬요.');
+    return group(l, x => x.at || new Date().toISOString().slice(0, 10)).map(g => `<h3 class="sp-dh">${g.h}</h3><ul class="sp-list sp-mem">${g.l.map(x => `<li><span class="sp-ic">💜</span><div><b>${esc(x.t)}</b><small>셈이가 기억하고 있어요</small></div><button type="button" class="sp-x" data-del="${esc(x.id)}">잊기</button></li>`).join('')}</ul>`).join('');
+  };
+  const draw = () => {
+    el.querySelector('.sp-body').innerHTML = body();
+    el.querySelectorAll('.sp-seg button').forEach((b, i) => { b.classList.toggle('on', i === tab); b.setAttribute('aria-selected', i === tab); });
+    el.querySelector('.sp-seg').style.setProperty('--i', tab);
+  };
+  const open = () => {
+    if (!el) {
+      el = document.createElement('div'); el.className = 'semi-prof'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '셈이 프로필');
+      el.innerHTML = `<div class="sp-top"><button type="button" class="sp-btn" data-close aria-label="뒤로">${SVG.back}</button><button type="button" class="sp-btn" data-share aria-label="공유">${SVG.share}</button></div>
+        <div class="sp-scroll"><div class="sp-hero"><button type="button" class="sp-ava" data-edit aria-label="셈이 꾸미기"><span class="sp-ava-c"><img class="semi" src="/icons/semi-blink.svg" data-face="happy" width="100" height="100" alt=""></span><span class="sp-pen">${SVG.pen}</span></button><h2>셈이</h2></div>
+        <div class="sp-seg" role="tablist"><span class="sp-pill"></span><button type="button" role="tab">셈이가 한 일</button><button type="button" role="tab">미리 예약해 놓은 작업들</button><button type="button" role="tab">함께한 추억</button></div>
+        <div class="sp-body"></div></div>`;
+      document.body.appendChild(el);
+      el.addEventListener('click', async e => {
+        const t = e.target;
+        if (t.closest('[data-close]')) { close(); return; }
+        if (t.closest('[data-share]')) { const d = { title: '돈셈 셈이', text: '돈 기록·고정지출·연말정산을 대신 챙겨 주는 셈이', url: 'https://doncalculator.com/' }; try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); t.closest('[data-share]').classList.add('ok'); setTimeout(() => t.closest('[data-share]') && el.querySelector('[data-share]').classList.remove('ok'), 1200); } } catch (er) { /* 취소 */ } return; }
+        if (t.closest('[data-edit]')) { close(); const c = document.getElementById('set-chat'); if (c) { setTimeout(() => { c.scrollIntoView({ block: 'center' }); if (c.getAttribute('aria-expanded') !== 'true') c.click(); }, 250); } return; }
+        const sb = t.closest('.sp-seg button'); if (sb) { tab = [...el.querySelectorAll('.sp-seg button')].indexOf(sb); draw(); return; }
+        if (t.closest('.sp-ask')) { close(); if (window.donsemAsk) window.donsemAsk(); return; }
+        const dl = t.closest('[data-del]'); if (dl) { semiMemDel(dl.dataset.del); draw(); return; }
+        if (t.closest('[data-push]')) { if (semiPushIsOn()) await semiPushOff(); else await semiPushOn(); draw(); return; }
+        const al = t.closest('[data-al]'); if (al) { const off = semiAlertOff(), id = al.dataset.al, i = off.indexOf(id); if (i < 0) off.push(id); else off.splice(i, 1); try { localStorage.setItem(SEMI_OFF_KEY, JSON.stringify(off.slice(-100))); } catch (er) { /* 괜찮아요 */ } draw(); setTimeout(() => semiPushSync(true).catch(() => {}), 200); }
+      });
+    }
+    draw(); el.classList.add('show'); document.documentElement.classList.add('sp-lock');
+    if (location.hash !== '#semi') history.pushState({ semiProf: 1 }, '', '#semi');
+  };
+  const close = () => { if (!el || !el.classList.contains('show')) return; el.classList.remove('show'); document.documentElement.classList.remove('sp-lock'); if (location.hash === '#semi') history.back(); };
+  window.addEventListener('popstate', () => { if (el && el.classList.contains('show') && location.hash !== '#semi') { el.classList.remove('show'); document.documentElement.classList.remove('sp-lock'); } });
+  ava.addEventListener('click', e => { e.preventDefault(); open(); });
+  if (location.hash === '#semi') { history.replaceState(null, '', location.pathname + location.search); open(); }
 })();
