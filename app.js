@@ -4350,7 +4350,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       if (e.target.closest('.ai-new')) { log.innerHTML = helloHtml(); box.classList.remove('chatting'); body.scrollTo({ top: 0 }); const ava = box.querySelector('.ai-ava img'); if (ava) ava.src = '/icons/semi-blink.svg'; }
       const menu = box.querySelector('.ai-menu'), plusB = box.querySelector('.ai-plus');
       const shut = () => { menu.hidden = true; plusB.setAttribute('aria-expanded', 'false'); plusB.classList.remove('on'); };
-      if (e.target.closest('.ai-plus')) { const op = menu.hidden; menu.hidden = !op; plusB.setAttribute('aria-expanded', String(op)); plusB.classList.toggle('on', op); if (op) input.blur(); return; }
+      if (e.target.closest('.ai-plus')) { const op = menu.hidden; menu.hidden = !op; plusB.setAttribute('aria-expanded', String(op)); plusB.classList.toggle('on', op); return; } // 피클처럼: 자판이 열려 있어도 내리지 않고 메뉴만 띄워요
       const pk = e.target.closest('[data-pick]');
       if (pk) { shut(); const k = pk.dataset.pick;
         if (k === 'apps') { box.classList.add('chatting'); const pOn = semiPushIsOn();
