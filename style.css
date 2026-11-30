@@ -5389,7 +5389,9 @@ html body #my-likes-card { display: none !important; }
 .wk-mode button,.wk-days button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:20px;padding:7px 12px;cursor:pointer}
 .wk-days button{width:40px;padding:7px 0}
 .wk-mode button.on,.wk-days button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
-.wk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wk-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.wk-two>div{min-width:0}
+.wk-two .field input{width:100%;min-width:0}
 .wk-set .btn{margin-top:14px}
 .wk-sub{font-size:13.5px;color:var(--muted);margin:0 0 10px}
 .wk-sub .link{margin-left:6px}
@@ -5412,3 +5414,5 @@ html body #my-likes-card { display: none !important; }
 .wk-note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.55}
 .wk-link{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none}
 .wk-pay td:first-child{text-align:left}
+.cb-rec-wait{display:flex;gap:8px;align-items:center;margin:14px 0 0;padding:11px 12px;border-radius:14px;background:var(--accent-soft);font-size:13px;color:var(--muted);line-height:1.5}
+.cb-rec-wait img{flex:0 0 auto}

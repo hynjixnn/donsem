@@ -368,7 +368,7 @@
     const t = new Date(), mons = [1, 2, 3].map(k => { const d = new Date(t.getFullYear(), t.getMonth() - k, 1); return iso(d).slice(0, 7); });
     const sum = {}, used = new Set();
     data.entries.forEach(e => { if (e.type !== 'out' || String(e.id || '').startsWith('fx-')) return; const ym = String(e.date).slice(0, 7); if (!mons.includes(ym)) return; used.add(ym); sum[e.cat] = (sum[e.cat] || 0) + e.amt; });
-    if (used.size < 2) return null; // 두 달 이상 기록이 있어야 추천해요
+    if (used.size < 2) return { few: used.size }; // 두 달 이상 기록이 있어야 추천해요
     const n = used.size, man = v => Math.round(v / 1e4) * 1e4;
     const rows = CATS.out.filter(c => sum[c] / n >= 1e4).map(c => { const avg = sum[c] / n, cut = CUT_OK.includes(c) && avg >= 3e4; const rec = cut ? man(avg * 0.9) : man(avg); return { c, avg, rec: Math.max(rec, 1e4), cut: cut && man(avg) - Math.max(rec, 1e4) >= 1e4 }; });
     if (!rows.length) return null;
@@ -376,6 +376,7 @@
   }
   function drawCatRec(box) {
     const r = catRec();
+    if (r && 'few' in r) { const p = document.createElement('p'); p.className = 'cb-rec-wait'; p.innerHTML = `<img class="semi" src="/img/semi/happy.png" alt="" width="24" height="24">지난 3개월 중 두 달 넘게 기록이 쌓이면, 셈이가 다음 달 예산을 추천해 드려요. (지금 ${r.few}달)`; box.append(p); return; }
     if (!r || !r.save) return;
     const keep = r.rows.filter(x => !x.cut), cuts = r.rows.filter(x => x.cut).sort((a, b) => (b.avg - b.rec) - (a.avg - a.rec));
     const div = document.createElement('div'); div.className = 'cb-rec';
