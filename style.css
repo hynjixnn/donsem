@@ -5192,7 +5192,7 @@ html.sp-lock, html.sp-lock body { overflow: hidden; }
 /* 11-30: 마이에서 「내 계산기」 카드 숨김 */
 html body #my-likes-card { display: none !important; }
 
-/* === 시안(테스트 사이트만): 위 여백 줄이기 · 최근 서비스 빼기 · 무신사 카테고리식 계산기 === */
+/* === 2026-11-30 휴대폰: 위 여백 줄이기 · 최근 서비스 빼기 · 무신사 카테고리식 계산기 === */
 @media (max-width: 760px) {
   body:not(.home) > .wrap { padding-top: 8px !important; }
   .svc-recent { display: none !important; }
@@ -5219,3 +5219,27 @@ html body #my-likes-card { display: none !important; }
 
 /* 2026-11-30 휴대폰: 어떤 칸이 화면보다 넓어도 좌우로 흔들리거나 핀치줌 뒤 오른쪽 빈칸이 생기지 않게 */
 @media (max-width: 760px) { html body { overflow-x: clip; } }
+
+/* 2026-11-30 PC도 같게: 위 여백 줄이기 · 최근 서비스 빼기 · 무신사 카테고리식 계산기 · 마이 셈이 위로 */
+@media (min-width: 761px) {
+  body:not(.home) > .wrap { padding-top: 16px !important; }
+  .svc-recent { display: none !important; }
+  body:not(.home) > .wrap > section:first-of-type, html body .wrap > .pt-first { margin-top: 0 !important; }
+  html body #calendar.cal-card { padding-top: 18px !important; }
+  html body #my.my-top { padding-top: 0 !important; } html body .my-ava { margin-top: 0 !important; }
+  html body section.cb { background: var(--bg) !important; border: 1px solid var(--line); border-radius: 20px !important; overflow: clip; display: grid !important; grid-template-columns: 190px 1fr !important; gap: 0 !important; padding: 0 !important; }
+  html body .cb-side { background: var(--card) !important; align-self: stretch; padding: 0 !important; }
+  html body .cb-side button { display: block; width: 100%; text-align: left; padding: 17px 22px !important; font-size: 15px !important; font-weight: 500 !important; color: var(--muted) !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; }
+  html body .cb-side button.on { background: var(--bg) !important; color: var(--text) !important; font-weight: 800 !important; }
+  html body .cb-main { padding: 6px 32px 0 !important; }
+  html body .cb-sec { padding: 22px 0 26px !important; border-bottom: 1px solid var(--line); margin: 0 !important; }
+  html body .cb-sec:last-child { border-bottom: 0; }
+  html body .cb-sec h2 { display: flex; align-items: center; gap: 8px; font-size: 19px !important; font-weight: 800 !important; margin: 0 0 18px !important; letter-spacing: -.02em; }
+  html body .cb-sec h2::before { content: ''; width: 44px; height: 44px; margin: -6px -4px -6px -6px; flex: none; background: url(/img/semi/wallet.png) center / contain no-repeat; }
+  html body .cb-sec:nth-child(2) h2::before { background-image: url(/img/semi/trophy.png); } html body .cb-sec:nth-child(3) h2::before { background-image: url(/img/semi/piggy.png); } html body .cb-sec:nth-child(4) h2::before { background-image: url(/img/semi/house.png); } html body .cb-sec:nth-child(5) h2::before { background-image: url(/img/semi/briefcase.png); } html body .cb-sec:nth-child(6) h2::before { background-image: url(/img/semi/coffee.png); }
+  html body .cb-sec h2::after { content: '›'; font-size: 24px; font-weight: 500; line-height: 1; color: var(--text); margin-top: -2px; }
+  html body .cb-grid { display: grid !important; grid-template-columns: repeat(6, 1fr) !important; gap: 22px 8px !important; }
+  html body .cb-grid a { display: flex !important; flex-direction: column; align-items: center; gap: 10px; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; text-align: center; }
+  html body .cb-grid .cb-ico { width: 56px !important; height: 56px !important; }
+  html body .cb-grid span { font-size: 14px !important; font-weight: 500 !important; line-height: 1.3; color: var(--text); word-break: keep-all; }
+}
