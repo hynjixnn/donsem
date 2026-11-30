@@ -3665,6 +3665,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
 
 // 마이 화면: 셈이 알림 켜기·끄기 + 셈이가 기억하는 것 보기·지우기
 (() => {
+  if (document.querySelector('.my-ava')) return; // 11-30: 마이에서 뺐어요 (알림은 셈이 대화창, 기억은 셈이 프로필에서)
   const anchor = document.getElementById('my-usage'); if (!anchor) return;
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const sec = document.createElement('section'); sec.className = 'card sub-card sm-card'; sec.id = 'my-semi'; anchor.after(sec);
