@@ -5771,3 +5771,12 @@ const PARTNER_LINKS = {
   ava.addEventListener('click', e => { e.preventDefault(); open(); });
   if (location.hash === '#semi') { history.replaceState(null, '', location.pathname + location.search); open(); }
 })();
+
+// 2026-11-30 휴대폰 주제 탭 화면에서 보이는 첫 칸은 위 여백 없이
+(() => {
+  if (!document.querySelector('.pt-tabs')) return;
+  const fix = () => { const w = document.querySelector('body > .wrap'); if (!w) return; w.querySelectorAll('.pt-first').forEach(e => e.classList.remove('pt-first')); const v = [...w.children].find(e => e.offsetHeight > 0 && getComputedStyle(e).display !== 'none'); if (v) v.classList.add('pt-first'); };
+  addEventListener('hashchange', () => setTimeout(fix, 30)); document.addEventListener('click', e => { if (e.target.closest('.pt-tabs a')) setTimeout(fix, 60); });
+  setTimeout(fix, 200); setTimeout(fix, 1200);
+  if (location.hash && innerWidth <= 760) { setTimeout(() => scrollTo(0, 0), 250); setTimeout(() => scrollTo(0, 0), 900); }
+})();
