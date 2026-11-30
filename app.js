@@ -4256,6 +4256,23 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
         [/썼어|썼다|지출|얼마 썼|기록|가계부|적어/, 'pencil'], [/비교|뭐가 나아|어느 쪽|할까 말까/, 'scale'], [/계산|얼마/, 'calc']];
       const pic = (PICK.find(([re]) => re.test(q)) || [0, talk ? 'happy' : did || my || hits.length ? 'idea' : 'glasses'])[1];
       html = `<div class="ai-pic"><img src="/img/semi/${pic}.png" alt="" width="64" height="64"></div>` + html;
+      // 11-30 (삼쩜삼 참고): 답 아래에 👍👎·복사, 「이어서 물어보기」 3개, AI 답이면 확인 안내. 대화가 이어지게 하고 어떤 답이 좋은지 모아요
+      if (!talk) {
+        const FOLLOW = [[/연말정산|공제|환급|13월|세액/, ['연금저축은 얼마 넣어야 제일 이득이야?', '월세 공제 받으려면 뭐가 필요해?', '12월 31일 전에 할 수 있는 거 알려줘']],
+          [/연봉|월급|실수령|세후|급여/, ['연봉 5천이면 실수령액은?', '비과세 식대는 얼마까지야?', '내 연봉 상위 몇 %야?']],
+          [/적금|예금|이자|저축|모으/, ['적금이랑 예금 중 뭐가 나아?', '이자에 세금은 얼마나 붙어?', '1천만 원 모으려면 매달 얼마?']],
+          [/대출|금리|원리금|상환/, ['원리금균등이랑 원금균등 차이', '대출 갈아타면 얼마 아껴?', '중도상환수수료 계산해줘']],
+          [/집|아파트|전세|월세|부동산|취득세|시세|재건축/, ['취득세 얼마 나와?', '중개수수료 상한은?', '전세를 월세로 바꾸면?']],
+          [/퇴직|실업|그만|퇴사|주휴|시급/, ['실업급여 얼마 받아?', '퇴직금 계산해줘', '주휴수당 받는 조건']],
+          [/썼어|기록|가계부|지출|예산|고정지출|구독|나눠|더치/, ['이번 달 얼마 썼어?', '이번 달 예산 남은 돈은?', '다음 결제는 언제야?']],
+          [/주식|투자|ETF|배당|코인|ISA|연금/, ['해외주식 양도세 계산', '배당금 세금은?', 'ISA랑 연금저축 차이']]];
+        const fq = ((FOLLOW.find(([re]) => re.test(q)) || [0, ['이번 달 얼마 썼어?', '연말정산 환급 미리 계산', '숨은 환급금 찾아줘']])[1]).filter(x => x !== q).slice(0, 3);
+        log.querySelectorAll('.ai-after').forEach(x => x.remove()); // 이어서 물어보기는 마지막 답에만
+        html += `<div class="ai-after"><div class="ai-fb" role="group" aria-label="이 답이 도움이 됐나요?"><button type="button" data-fb="up" aria-label="도움이 됐어요">👍</button><button type="button" data-fb="down" aria-label="별로예요">👎</button><button type="button" data-fb="copy" aria-label="답 복사하기">⧉</button></div>` +
+          `<div class="ai-follow"><b>이어서 물어보기</b>${fq.map(x => `<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>` +
+          (ai ? '<p class="ai-note">셈이 답은 AI가 만들어요. 중요한 결정 전에는 한 번 더 확인해 주세요.</p>' : '') + '</div>';
+        box.__lastQ = q;
+      }
       log.insertAdjacentHTML('beforeend', html); { const ava = box.querySelector('.ai-ava img'); if (ava) ava.src = '/icons/semi-blink.svg'; } // 11-23: 표정은 바꾸지 않고 앱 아이콘 셈이가 눈만 깜빡여요
       requestAnimationFrame(() => body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' }));
       setTimeout(() => body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' }), 400); // 입력창 높이가 바뀐 뒤에도 답이 가려지지 않게 한 번 더
@@ -4326,7 +4343,10 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     box.querySelector('.ai-form').addEventListener('submit', e => { e.preventDefault(); const typing = document.activeElement === input; ask(input.value); input.value = ''; typed(); if (typing) input.focus({ preventScroll: true }); });
     input.addEventListener('focus', () => { [80, 350, 700].forEach(t => setTimeout(() => body.scrollTo({ top: body.scrollHeight }), t)); }); // 자판이 올라오며 창이 줄어도 마지막 말이 입력창 위에 보이게
     box.addEventListener('click', e => {
-      const b = e.target.closest('.ai-chips button, .ai-more button, .ai-todo button[data-q]'); if (b) ask(b.dataset.q || b.textContent);
+      const b = e.target.closest('.ai-chips button, .ai-more button, .ai-follow button[data-q], .ai-todo button[data-q]'); if (b) ask(b.dataset.q || b.textContent);
+      const fb = e.target.closest('[data-fb]'); if (fb) { const wrap = fb.closest('.ai-after'), v = fb.dataset.fb;
+        if (v === 'copy') { let el = wrap && wrap.previousElementSibling; while (el && !el.classList.contains('ai-a')) el = el.previousElementSibling; const t = el ? el.innerText.trim() : ''; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('답을 복사했어요')).catch(() => {}); }
+        else { wrap.querySelectorAll('[data-fb="up"],[data-fb="down"]').forEach(x => x.classList.toggle('on', x === fb)); try { const l = JSON.parse(localStorage.getItem('donsem:semi-fb') || '[]'); l.unshift({ q: box.__lastQ || '', v, t: Date.now() }); localStorage.setItem('donsem:semi-fb', JSON.stringify(l.slice(0, 50))); } catch (er) { /* 괜찮아요 */ } gaEvent('semi_feedback', { v }); toast(v === 'up' ? '고마워요! 셈이가 기억할게요 🌱' : '알려 줘서 고마워요. 더 잘 답하도록 고칠게요'); } }
       // 확인 카드: '적기·등록하기'를 눌러야 저장해요 (피클이 결제 전에 승인을 받는 것처럼)
       const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]');
       if (ok || no) {
@@ -4366,7 +4386,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     input.addEventListener('focus', () => { if (touch.matches) box.classList.add('kb'); });
     input.addEventListener('blur', () => box.classList.remove('kb'));
     // 자판이 열린 채로 추천 질문·보내기를 누르면, 자판이 먼저 닫히며 버튼이 손가락 밑에서 미끄러져 눌리지 않았어요 → 누르는 순간 입력칸을 붙잡아 둬요
-    box.addEventListener('pointerdown', e => { if (document.activeElement === input && e.target.closest('.ai-chips button, .ai-more button, .ai-form button')) e.preventDefault(); });
+    box.addEventListener('pointerdown', e => { if (document.activeElement === input && e.target.closest('.ai-chips button, .ai-more button, .ai-follow button, .ai-form button')) e.preventDefault(); });
     // 아이폰: 버튼을 누르는 순간(손 뗄 때) 입력칸 선택이 풀려 자판이 내려가요 → 자판이 열려 있으면 기본 동작을 막고 직접 눌러 줘요 (피클처럼 자판 위에 메뉴만 떠요)
     box.addEventListener('touchend', e => { const p = e.target.closest('.ai-plus'); if (p && document.activeElement === input) { e.preventDefault(); p.click(); setTimeout(() => { if (document.activeElement !== input) input.focus({ preventScroll: true }); }, 0); } }, { passive: false });
     box.offsetHeight; // 처음 열 때도 아래에서 부드럽게 올라오게
@@ -5604,4 +5624,81 @@ const PARTNER_LINKS = {
   });
   fix();
   new MutationObserver(fix).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+
+// ── 11-30 시안 1 (삼쩜삼 참고): 홈 맨 위 「올해 돌려받을 돈은?」 4단계 ──
+// 연봉 → 카드 → 공제 → 결과를 한 단계씩. 입력값은 이 기기(localStorage)에만 저장하고, 결과는 연말정산 계산기와 같은 식으로 계산해요
+(() => {
+  if (!(location.pathname === '/' || location.pathname === '/index.html')) return;
+  const hero = document.querySelector('section.hero'); if (!hero || document.querySelector('.ye-wiz')) return;
+  const KEY = 'donsem:ye-wiz', STEPS = ['연봉', '카드', '공제', '결과'];
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { step: 0, v: {} }; } catch (e) { return { step: 0, v: {} }; } };
+  const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* 괜찮아요 */ } };
+  const won0 = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  const dd = (() => { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.max(0, Math.round((new Date(2026, 11, 31) - t) / 864e5)); })(); // 12월 31일까지 남은 날 (오늘 기준 D-day)
+  const wrap = document.createElement('section'); wrap.className = 'ye-wiz'; wrap.setAttribute('aria-label', '올해 돌려받을 돈');
+  const draw = () => {
+    const s = load(), n = Math.min(s.step, 4), done = n >= 4;
+    wrap.innerHTML = `<div class="yw-tabs" role="tablist"><button type="button" class="on" data-yt="ye">연말정산</button><button type="button" data-yt="hid">숨은 돈</button></div>
+      <div class="yw-pane" data-p="ye"><div class="yw-card"><img src="/img/semi/scroll.png" alt="" width="52" height="52"><div class="yw-t"><b>${done && s.res != null ? (s.res >= 0 ? `올해 약 ${won0(s.res)} 돌려받아요` : `약 ${won0(-s.res)} 더 낼 수 있어요`) : '올해 돌려받을 돈은?'}</b><small>${done ? '4/4 단계 · 다시 계산할 수 있어요' : `${n + 1}/4 단계 · ${STEPS[n]}${n === 0 ? ' 넣기' : ''}`}</small><i class="yw-bar"><u style="width:${(done ? 4 : n + 1) * 25}%"></u></i></div><button type="button" class="yw-go" data-yw-open>${done ? '다시 하기' : n ? '이어서' : '시작'}</button></div>
+        <div class="yw-steps">${STEPS.map((t, i) => `<span class="${i < n || done ? 'ok' : i === n ? 'on' : ''}">${i < n || done ? '✓' : i + 1} ${t}</span>`).join('')}</div>
+        ${dd > 0 ? `<a class="yw-news" href="/guide/year-end-1231/"><img src="/img/semi/clock.png" alt="" width="44" height="44"><span><em>D-${dd} · 새로 나왔어요</em><b>12월 31일 지나면 못 받는 돈 5가지</b></span><i>점검하기</i></a>` : ''}</div>
+      <div class="yw-pane" data-p="hid" hidden><a class="yw-news" href="/hidden-money/"><img src="/img/semi/search.png" alt="" width="44" height="44"><span><em>숨은 돈</em><b>안 받은 환급·지원금 찾기</b></span><i>찾기</i></a><a class="yw-news" href="/money-calendar/"><img src="/img/semi/calendar.png" alt="" width="44" height="44"><span><em>돈 달력</em><b>놓치면 손해인 돈 일정</b></span><i>보기</i></a></div>`;
+  };
+  // 한 단계씩 묻는 창
+  const sheet = document.createElement('div'); sheet.className = 'yw-sheet'; sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', '올해 돌려받을 돈 계산');
+  const num = id => { const el = sheet.querySelector('#' + id); return el ? Number(String(el.value).replace(/[^0-9]/g, '')) || 0 : 0; };
+  const field = (id, label, v, hint) => `<label class="yw-l" for="${id}">${label}</label><div class="yw-f"><input id="${id}" inputmode="numeric" value="${v ? Number(v).toLocaleString('ko-KR') : ''}" placeholder="0"><span>원</span></div>${hint ? `<p class="yw-h">${hint}</p>` : ''}`;
+  const body = () => {
+    const s = load(), v = s.v, n = Math.min(s.step, 3);
+    if (n === 0) return `<h3>① 올해 연봉(총급여)은 얼마예요?</h3>${field('yw-pay', '연봉 (비과세 식대 등은 빼고)', v.pay)}<div class="yw-q">${[3e7, 4e7, 5e7, 7e7].map(x => `<button type="button" data-yw-set="yw-pay" data-v="${x}">${x / 1e7}천만</button>`).join('')}</div><label class="yw-l" for="yw-fam">부양가족 (나 포함)</label><div class="yw-f"><input id="yw-fam" inputmode="numeric" value="${v.fam || 1}"><span>명</span></div>`;
+    if (n === 1) return `<h3>② 카드는 1년에 얼마나 써요?</h3>${field('yw-credit', '신용카드', v.credit, '모르겠으면 연봉의 25% 정도로 넣어 보세요.')}${field('yw-debit', '체크카드 · 현금영수증', v.debit)}<button type="button" class="yw-guess">잘 모르겠어요 (연봉의 40%로 넣기)</button>`;
+    return `<h3>③ 해당되는 공제를 넣어 주세요</h3>${field('yw-pension', '연금저축 · IRP 넣은 돈 (1년)', v.pension, '연금저축만이면 600만 원, IRP와 합쳐 900만 원까지 공제돼요.')}${field('yw-rent', '월세 낸 돈 (1년, 무주택 세대주)', v.rent)}${field('yw-med', '의료비 (1년)', v.med)}<label class="yw-l">2024~2026년에 혼인신고 했나요?</label><div class="yw-q yw-wed"><button type="button" data-wed="0" class="${v.wed ? '' : 'on'}">아니요</button><button type="button" data-wed="1" class="${v.wed ? 'on' : ''}">네 (50만 원)</button></div>`;
+  };
+  const result = async () => {
+    const v = load().v;
+    if (!window.TAX_TABLE) await new Promise(r => { const sc = document.createElement('script'); sc.src = '/salary/table.js'; sc.onload = sc.onerror = r; document.head.appendChild(sc); });
+    const o = { pay: v.pay || 0, fam: Math.max(1, v.fam || 1), kids: 0, young: 0, credit: v.credit || 0, debit: v.debit || 0, pension: v.pension || 0, rent: v.rent || 0, med: v.med || 0, ins: 0, wed: !!v.wed };
+    const r = yearEndTax(o), paid = Math.max(0, floor10(tableTax(o.pay / 12, Math.min(o.fam, 11)))) * 12;
+    return paid + floor10(paid * 0.1) - (r.tax + floor10(r.tax * 0.1));
+  };
+  const openSheet = async () => {
+    const s = load();
+    if (s.step >= 4) { s.step = 0; save(s); }
+    sheet.hidden = false; document.documentElement.classList.add('yw-open'); render();
+  };
+  const render = async () => {
+    const s = load();
+    if (s.step >= 3) {
+      sheet.innerHTML = `<div class="yw-box"><button type="button" class="yw-x" aria-label="닫기">×</button><p class="yw-k">④ 결과</p><div class="yw-res">계산하고 있어요…</div></div>`;
+      const d = await result(); s.res = d; s.step = 4; save(s); draw();
+      const v = s.v, qs = new URLSearchParams({ ys_pay: v.pay || 0, ys_fam: v.fam || 1, ys_credit: v.credit || 0, ys_debit: v.debit || 0, ys_pension: v.pension || 0, ys_rent: v.rent || 0, ys_med: v.med || 0, ys_wed: v.wed ? 1 : 0 });
+      sheet.querySelector('.yw-res').innerHTML = `<span>${d >= 0 ? '올해 돌려받을 돈 (지방소득세 포함)' : '더 낼 수 있는 세금 (지방소득세 포함)'}</span><b>${won0(Math.abs(d))}</b><p>매달 간이세액표대로 세금을 뗐다고 보고 추정했어요. 교육비·기부금 같은 공제가 있으면 더 늘어요.</p><a class="yw-btn" href="/year-end-tax/?${qs}">계산기에서 자세히 보기 ›</a><a class="yw-sub" href="/guide/year-end-1231/">12월 31일 전에 더 늘리는 법 ›</a><p class="yw-priv">🔒 입력한 금액은 이 기기에만 저장돼요.</p>`;
+      gaEvent('calculate', { calc: 'ye-wiz' });
+      return;
+    }
+    sheet.innerHTML = `<div class="yw-box"><button type="button" class="yw-x" aria-label="닫기">×</button><p class="yw-k">${s.step + 1}/4 단계</p><i class="yw-bar"><u style="width:${(s.step + 1) * 25}%"></u></i>${body()}<div class="yw-nav">${s.step ? '<button type="button" class="yw-prev">이전</button>' : ''}<button type="button" class="yw-next">${s.step === 2 ? '결과 보기' : '다음'}</button></div></div>`;
+    const f = sheet.querySelector('input'); if (f && matchMedia('(hover: hover)').matches) f.focus();
+  };
+  const grab = () => { const s = load(), v = s.v;
+    if (s.step === 0) { v.pay = num('yw-pay'); v.fam = Math.max(1, num('yw-fam') || 1); }
+    if (s.step === 1) { v.credit = num('yw-credit'); v.debit = num('yw-debit'); }
+    if (s.step === 2) { v.pension = num('yw-pension'); v.rent = num('yw-rent'); v.med = num('yw-med'); const w = sheet.querySelector('.yw-wed .on'); v.wed = !!(w && w.dataset.wed === '1'); }
+    save(s); return s; };
+  const close = () => { sheet.hidden = true; document.documentElement.classList.remove('yw-open'); draw(); };
+  sheet.addEventListener('input', e => { const el = e.target; if (el.tagName === 'INPUT' && el.id !== 'yw-fam') { const n = String(el.value).replace(/[^0-9]/g, ''); el.value = n ? Number(n).toLocaleString('ko-KR') : ''; } });
+  sheet.addEventListener('click', e => {
+    if (e.target === sheet || e.target.closest('.yw-x')) return close();
+    const q = e.target.closest('[data-yw-set]'); if (q) { const el = sheet.querySelector('#' + q.dataset.ywSet); el.value = Number(q.dataset.v).toLocaleString('ko-KR'); return; }
+    if (e.target.closest('.yw-guess')) { const p = load().v.pay || 0; sheet.querySelector('#yw-credit').value = Math.round(p * 0.25).toLocaleString('ko-KR'); sheet.querySelector('#yw-debit').value = Math.round(p * 0.15).toLocaleString('ko-KR'); return; }
+    const w = e.target.closest('[data-wed]'); if (w) { sheet.querySelectorAll('[data-wed]').forEach(x => x.classList.toggle('on', x === w)); return; }
+    if (e.target.closest('.yw-next')) { const s = grab(); if (s.step === 0 && !s.v.pay) { toast('연봉을 넣어 주세요'); return; } s.step++; save(s); render(); draw(); return; }
+    if (e.target.closest('.yw-prev')) { const s = grab(); s.step = Math.max(0, s.step - 1); save(s); render(); draw(); }
+  });
+  wrap.addEventListener('click', e => {
+    if (e.target.closest('[data-yw-open]')) { openSheet(); return; }
+    const t = e.target.closest('[data-yt]'); if (t) { wrap.querySelectorAll('[data-yt]').forEach(x => x.classList.toggle('on', x === t)); wrap.querySelectorAll('.yw-pane').forEach(p => { p.hidden = p.dataset.p !== t.dataset.yt; }); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) close(); });
+  draw(); hero.before(wrap); document.body.appendChild(sheet);
 })();

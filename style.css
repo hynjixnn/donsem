@@ -5058,3 +5058,73 @@ html body .cal-pace b { white-space: normal; overflow: visible; text-overflow: c
 .ye-dday span { display: block; margin-top: 3px; font-size: 13.5px; color: #6b4a33; }
 :root[data-theme="dark"] .ye-dday { background: #2a1d14; border-color: #5a3a22; color: #f1e6dc; }
 :root[data-theme="dark"] .ye-dday b { color: #fdba74; } :root[data-theme="dark"] .ye-dday span { color: #d6bfae; }
+
+/* 11-30 시안 2: 셈이 답 아래 👍👎·복사 / 이어서 물어보기 / AI 안내 */
+.ai-after { margin: 2px 0 4px; }
+.ai-fb { display: flex; gap: 4px; margin: 0 0 8px 2px; }
+.ai-fb button { width: 34px; height: 34px; border: 0; border-radius: 10px; background: none; font-size: 16px; color: var(--muted); cursor: pointer; filter: grayscale(1); opacity: .7; }
+.ai-fb button.on, .ai-fb button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); filter: none; opacity: 1; }
+.ai-follow b { display: block; font-size: 13px; font-weight: 800; margin: 0 2px 7px; }
+.ai-follow button { display: block; max-width: 100%; margin: 0 0 7px; padding: 10px 14px; border: 0; border-radius: 16px; font: inherit; font-size: 14px; text-align: left; cursor: pointer; background: #efe9fb; color: #3a2a5c; }
+.ai-follow button:nth-of-type(2) { background: #e9f2ff; color: #1e3a8a; }
+.ai-follow button:nth-of-type(3) { background: #e7f8f0; color: #14532d; }
+:root[data-theme="dark"] .ai-follow button { background: #2a2238; color: #e4dcf5; }
+:root[data-theme="dark"] .ai-follow button:nth-of-type(2) { background: #1d2a40; color: #d6e4ff; }
+:root[data-theme="dark"] .ai-follow button:nth-of-type(3) { background: #18302a; color: #d1f2e2; }
+.ai-note { margin: 4px 2px 0; font-size: 11.5px; color: var(--muted); }
+
+/* 11-30 시안 1: 홈 맨 위 「올해 돌려받을 돈은?」 4단계 */
+.ye-wiz { max-width: 1024px; margin: 14px auto 6px; padding: 16px; border-radius: 24px; background: var(--card, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent); }
+@media (max-width: 760px) { .ye-wiz { margin: 10px 12px 4px; } }
+.yw-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.yw-tabs button { padding: 8px 15px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
+.yw-tabs button.on { background: var(--text); color: var(--bg, #fff); border-color: var(--text); }
+.yw-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; background: color-mix(in srgb, #7040A1 7%, var(--card, #fff)); }
+.yw-t { flex: 1; min-width: 0; }
+.yw-t b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.yw-t small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.yw-bar { display: block; height: 6px; width: 140px; max-width: 100%; border-radius: 9px; background: color-mix(in srgb, #7040A1 15%, transparent); margin-top: 7px; overflow: hidden; }
+.yw-bar u { display: block; height: 100%; background: #7040A1; border-radius: 9px; }
+.yw-go { flex: none; border: 0; border-radius: 14px; padding: 11px 16px; background: #7040A1; color: #fff; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+.yw-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 4px; }
+.yw-steps span { text-align: center; padding: 8px 2px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); font-size: 12.5px; color: var(--muted); }
+.yw-steps span.on { border-color: #7040A1; color: #7040A1; font-weight: 800; }
+.yw-steps span.ok { background: color-mix(in srgb, #7040A1 10%, transparent); color: #7040A1; font-weight: 700; border-color: transparent; }
+.yw-news { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); text-decoration: none; }
+.yw-news span { flex: 1; min-width: 0; }
+.yw-news em { font-style: normal; font-size: 11px; font-weight: 800; color: #c2410c; background: #fff1e6; padding: 3px 8px; border-radius: 99px; }
+.yw-news b { display: block; font-size: 15px; margin-top: 4px; }
+.yw-news i { font-style: normal; flex: none; padding: 9px 13px; border-radius: 12px; background: var(--text); color: var(--bg, #fff); font-weight: 800; font-size: 13px; }
+.yw-sheet { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.42); }
+.yw-sheet[hidden] { display: none; }
+@media (min-width: 761px) { .yw-sheet { align-items: center; } }
+.yw-box { position: relative; width: 100%; max-width: 480px; max-height: 92vh; overflow: auto; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--card, #fff); color: var(--text); }
+@media (min-width: 761px) { .yw-box { border-radius: 26px; } }
+.yw-x { position: absolute; right: 14px; top: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--text) 7%, transparent); font-size: 22px; color: var(--text); cursor: pointer; }
+.yw-k { font-size: 13px; font-weight: 800; color: #7040A1; }
+.yw-box h3 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; margin: 12px 0 14px; }
+.yw-l { display: block; font-size: 13.5px; font-weight: 700; margin: 12px 0 6px; color: var(--muted); }
+.yw-f { display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 54px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--text) 12%, transparent); }
+.yw-f:focus-within { border-color: #7040A1; }
+.yw-f input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 18px; font-weight: 700; color: var(--text); text-align: right; outline: none; }
+.yw-h { font-size: 12px; color: var(--muted); margin: 5px 2px 0; }
+.yw-q { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.yw-q button, .yw-guess { padding: 8px 12px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; }
+.yw-q button.on { background: #7040A1; color: #fff; border-color: #7040A1; }
+.yw-guess { margin-top: 12px; }
+.yw-nav { display: flex; gap: 8px; margin-top: 20px; }
+.yw-nav button { flex: 1; height: 54px; border: 0; border-radius: 16px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.yw-next { background: #7040A1; color: #fff; }
+.yw-prev { flex: 0 0 96px !important; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.yw-res { margin-top: 10px; }
+.yw-res span { display: block; font-size: 14px; color: var(--muted); }
+.yw-res b { display: block; font-size: 34px; font-weight: 800; color: #7040A1; letter-spacing: -.02em; margin: 4px 0 8px; }
+.yw-res p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.yw-btn { display: block; text-align: center; margin-top: 16px; padding: 15px; border-radius: 16px; background: #7040A1; color: #fff; font-weight: 800; text-decoration: none; }
+.yw-sub { display: block; text-align: center; margin-top: 10px; font-weight: 700; color: #7040A1; text-decoration: none; font-size: 14px; }
+.yw-priv { margin-top: 12px !important; text-align: center; font-weight: 700; }
+html.yw-open { overflow: hidden; }
+/* 11-30 시안 3: 마이 「돈 돌려받기」 — 셈이 그림 아이콘 */
+.set-ic.set-semi { background: color-mix(in srgb, #7040A1 7%, transparent) !important; padding: 0; display: grid; place-items: center; overflow: hidden; }
+.set-ic.set-semi img { width: 34px; height: 34px; display: block; }
+.set-badge { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: #7040A1; background: color-mix(in srgb, #7040A1 12%, transparent); padding: 3px 8px; border-radius: 99px; margin-right: 4px; }
