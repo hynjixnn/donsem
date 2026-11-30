@@ -5816,7 +5816,7 @@ const PARTNER_LINKS = {
 })();
 
 // 아파트 단지 페이지: 「다른 단지와 비교」 차트는 필요할 때만 따로 불러와요 (/apt/cmp.js)
-if (/^\/apt\/\d+-[0-9a-f]{6}\/$/.test(location.pathname)) { const s = document.createElement("script"); s.src = "/apt/cmp.js?v=4"; s.defer = true; document.body.appendChild(s); }
+if (/^\/apt\/\d+-[0-9a-f]{6}\/$/.test(location.pathname)) { const s = document.createElement("script"); s.src = "/apt/cmp.js?v=5"; s.defer = true; document.body.appendChild(s); }
 
 // ── 관심 단지 ☆ (단지 페이지에서 저장, donsem:apt-fav): 새로 신고된 실거래를 6시간마다 확인해서 알림함에 보여 줘요 (마이 화면에는 아무것도 넣지 않아요) ──
 function aptWon(v) { const t = aptMan(v); return t.endsWith('만') ? t + ' 원' : t + (v % 10000 ? '만 원' : ' 원'); }

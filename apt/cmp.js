@@ -74,7 +74,7 @@
     box.innerHTML = `<h2>다른 단지와 비교</h2>
 <div class="cmp-vs"><div class="cmp-chip me"><b>${E(me.t)}</b><small>${E(me.g)}${me.b ? ' · ' + me.b + '년' : ''}</small></div>` +
       (o ? `<button type="button" class="cmp-chip ot" data-x><b>${E(o.t)}</b><small>${E(o.g)}${o.b ? ' · ' + o.b + '년' : ''} ✕</small></button>`
-        : `<label class="cmp-chip add"><input list="cmp-dl" placeholder="+ 비교할 단지 찾기" aria-label="비교할 단지 이름"></label>`) + `</div>
+        : `<label class="cmp-chip add"><input list="cmp-dl" placeholder="+ 단지 찾기" aria-label="비교할 단지 이름"></label>`) + `</div>
 <datalist id="cmp-dl">${ids.map(k => `<option value="${E(D[k].t)} · ${E(D[k].g)}">`).join('')}</datalist>` +
       (o ? '' : `<div class="cmp-near"><span>평당가가 비슷한 단지 (전용 ${area}㎡ 거래 있음)</span>${near.map(k => `<button type="button" data-id="${k}">${E(D[k].t)}</button>`).join('')}</div>`) +
       `<div class="cmp-seg" role="tablist">${myAreas.map(a => `<button type="button" role="tab" data-a="${a}" class="${a === area ? 'on' : ''}">전용 ${a}㎡</button>`).join('')}</div>` +

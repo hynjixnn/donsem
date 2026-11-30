@@ -5416,3 +5416,14 @@ html body #my-likes-card { display: none !important; }
 .wk-pay td:first-child{text-align:left}
 .cb-rec-wait{display:flex;gap:8px;align-items:center;margin:14px 0 0;padding:11px 12px;border-radius:14px;background:var(--accent-soft);font-size:13px;color:var(--muted);line-height:1.5}
 .cb-rec-wait img{flex:0 0 auto}
+/* 2026-11-30 직접 써 보며 찾은 것 고침 */
+.rc-tb td:first-child{text-align:left}
+.apt-cmp svg{display:block;max-height:240px;margin:0 auto}
+:root[data-theme="dark"] .wk-pay,:root[data-theme="dark"] .rc-big,:root[data-theme="dark"] .rc-cmp{background:#2c2c2e}
+:root[data-theme="dark"] .rc-cmp div:not(.us){background:#3a3a3c}
+:root[data-theme="dark"] .wk-pay td{border-top-color:#48484a}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"] .wk-pay,:root[data-theme="auto"] .rc-big,:root[data-theme="auto"] .rc-cmp{background:#2c2c2e}
+  :root[data-theme="auto"] .rc-cmp div:not(.us){background:#3a3a3c}
+  :root[data-theme="auto"] .wk-pay td{border-top-color:#48484a}
+}
