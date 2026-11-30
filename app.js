@@ -286,6 +286,10 @@ function salary() {
     note.push(r.relief ? `중소기업 취업자 감면(${Math.round(s.cut * 100)}%)으로 매달 소득세가 ${won(r.relief)}, 지방소득세까지 약 ${won(Math.round(r.relief * 1.1 / 10) * 10)} 줄어요.${capped ? ' 1년 감면 한도 200만 원에 맞춰 한 달 감면을 줄여서 계산했어요.' : ''}` : '이 월급은 원래 떼는 소득세가 없어서 감면으로 달라지는 게 없어요.');
   }
   if (s.fam > s.famIn) note.push(`자녀도 부양가족에 들어가서 부양가족을 ${s.fam}명으로 계산했어요.`);
+  if (!Y27) { // 12월에는 「2027년 기준」 연봉표와 숫자가 달라 헷갈리지 않게, 내년 1월부터 받을 금액도 같이 보여 줘요
+    const r27 = takeHome(s.month, s.free, s.fam, s.kids, s.rate, s.cut, INS_Y27), d = r.net - r27.net;
+    note.unshift(`<b>2027년 1월부터는 월 ${won(r27.net)}</b>이에요. 국민연금이 4.75%에서 5%로 올라 지금보다 ${d > 0 ? `매달 ${won(d)} 줄어요` : '거의 같아요'}. (연봉표는 2027년 기준)`);
+  }
   // 급여명세서 모양: 왼쪽 받는 돈, 오른쪽 빠지는 돈, 아래 실수령액
   const A = val('m_amt'), byYear = seg('m_mode') === 'year';
   const manWon = n => (n % 10000 === 0 ? (n / 10000).toLocaleString('ko-KR') + '만 원' : won(n));
@@ -1610,9 +1614,9 @@ if (result) {
   const fromLink = applyState(new URLSearchParams(location.search));
   const note = document.createElement('p');
   note.className = 'shared-note';
-  if (fromLink) {
-    note.textContent = '공유받은 링크로 열려서, 보낸 사람이 입력한 숫자로 계산했어요.';
-    result.before(note);
+  let inSite = false; try { inSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { /* 주소를 못 읽으면 밖에서 온 것으로 봐요 */ }
+  if (fromLink) { // 돈셈 안의 버튼(연봉표 「바로 계산」 등)으로 넘어온 경우는 공유 링크가 아니라서 안내를 띄우지 않아요
+    if (!inSite) { note.textContent = '공유받은 링크로 열려서, 보낸 사람이 입력한 숫자로 계산했어요.'; result.before(note); }
   } else {
     const saved = store.get(SAVE_KEY);
     if (saved && saved !== defaults && applyState(new URLSearchParams(saved))) {
