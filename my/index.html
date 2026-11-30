@@ -86,8 +86,8 @@
   </nav>
 
   <section class="card my-top" id="my">
-    <h1>마이</h1>
-    <div class="my-semi"><img class="semi semi-bob" src="/icons/semi-blink.svg" width="68" height="68" alt=""><div><b>셈이</b><span>내 돈 관리를 대신 챙겨 주는 도우미</span></div><button type="button" class="my-semi-go" onclick="window.donsemAsk && window.donsemAsk()">말 걸기</button></div>
+    <button type="button" class="my-ava" onclick="window.donsemAsk && window.donsemAsk()" aria-label="셈이에게 말 걸기"><span class="my-ava-c"><img src="/icons/semi-blink.svg" width="76" height="76" alt=""></span><b>셈이</b></button>
+    <h1 class="my-h1">나의 돈셈</h1>
     <div class="pf" id="my-pf"><button type="button" class="pf-av" id="pf-av" aria-label="프로필 스티커 바꾸기">🐷</button><div class="pf-txt"><b id="pf-name">돈셈이</b><span class="pf-temp" id="pf-temp"></span></div><button type="button" class="pf-edit" id="pf-edit" aria-expanded="false" aria-controls="pf-panel">꾸미기</button></div>
     <div class="pf-panel" id="pf-panel" hidden><p class="pf-cap">내가 원하는 스티커로 바꿔 보세요</p><div class="pf-stk" id="pf-stk" role="radiogroup" aria-label="프로필 스티커"></div><label for="pf-in">별명</label><div class="field"><input id="pf-in" type="text" maxlength="12" placeholder="돈셈이" autocomplete="off"></div><button type="button" class="btn fill" id="pf-save">저장하기</button></div>
   </section>
@@ -129,20 +129,20 @@
   <section class="set-group" aria-labelledby="sg0">
     <h2 class="set-h" id="sg0">돈 돌려받기</h2>
     <ul class="set-list">
-      <li><a class="set-row" href="/year-end-tax/"><span class="set-ic set-semi" aria-hidden="true"><img src="/img/semi/scroll.png" alt="" width="34" height="34"></span><span class="set-t"><b>연말정산 환급 미리보기</b><small>올해 13월의 월급 계산</small></span><em class="set-badge">12/31 전</em><i class="set-go" aria-hidden="true">›</i></a></li>
-      <li><a class="set-row" href="/guide/year-end-1231/"><span class="set-ic set-semi" aria-hidden="true"><img src="/img/semi/clock.png" alt="" width="34" height="34"></span><span class="set-t"><b>12월 31일 전 체크리스트</b><small>지나면 못 받는 돈 5가지</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
-      <li><a class="set-row" href="/guide/rent-tax-credit/"><span class="set-ic set-semi" aria-hidden="true"><img src="/img/semi/house.png" alt="" width="34" height="34"></span><span class="set-t"><b>월세 세액공제</b><small>1년 월세의 최대 17% 돌려받기</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
-      <li><a class="set-row" href="/hidden-money/"><span class="set-ic set-semi" aria-hidden="true"><img src="/img/semi/search.png" alt="" width="34" height="34"></span><span class="set-t"><b>숨은 돈 찾기</b><small>안 받은 환급금·지원금</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
-      <li><a class="set-row" href="/unemployment/"><span class="set-ic set-semi" aria-hidden="true"><img src="/img/semi/umbrella.png" alt="" width="34" height="34"></span><span class="set-t"><b>실업급여 · 퇴직금</b><small>그만둘 때 받을 돈 계산</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
-      <li><a class="set-row" href="/money-calendar/"><span class="set-ic set-semi" aria-hidden="true"><img src="/img/semi/calendar.png" alt="" width="34" height="34"></span><span class="set-t"><b>돈 달력</b><small>놓치면 손해인 돈 일정</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
+      <li><a class="set-row" href="/year-end-tax/"><span class="set-ic c-pu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg></span><span class="set-t"><b>연말정산 환급 미리보기</b><small>올해 13월의 월급 계산</small></span><em class="set-badge">12/31 전</em><i class="set-go" aria-hidden="true">›</i></a></li>
+      <li><a class="set-row" href="/guide/year-end-1231/"><span class="set-ic c-or" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><span class="set-t"><b>12월 31일 전 체크리스트</b><small>지나면 못 받는 돈 5가지</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
+      <li><a class="set-row" href="/guide/rent-tax-credit/"><span class="set-ic c-bl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></span><span class="set-t"><b>월세 세액공제</b><small>1년 월세의 최대 17% 돌려받기</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
+      <li><a class="set-row" href="/hidden-money/"><span class="set-ic c-gr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M11 8v6M8.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg></span><span class="set-t"><b>숨은 돈 찾기</b><small>안 받은 환급금·지원금</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
+      <li><a class="set-row" href="/unemployment/"><span class="set-ic c-pk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6a2 2 0 0 0 4 0"/></svg></span><span class="set-t"><b>실업급여 · 퇴직금</b><small>그만둘 때 받을 돈 계산</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
+      <li><a class="set-row" href="/money-calendar/"><span class="set-ic c-or" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15h2"/></svg></span><span class="set-t"><b>돈 달력</b><small>놓치면 손해인 돈 일정</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
     </ul>
   </section>
 
   <section class="set-group" aria-labelledby="sg0b">
     <h2 class="set-h" id="sg0b">내 돈 키우기</h2>
     <ul class="set-list">
-      <li><a class="set-row" href="/savings/"><span class="set-ic set-semi" aria-hidden="true"><img src="/img/semi/piggy.png" alt="" width="34" height="34"></span><span class="set-t"><b>적금 · 예금 이자</b><small>세후로 실제 받는 이자</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
-      <li><a class="set-row" href="/pension/"><span class="set-ic set-semi" aria-hidden="true"><img src="/img/semi/cushion.png" alt="" width="34" height="34"></span><span class="set-t"><b>연금저축 · IRP 절세</b><small>넣은 돈의 최대 16.5% 돌려받기</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
+      <li><a class="set-row" href="/savings/"><span class="set-ic c-gr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a7 6 0 0 1 13-3h2v4l-2 1v3h-3v2h-3v-2H9v2H6v-3a6 6 0 0 1-1-4z"/><circle cx="15" cy="10" r=".6"/></svg></span><span class="set-t"><b>적금 · 예금 이자</b><small>세후로 실제 받는 이자</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
+      <li><a class="set-row" href="/pension/"><span class="set-ic c-bl" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M7 15l4-4 3 3 5-6"/></svg></span><span class="set-t"><b>연금저축 · IRP 절세</b><small>넣은 돈의 최대 16.5% 돌려받기</small></span><i class="set-go" aria-hidden="true">›</i></a></li>
     </ul>
   </section>
 
