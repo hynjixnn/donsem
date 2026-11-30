@@ -5252,3 +5252,20 @@ html body #my-likes-card { display: none !important; }
 /* 2026-11-30 재건축 구역: 분담금 정해지는 방법 */
 .rz-how{margin:8px 0 10px;padding-left:20px;line-height:1.65;font-size:.95rem}
 .rz-how li{margin:4px 0}
+/* 2026-11-30 연말정산: 선택 항목 접기 · 12월 31일 전 더 돌려받기 */
+.ye-more{margin:14px 0 4px;border:1px solid var(--line,#e5e5ea);border-radius:14px;padding:0 14px}
+.ye-more summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:.95rem;list-style:none}
+.ye-more summary::-webkit-details-marker{display:none}
+.ye-more summary::after{content:'＋';float:right;color:var(--muted)}
+.ye-more[open] summary::after{content:'－'}
+.ye-more summary small{color:var(--muted);font-weight:500}
+.ye-more[open]{padding-bottom:12px}
+.ye-dec{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--accent-soft)}
+.ye-dec h3{margin:0 0 8px;font-size:1rem}
+.ye-dec ul{list-style:none;margin:0;padding:0}
+.ye-dec li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:9px 0;border-top:1px solid rgba(0,0,0,.06);font-size:.92rem}
+.ye-dec li:first-child{border-top:0}
+.ye-dec li span{flex:1 1 60%;min-width:0}
+.ye-dec li small{flex-basis:100%;color:var(--muted);font-size:.8rem}
+.ye-dec .ye-up{color:var(--accent,#7040A1)}
+.ye-dec p{margin:8px 0 0;font-size:.8rem;color:var(--muted)}

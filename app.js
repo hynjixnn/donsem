@@ -349,29 +349,51 @@ function yearEndTax(o) { // o: pay, fam, kids, credit, debit, pension, rent, med
   const Y = o.pay, month = Y / 12, ins4 = takeHome(month, 0, o.fam, o.kids, 1, 0, INS_YEAR_END);
   const npsYear = takeHome(month, 0, o.fam, o.kids, 1, 0, INS_Y26_H1).pension * 6 + ins4.pension * 6, hiYear = (ins4.health + ins4.care + ins4.job) * 12; // 국민연금, 건강·장기요양·고용보험료
   // 신용카드 등: 총급여의 25%를 넘게 쓴 돈부터, 신용카드를 먼저 채운 걸로 보고 신용 15% · 체크·현금 30%
-  const th = Y * 0.25, overCredit = Math.max(0, o.credit - th), overDebit = Math.max(0, o.debit - Math.max(0, th - o.credit));
+  // 총급여 25%(최저 사용액)는 공제율이 낮은 것부터 채워요: 신용카드 → 체크·현금 → 전통시장·대중교통
+  const mt = (+o.market || 0) + (+o.transit || 0), th = Y * 0.25, overCredit = Math.max(0, o.credit - th), left1 = Math.max(0, th - o.credit), overDebit = Math.max(0, o.debit - left1), overMT = Math.max(0, mt - Math.max(0, left1 - o.debit));
   // 카드 공제 한도는 20세 이하 자녀 수로 늘어요 (9세 이상 + 8세 이하 자녀, 2명까지)
   const cardKids = Math.min(o.kids + (o.young || 0), 2), cardLimit = Y <= 7e7 ? 3e6 + cardKids * 5e5 : 2.5e6 + cardKids * 2.5e5;
-  const card = Math.min(overCredit * 0.15 + overDebit * 0.3, cardLimit);
-  const base = Y - earnedDed(Y) - 1.5e6 * o.fam - npsYear - card;
+  // 기본 한도를 넘은 공제는 전통시장·대중교통 몫만큼 추가 한도(총급여 7천만 원 이하 300만, 초과 200만 원)로 더 받아요
+  const basic = overCredit * 0.15 + overDebit * 0.3 + overMT * 0.4, card = Math.min(basic, cardLimit) + Math.min(Math.max(0, basic - cardLimit), overMT * 0.4, Y <= 7e7 ? 3e6 : 2e6);
+  const sub = Y <= 7e7 ? Math.min(+o.sub || 0, 3e6) * 0.4 : 0; // 주택청약종합저축: 무주택 세대주, 300만 원 한도 40% 소득공제
+  const base = Y - earnedDed(Y) - 1.5e6 * o.fam - npsYear - card - sub;
   const kidCredit = o.kids <= 0 ? 0 : o.kids === 1 ? 25e4 : 55e4 + (o.kids - 2) * 40e4; // 2026년 귀속: 만 9세 이상(2017년 이전 출생) 자녀만
   const wedCredit = o.wed ? 5e5 : 0; // 결혼세액공제: 2024~2026년 혼인신고, 평생 1번 50만 원
   const pensionCredit = Math.min(o.pension, 9e6) * (Y <= 5.5e7 ? 0.15 : 0.12);
+  // 고향사랑기부금(2026년 귀속): 10만 원까지 110분의 100, 10만~20만 원 40%, 20만 원 넘는 부분 15% — 표준세액공제와 같이 받아요
+  const h = Math.min(+o.home || 0, 2e7), homeCredit = Math.min(h, 1e5) * 100 / 110 + Math.min(Math.max(0, h - 1e5), 1e5) * 0.4 + Math.max(0, h - 2e5) * 0.15;
+  const g = +o.give || 0, eduGive = (+o.edu || 0) * 0.15 + Math.min(g, 1e7) * 0.15 + Math.max(0, g - 1e7) * 0.3; // 교육비 15%, 기부금 15%(1천만 원 넘는 부분 30%)
   // extra: 교육비·기부금처럼 표준세액공제 대신 받는 다른 특별세액공제 (Pro 간소화 PDF에서 넘겨줘요, 없으면 0)
-  const special = Math.min(o.ins, 1e6) * 0.12 + Math.max(0, o.med - Y * 0.03) * 0.15 + (Y <= 8e7 ? Math.min(o.rent, 1e7) * (Y <= 5.5e7 ? 0.17 : 0.15) : 0) + (+o.extra || 0);
+  const special = Math.min(o.ins, 1e6) * 0.12 + Math.max(0, o.med - Y * 0.03) * 0.15 + (Y <= 8e7 ? Math.min(o.rent, 1e7) * (Y <= 5.5e7 ? 0.17 : 0.15) : 0) + eduGive + (+o.extra || 0);
   const workLimit = Y <= 3.3e7 ? 74e4 : Y <= 7e7 ? Math.max(66e4, 74e4 - (Y - 3.3e7) * 0.008) : Y <= 1.2e8 ? Math.max(5e5, 66e4 - (Y - 7e7) * 0.5) : Math.max(2e5, 5e5 - (Y - 1.2e8) * 0.5);
   const settle = (tb, extra) => {
     const calc = incomeTaxOf(Math.max(0, tb));
     const work = Math.min(calc <= 1.3e6 ? calc * 0.55 : 715000 + (calc - 1.3e6) * 0.3, workLimit);
-    return floor10(Math.max(0, calc - work - kidCredit - pensionCredit - wedCredit - extra));
+    return floor10(Math.max(0, calc - work - kidCredit - pensionCredit - wedCredit - homeCredit - extra));
   };
   // 보험료·의료비·월세 공제를 받는 쪽과, 대신 표준세액공제 13만 원을 받는 쪽 중 세금이 적은 쪽으로 정산돼요
   const tax = Math.min(settle(base - hiYear, special), settle(base, 13e4));
-  return { tax, card, th, kidCredit, pensionCredit, special, wedCredit };
+  return { tax, card, th, kidCredit, pensionCredit, special, wedCredit, homeCredit, sub };
 }
 function yearEndInput() {
   const kids = Math.max(0, Math.round(val('ys_kids'))), young = document.querySelector('input[data-k="ys_young"]') ? Math.max(0, Math.round(val('ys_young'))) : 0;
-  return { young, wed: document.querySelector('.seg[data-k="ys_wed"]') ? seg('ys_wed') === '1' : false, pay: val('ys_pay'), fam: Math.max(1, Math.round(val('ys_fam')), kids + young + 1), kids, credit: val('ys_credit'), debit: val('ys_debit'), pension: val('ys_pension'), rent: val('ys_rent'), med: val('ys_med'), ins: val('ys_ins') };
+  return { young, wed: document.querySelector('.seg[data-k="ys_wed"]') ? seg('ys_wed') === '1' : false, pay: val('ys_pay'), fam: Math.max(1, Math.round(val('ys_fam')), kids + young + 1), kids, credit: val('ys_credit'), debit: val('ys_debit'), pension: val('ys_pension'), rent: val('ys_rent'), med: val('ys_med'), ins: val('ys_ins'), ...Object.fromEntries(['market', 'transit', 'sub', 'edu', 'give', 'home'].map(k => [k, document.querySelector(`input[data-k="ys_${k}"]`) ? val('ys_' + k) : 0])) };
+}
+// 12월 31일 전에 하면 올해 연말정산에서 더 돌려받는 것 3가지 (2027년 1월 1일부터는 저절로 안 보여요)
+function yearEndDec(o, paidAll, diff) {
+  if (Y27) return '';
+  const refund = x => { const rr = yearEndTax({ ...o, ...x }); return paidAll - rr.tax - floor10(rr.tax * 0.1) - diff; }, plus = n => n > 0 ? `<b class="ye-up">+${won(n)}</b>` : '<b>변화 없음</b>', li = [];
+  const room = Math.max(0, 9e6 - o.pension);
+  if (room > 0) {
+    const a = Math.min(1e6, room), ga = refund({ pension: o.pension + a }), gb = refund({ pension: 9e6 });
+    li.push(`<li><span>연금저축·IRP에 ${won(a)} 더 넣으면</span>${plus(ga)}${room > a ? `<small>한도(${won(room)} 더)까지 넣으면 ${gb > 0 ? '+' + won(gb) : '변화 없음'}</small>` : ''}</li>`);
+  }
+  if (o.home < 1e5) { const a = 1e5 - o.home, ga = refund({ home: 1e5 }); li.push(`<li><span>고향사랑기부 ${won(a)} 하면</span>${plus(ga)}<small>기부한 지역의 답례품(기부액의 30% 이내)도 받아요</small></li>`); }
+  const used = o.credit + o.debit + (o.market || 0) + (o.transit || 0), th = o.pay * 0.25;
+  if (used <= th) li.push(`<li><span>카드를 총급여의 25%(${won(th)})보다 덜 써서</span><b>공제 전</b><small>25%를 넘기 전까지는 신용카드든 체크카드든 공제가 같아요. 혜택 좋은 카드를 쓰세요.</small></li>`);
+  else { const a = Math.round(o.credit / 12 / 1e4) * 1e4; if (a > 0) li.push(`<li><span>12월 신용카드(약 ${won(a)})를 체크카드·현금영수증으로 쓰면</span>${plus(refund({ credit: o.credit - a, debit: o.debit + a }))}</li>`); }
+  if (!li.length) return '';
+  return `<div class="ye-dec"><h3>12월 31일 전에 하면 더 돌려받아요</h3><ul>${li.join('')}</ul><p>내 숫자로 계산한 금액이에요 (지방소득세 포함). <a href="/guide/year-end-1231/">12월 31일 지나면 못 받는 돈 5가지 ›</a></p></div>`;
 }
 function yearEnd() {
   const out = document.getElementById('ys_out'), o = yearEndInput();
@@ -382,8 +404,8 @@ function yearEnd() {
   const paid = guessed ? Math.max(0, floor10(tableTax(o.pay / 12, Math.min(o.fam, 11)) - kidCut)) * 12 : val('ys_paid');
   const r = yearEndTax(o), paidAll = paid + floor10(paid * 0.1), taxAll = r.tax + floor10(r.tax * 0.1), diff = paidAll - taxAll;
   out.innerHTML = `<div>${diff >= 0 ? '예상 환급액 (지방소득세 포함)' : '더 낼 세금 (지방소득세 포함)'}</div><div class="big">${won(Math.abs(diff))}</div>` +
-    rows([[`이미 낸 세금${guessed ? ' (추정)' : ''}`, won(paidAll)], ['실제 낼 세금', won(taxAll)], ['신용카드 등 소득공제', won(r.card)], ['연금저축·IRP 세액공제', won(r.pensionCredit)], ['자녀 세액공제', won(r.kidCredit)], ...(r.wedCredit ? [['결혼 세액공제', won(r.wedCredit)]] : []), ['보험료·의료비·월세 세액공제', won(r.special)]]) +
-    `<p class="ye-trust"><a href="#verify">✓ 22가지 사례로 정확성 검증</a> · 🔒 이 기기 안에서만 계산해요</p>` +
+    rows([[`이미 낸 세금${guessed ? ' (추정)' : ''}`, won(paidAll)], ['실제 낼 세금', won(taxAll)], ['신용카드 등 소득공제', won(r.card)], ['연금저축·IRP 세액공제', won(r.pensionCredit)], ['자녀 세액공제', won(r.kidCredit)], ...(r.wedCredit ? [['결혼 세액공제', won(r.wedCredit)]] : []), ...(r.sub ? [['주택청약 소득공제', won(r.sub)]] : []), ...(r.homeCredit ? [['고향사랑기부 세액공제', won(r.homeCredit)]] : []), ['보험료·의료비·월세·교육비·기부금 세액공제', won(r.special)]]) +
+    `<p class="ye-trust"><a href="#verify">✓ 22가지 사례로 정확성 검증</a> · 🔒 이 기기 안에서만 계산해요</p>` + yearEndDec(o, paidAll, diff) +
     (guessed ? '<p style="font-size:12px;color:var(--muted);margin:10px 0 0">이미 낸 세금을 비워 둬서, 매달 국세청 간이세액표대로 뗐다고 보고 추정했어요. 급여명세서의 소득세 × 12를 넣으면 더 정확해요.</p>' : '');
 }
 
