@@ -344,7 +344,9 @@ function unemployment() {
 // ── 연말정산 환급: 지금 적용 중인 근로소득 연말정산 규칙으로 1년 세금을 다시 계산해서, 미리 낸 세금과 비교해요 ──
 const earnedDed = Y => Y <= 5e6 ? Y * 0.7 : Y <= 15e6 ? 3.5e6 + (Y - 5e6) * 0.4 : Y <= 45e6 ? 7.5e6 + (Y - 15e6) * 0.15 : Y <= 1e8 ? 12e6 + (Y - 45e6) * 0.05 : Math.min(2e7, 14.75e6 + (Y - 1e8) * 0.02);
 const TAX_BRACKETS = [[14e6, 0.06, 0], [5e7, 0.15, 1.26e6], [8.8e7, 0.24, 5.76e6], [1.5e8, 0.35, 15.44e6], [3e8, 0.38, 19.94e6], [5e8, 0.40, 25.94e6], [1e9, 0.42, 35.94e6], [Infinity, 0.45, 65.94e6]];
-const incomeTaxOf = tb => { const [, r, d] = TAX_BRACKETS.find(b => tb <= b[0]); return Math.max(0, tb * r - d); };
+const incomeTaxOf = (tb, br = TAX_BRACKETS) => { const [, r, d] = br.find(b => tb <= b[0]); return Math.max(0, tb * r - d); };
+// 2022년 귀속까지의 세율표 (2023년 귀속부터 1,200만→1,400만, 4,600만→5,000만으로 구간이 넓어졌어요) — 경정청구 계산에 써요
+const TAX_BRACKETS_2022 = [[12e6, 0.06, 0], [46e6, 0.15, 1.08e6], [88e6, 0.24, 5.22e6], [1.5e8, 0.35, 14.9e6], [3e8, 0.38, 19.4e6], [5e8, 0.40, 25.4e6], [1e9, 0.42, 35.4e6], [Infinity, 0.45, 65.4e6]];
 function yearEndTax(o) { // o: pay, fam, kids, credit, debit, pension, rent, med, ins
   const Y = o.pay, month = Y / 12, ins4 = takeHome(month, 0, o.fam, o.kids, 1, 0, INS_YEAR_END);
   const npsYear = takeHome(month, 0, o.fam, o.kids, 1, 0, INS_Y26_H1).pension * 6 + ins4.pension * 6, hiYear = (ins4.health + ins4.care + ins4.job) * 12; // 국민연금, 건강·장기요양·고용보험료
@@ -356,7 +358,7 @@ function yearEndTax(o) { // o: pay, fam, kids, credit, debit, pension, rent, med
   // 기본 한도를 넘은 공제는 전통시장·대중교통 몫만큼 추가 한도(총급여 7천만 원 이하 300만, 초과 200만 원)로 더 받아요
   const basic = overCredit * 0.15 + overDebit * 0.3 + overMT * 0.4, card = Math.min(basic, cardLimit) + Math.min(Math.max(0, basic - cardLimit), overMT * 0.4, Y <= 7e7 ? 3e6 : 2e6);
   const sub = Y <= 7e7 ? Math.min(+o.sub || 0, 3e6) * 0.4 : 0; // 주택청약종합저축: 무주택 세대주, 300만 원 한도 40% 소득공제
-  const base = Y - earnedDed(Y) - 1.5e6 * o.fam - npsYear - card - sub;
+  const base = Y - earnedDed(Y) - 1.5e6 * o.fam - 1e6 * (+o.elder || 0) - npsYear - card - sub; // elder: 70세 이상 부양가족(경로우대 100만 원 추가)
   const kidCredit = o.kids <= 0 ? 0 : o.kids === 1 ? 25e4 : 55e4 + (o.kids - 2) * 40e4; // 2026년 귀속: 만 9세 이상(2017년 이전 출생) 자녀만
   const wedCredit = o.wed ? 5e5 : 0; // 결혼세액공제: 2024~2026년 혼인신고, 평생 1번 50만 원
   const pensionCredit = Math.min(o.pension, 9e6) * (Y <= 5.5e7 ? 0.15 : 0.12);
@@ -364,10 +366,10 @@ function yearEndTax(o) { // o: pay, fam, kids, credit, debit, pension, rent, med
   const h = Math.min(+o.home || 0, 2e7), homeCredit = Math.min(h, 1e5) * 100 / 110 + Math.min(Math.max(0, h - 1e5), 1e5) * 0.4 + Math.max(0, h - 2e5) * 0.15;
   const g = +o.give || 0, eduGive = (+o.edu || 0) * 0.15 + Math.min(g, 1e7) * 0.15 + Math.max(0, g - 1e7) * 0.3; // 교육비 15%, 기부금 15%(1천만 원 넘는 부분 30%)
   // extra: 교육비·기부금처럼 표준세액공제 대신 받는 다른 특별세액공제 (Pro 간소화 PDF에서 넘겨줘요, 없으면 0)
-  const special = Math.min(o.ins, 1e6) * 0.12 + Math.max(0, o.med - Y * 0.03) * 0.15 + (Y <= 8e7 ? Math.min(o.rent, 1e7) * (Y <= 5.5e7 ? 0.17 : 0.15) : 0) + eduGive + (+o.extra || 0);
+  const special = Math.min(o.ins, 1e6) * 0.12 + Math.max(0, o.med - Y * 0.03) * 0.15 + (o.rentRule ? (Y <= o.rentRule.cap ? Math.min(o.rent, o.rentRule.lim) * (Y <= 5.5e7 ? o.rentRule.lo : o.rentRule.hi) : 0) : (Y <= 8e7 ? Math.min(o.rent, 1e7) * (Y <= 5.5e7 ? 0.17 : 0.15) : 0)) + eduGive + (+o.extra || 0); // rentRule: 지난 연도 월세 규칙(경정청구)
   const workLimit = Y <= 3.3e7 ? 74e4 : Y <= 7e7 ? Math.max(66e4, 74e4 - (Y - 3.3e7) * 0.008) : Y <= 1.2e8 ? Math.max(5e5, 66e4 - (Y - 7e7) * 0.5) : Math.max(2e5, 5e5 - (Y - 1.2e8) * 0.5);
   const settle = (tb, extra) => {
-    const calc = incomeTaxOf(Math.max(0, tb));
+    const calc = incomeTaxOf(Math.max(0, tb), o.br || TAX_BRACKETS);
     const work = Math.min(calc <= 1.3e6 ? calc * 0.55 : 715000 + (calc - 1.3e6) * 0.3, workLimit);
     return floor10(Math.max(0, calc - work - kidCredit - pensionCredit - wedCredit - homeCredit - extra));
   };
@@ -2664,7 +2666,7 @@ const MENU = [
   ['대출 · 집', [['/redev/', '재건축 조합원 도우미', '재건축 재개발 분담금 비례율 권리가액 조합원 분양가 이주비 정비구역 총회 관리처분'], ['/real-estate/', '부동산 지도', '서울 아파트 지도 관심 단지 실거래가 시세 부동산 뉴스 재건축 재개발 압구정 성수 한남 은마'], ['/acquisition-tax/', '취득세', '주택 아파트 취득세 다주택 중과 생애최초'], ['/brokerage-fee/', '중개수수료', '복비 부동산 중개보수 전세 월세 매매'], ['/jeonse-check/', '전세 안심 진단', '깡통전세 전세사기 보증금 근저당 전세가율 보증보험'], ['/subscription-score/', '청약 가점', '청약 가점 점수 무주택 부양가족 청약통장 84점 분양'], ['/loan-limit/', '대출 한도', 'DSR 대출 한도 주담대 신용대출 스트레스 얼마까지 빌릴 수'], ['/loan/', '대출 이자', '원리금 균등 상환'], ['/refinance/', '대출 갈아타기', '대환'], ['/prepayment/', '중도상환수수료', '조기 상환'],
     ['/car-loan/', '자동차 할부', '차 할부'], ['/rent/', '전월세 전환', '전세 월세'], ['/pyeong/', '평수', '제곱미터 평당']]],
   ['월급 · 일', [['/salary/', '연봉 실수령액', '월급 세금 4대보험'], ['/salary-rank/', '연봉 상위 %', '연봉 순위 백분위 퍼센트'], ['/asset-rank/', '순자산 상위 %', '자산 순위 재산 백분위 가계금융복지조사'], ['/time-value/', '내 시간 가치', '시급 노동 시간 가격 몇 시간 충동구매'], ['/lump-sum/', '목돈 굴리기 비교', '1000만원 예금 파킹통장 채권 ISA 어디에 넣을까 이자'], ['/wage/', '시급·월급·연봉', '알바 최저시급'], ['/holiday-pay/', '주휴수당', '알바'],
-    ['/severance/', '퇴직금', '퇴사'], ['/unemployment/', '실업급여', '퇴사 구직급여'], ['/year-end-tax/', '연말정산 환급', '13월의 월급 세금'], ['/guide/year-end-1231/', '12월 31일 전 연말정산 체크리스트', '연말정산 12월 31일 연금저축 IRP 고향사랑기부 결혼세액공제 혼인신고 월세 전입신고 체크카드 못 받는 돈'], ['/year-end/', '연말정산 모아보기', '미리보기 체크리스트 일정 환급']]],
+    ['/severance/', '퇴직금', '퇴사'], ['/unemployment/', '실업급여', '퇴사 구직급여'], ['/year-end-tax/', '연말정산 환급', '13월의 월급 세금'], ['/guide/year-end-1231/', '12월 31일 전 연말정산 체크리스트', '연말정산 12월 31일 연금저축 IRP 고향사랑기부 결혼세액공제 혼인신고 월세 전입신고 체크카드 못 받는 돈'], ['/year-end-recover/', '놓친 연말정산 5년 되찾기', '경정청구 연말정산 누락 환급 5년 월세 부양가족 의료비 되찾기 수수료'], ['/year-end/', '연말정산 모아보기', '미리보기 체크리스트 일정 환급']]],
   ['생활 · 사업', [['/vat/', '부가세', '공급가액 세금'], ['/income-tax/', '종합소득세', '프리랜서 3.3% 환급 개인사업자 5월'], ['/corporate-tax/', '법인세', '법인 사업자 세율'], ['/discount/', '할인율', '세일 가격'], ['/percent/', '퍼센트', '비율 증가율'], ['/unit-price/', '단가 비교', '100g당 가격'], ['/used-price/', '중고 시세', '중고거래 얼마에 팔까 감가 시세'], ['/delivery/', '배달비', '배달 음식 배달팁 멤버십 구독 포장 픽업 외식'], ['/fan-budget/', '덕질 비용', '덕질 아이돌 앨범 굿즈 포토카드 콘서트 팬미팅 멤버십 팬사인회'],
     ['/fuel/', '유류비', '기름값 연비'], ['/dutch-pay/', '더치페이', 'n빵 정산'], ['/date/', '날짜', '디데이 d-day 며칠']]],
 ];
@@ -5806,3 +5808,6 @@ const PARTNER_LINKS = {
   setTimeout(fix, 200); setTimeout(fix, 1200);
   if (location.hash && innerWidth <= 760) { setTimeout(() => scrollTo(0, 0), 250); setTimeout(() => scrollTo(0, 0), 900); }
 })();
+
+// 아파트 단지 페이지: 「다른 단지와 비교」 차트는 필요할 때만 따로 불러와요 (/apt/cmp.js)
+if (/^\/apt\/\d+-[0-9a-f]{6}\/$/.test(location.pathname)) { const s = document.createElement("script"); s.src = "/apt/cmp.js?v=2"; s.defer = true; document.body.appendChild(s); }

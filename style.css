@@ -5279,3 +5279,62 @@ html body #my-likes-card { display: none !important; }
 .hm-dec small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-dec i{font-style:normal;font-size:20px;color:var(--muted)}
 .hm-dec span{text-align:left}
+/* 2026-11-30 아파트 단지 비교 차트 (/apt/cmp.js) */
+.apt-cmp{margin:22px 0 8px;padding:16px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.apt-cmp h2{margin:0 0 12px}
+.cmp-vs{display:flex;gap:8px;margin:0 0 10px}
+.cmp-chip{flex:1;min-width:0;border-radius:12px;padding:9px 11px;font:inherit;text-align:left;border:0;display:block}
+.cmp-chip b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-chip small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.cmp-chip.me{background:var(--accent-soft);color:var(--accent)}
+.cmp-chip.ot{background:var(--card);color:var(--text);cursor:pointer}
+.cmp-chip.add{border:1.5px dashed var(--line);padding:0;background:var(--bg)}
+.cmp-chip.add input{width:100%;border:0;background:none;font:inherit;font-size:13.5px;padding:12px 11px;color:var(--text);outline:none;box-sizing:border-box}
+.cmp-near{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:12px;color:var(--muted)}
+.cmp-near span{width:100%}
+.cmp-near button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:20px;padding:5px 10px;cursor:pointer}
+.cmp-seg{display:flex;background:var(--card);border-radius:10px;padding:3px;margin:0 0 6px}
+.cmp-seg button{flex:1;font:inherit;font-size:12.5px;border:0;background:none;color:var(--muted);padding:7px 0;border-radius:8px;cursor:pointer}
+.cmp-seg button.on{background:var(--bg);color:var(--text);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.apt-cmp svg .g{stroke:var(--line);stroke-width:.6}
+.apt-cmp svg .ax{font-size:9.5px;fill:var(--muted)}
+.apt-cmp svg polyline.a{stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+.apt-cmp svg polyline.b{stroke:#9a9aa0;stroke-width:2.5;stroke-linejoin:round}
+.apt-cmp svg circle.a{fill:var(--accent)} .apt-cmp svg circle.b{fill:#9a9aa0}
+.apt-cmp svg text.a{font-size:11px;font-weight:700;fill:var(--accent)} .apt-cmp svg text.b{font-size:10.5px;fill:var(--muted)}
+.cmp-tb{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0;table-layout:fixed}
+.cmp-tb th,.cmp-tb td{padding:8px 4px;border-top:1px solid var(--line);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-tb tr:first-child th{border-top:0;font-size:12px;color:var(--muted);font-weight:600}
+.cmp-tb th:first-child,.cmp-tb td:first-child{text-align:left;color:var(--muted);width:42%;white-space:normal}
+.cmp-tb .a{color:var(--accent)}
+.cmp-up{color:#d9364b;font-weight:700} .cmp-dn{color:#2f6fd6;font-weight:700} .cmp-na{color:var(--muted)}
+.cmp-share{display:block;width:100%;margin:10px 0 0}
+/* 2026-11-30 놓친 연말정산 되찾기 (/year-end-recover/) */
+.rc-semi{display:flex;gap:10px;align-items:flex-start;background:var(--accent-soft);border-radius:16px;padding:12px 14px;margin:14px 0 6px;font-size:14px;line-height:1.55}
+.rc-semi img{flex:0 0 auto}
+.rc-page .rc-h{font-size:17px;margin:22px 0 8px}
+.rc-page label small{color:var(--muted);font-weight:500;font-size:12px}
+.rc-yrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.rc-yrs button{font:inherit;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);border-radius:12px;padding:8px 0;cursor:pointer;line-height:1.25}
+.rc-yrs button b{display:block;font-size:14px;color:var(--text)}
+.rc-yrs button small{font-size:10px}
+.rc-yrs button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.rc-yrs button.on b{color:var(--accent)}
+.rc-yrs button.last small{color:#d9822b;font-weight:700}
+.rc-hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.rc-res{margin:18px 0 6px}
+.rc-big{background:#1d1d1f;color:#fff;border-radius:18px 18px 0 0;padding:16px 16px 8px}
+.rc-big span{font-size:13px;color:#bbb}
+.rc-big b{display:block;font-size:30px;letter-spacing:-.03em;margin-top:2px}
+.rc-cmp{display:flex;gap:8px;background:#1d1d1f;padding:8px 16px 16px;border-radius:0 0 18px 18px}
+.rc-cmp div{flex:1;background:#2c2c2e;border-radius:12px;padding:10px;font-size:12px;color:#bbb;line-height:1.4}
+.rc-cmp b{display:block;color:#fff;font-size:16px}
+.rc-cmp .us{background:var(--accent)} .rc-cmp .us span{color:#eee}
+.rc-tb{width:100%;border-collapse:collapse;margin:10px 0 0;font-size:14px}
+.rc-tb td{padding:10px 2px;border-top:1px solid var(--line)}
+.rc-tb td:last-child{text-align:right}
+.rc-tb small{display:block;font-size:11.5px;color:var(--muted)}
+.rc-steps{padding-left:20px;line-height:1.7}
+.ye-recover{display:block;margin:12px 0 0;padding:13px 16px;border-radius:14px;border:1.5px solid var(--accent);text-decoration:none;color:var(--text)}
+.ye-recover b{display:block;font-size:14.5px}
+.ye-recover span{font-size:13px;color:var(--accent)}
