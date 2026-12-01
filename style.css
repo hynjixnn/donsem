@@ -5427,3 +5427,4 @@ html body #my-likes-card { display: none !important; }
   :root[data-theme="auto"] .rc-cmp div:not(.us){background:#3a3a3c}
   :root[data-theme="auto"] .wk-pay td{border-top-color:#48484a}
 }
+.irp-tbl td,.irp-tbl th{white-space:nowrap;padding-left:6px;padding-right:6px}
