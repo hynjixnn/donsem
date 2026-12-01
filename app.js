@@ -4892,6 +4892,12 @@ const GUIDE_FOR = {
           t: `놓치면 손해 · ${e.tag}${sub ? ' · 알림 받는 중' : ''}`, m: mcHook(e, dn), sub: e.t, go: e.go ? e.go[0] : '/budget/', r: e.soft ? '예정' : dn ? `D-${dn}` : 'D-DAY', hot: dn === 0 || (sub && dn <= 3), u: dn + 0.5 });
       });
     }
+    // ⑩ 「12월 환급 늘리기」에서 「12월 28일에 다시 알려 줘」를 눌렀으면 12/28~31에 남은 할 일 알림 (dec.js)
+    const dcs = read('donsem:dec');
+    if (dcs && dcs.remind && today >= '2026-12-28' && today <= '2026-12-31') {
+      const dn = Math.round((new Date('2026-12-31T00:00:00') - new Date(today + 'T00:00:00')) / 864e5), nd = Object.values(dcs.done || {}).filter(Boolean).length;
+      out.push({ id: 'dec-' + today, ico: '💰', bg: '#EEE6FA', t: '연말정산 · 12월 환급 늘리기', m: dn ? `🔥 올해 환급 늘릴 기회 ${dn}일 남았어요! 연금저축·고향사랑기부, 12월 31일 지나면 못 받아요` : '🔥 오늘이 마지막! 연금저축·고향사랑기부는 오늘 안에 해야 올해 환급에 들어가요', sub: nd ? `${nd}개 했어요 · 남은 할 일 확인하기` : '내 연봉으로 얼마 더 받는지 확인하기', go: '/?dec=1', r: dn ? `D-${dn}` : 'D-DAY', hot: dn <= 1, u: dn + 0.4 });
+    }
     // ⑨ 관심 단지 새 실거래 (단지 페이지에서 ☆ 저장 → 새로 신고된 거래가 있으면, aptFavNews가 미리 받아 둔 것)
     const afn = read('donsem:apt-fav-news');
     (afn && Array.isArray(afn.items) ? afn.items : []).forEach(x => {
