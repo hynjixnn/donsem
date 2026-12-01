@@ -3640,6 +3640,15 @@ function semiMemDel(id) { semiMemSave(semiMemList().filter(x => x.id !== id)); }
 // 알림을 켠 사람만, 알림 제목·짧은 글·날짜를 워커에 맡겨서 그날 아침 9시(am)·저녁 8시(pm)에 받아요
 const SEMI_OFF_KEY = 'donsem:semi-alert-off';
 const semiAlertOff = () => { try { return JSON.parse(localStorage.getItem(SEMI_OFF_KEY)) || []; } catch (e) { return []; } };
+// 「이 날 알려 드려요」 상자에서 고를 수 있는 날 (홈·매거진 맨 아래). 고른 날은 이 기기에 저장해서 셈이 알림 일정에 같이 넣어요
+const DONSEM_DATES = [
+  { id: 'd-1228', date: '2026-12-28', h: '연말정산 환급 늘릴 마지막 주', title: '올해 환급 늘릴 기회, 4일 남았어요', body: '연금저축·IRP·고향사랑기부는 12월 31일까지 해야 올해 연말정산에 들어가요.', url: '/?dec=1' },
+  { id: 'd-0115', date: '2027-01-15', h: '연말정산 간소화 자료 열리는 날', title: '오늘 연말정산 간소화 자료가 열렸어요', body: '홈택스에서 PDF를 받아 돈셈에 올리면 환급액이 바로 나와요.', url: '/year-end-tax/#ys-pdf' },
+  { id: 'd-0120', date: '2027-01-20', h: '간소화 자료 확정 · 회사에 내는 때', title: '연말정산 간소화 자료가 확정됐어요', body: '병원·학교가 고친 자료까지 들어간 PDF예요. 다시 받아 환급액을 확인해 보세요.', url: '/year-end-tax/#ys-pdf' },
+  { id: 'd-0501', date: '2027-05-01', h: '종합소득세 신고 시작 (3.3% 돌려받기)', title: '5월 종합소득세 신고가 시작됐어요', body: '3.3% 떼인 알바·프리랜서는 5월에 돌려받을 수 있어요. 얼마인지 계산해 보세요.', url: '/income-tax/' },
+];
+const dateAlertsGet = () => { try { const a = JSON.parse(localStorage.getItem('donsem:date-alerts')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const dateAlertsSet = a => { try { localStorage.setItem('donsem:date-alerts', JSON.stringify(a)); } catch (e) { /* 저장이 막힌 기기 */ } };
 function semiAlerts(all) {
   const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -3663,6 +3672,8 @@ function semiAlerts(all) {
   }
   // 매주 월요일 아침: 지난주 결산 (기록이 있는 사람만)
   if (b && Array.isArray(b.entries) && b.entries.length) for (let k = 1; k <= 14; k++) { const d = day(k); if (d.getDay() === 1) add(d, 'am', `wk-${iso(d)}`, '지난주 결산이 나왔어요 📊', '지난주 얼마 썼는지, 어디에 많이 썼는지 셈이가 정리해 드릴게요.', '/?semi=ask&q=' + encodeURIComponent('지난주 얼마 썼어? 어디에 많이 썼는지 정리해 줘')); }
+  // 「이 날 알려 드려요」에서 고른 날 (그날 아침)
+  dateAlertsGet().forEach(x => { const d = new Date(x.date + 'T00:00:00'); if (!isNaN(d)) add(d, 'am', x.id, x.title, x.body, x.url); });
   const off = all ? [] : semiAlertOff();
   return out.filter(a => !off.includes(a.id)).sort((x, y) => (x.date + x.slot).localeCompare(y.date + y.slot)).slice(0, 30);
 }
@@ -5377,34 +5388,44 @@ const PARTNER_LINKS = {
   if (anchor) anchor.before(box);
 })();
 
-// ── 돈셈 레터 (주간 이메일 뉴스레터) 구독 상자: 매거진 글 아래와 홈에 보여요. 워커 /nl/sub 에 저장해요 ──
+// ── 「이 날 알려 드려요」 (예전 돈셈 레터 자리): 이메일 대신 돈셈 앱 알림(셈이 알림)으로 딱 그날 아침 한 번만 알려요 ──
+// 고른 날짜는 이 기기(donsem:date-alerts)에 저장 → semiAlerts()가 셈이 알림 일정에 같이 넣어서 워커 /push/semi 로 보내요
 (() => {
   const path = location.pathname;
   if (!(path === '/' || /^\/guide\/[^/]+\/$/.test(path))) return;
-  let done = false; try { done = localStorage.getItem('donsem:nl') === '1'; } catch (e) { /* 저장이 막힌 기기 */ }
-  const box = document.createElement('section');
-  box.className = 'card nl-box'; box.id = 'nl';
-  box.innerHTML = done ? '<b>📮 돈셈 레터 구독 중이에요</b><p>매주 한 번, 놓치면 손해인 돈 소식을 보내 드릴게요.</p>' :
-    `<b>📮 돈셈 레터</b><p>바뀌는 세금·보험료, 놓치면 손해인 일정, 새 계산기를 <strong>매주 한 번</strong> 메일로 보내 드려요.</p>
-    <form class="nl-form" novalidate><input type="email" name="email" placeholder="이메일 주소" autocomplete="email" required aria-label="이메일 주소"><button type="submit" class="btn fill">무료 구독</button></form>
-    <label class="nl-agree"><input type="checkbox" name="agree"> 이메일 수집·이용에 동의해요 (구독 취소 시 바로 삭제) · <a href="/privacy/#newsletter">자세히</a></label>
-    <p class="nl-msg" aria-live="polite"></p>`;
   const anchor = document.querySelector('.wrap > footer') || document.querySelector('footer');
   if (!anchor) return;
-  anchor.before(box);
-  const f = box.querySelector('form'); if (!f) return;
-  f.addEventListener('submit', async e => {
-    e.preventDefault();
-    const msg = box.querySelector('.nl-msg'), email = f.email.value.trim(), agree = box.querySelector('[name=agree]').checked;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = '이메일 주소를 확인해 주세요.'; return; }
-    if (!agree) { msg.textContent = '이메일 수집·이용에 동의해 주세요.'; return; }
-    msg.textContent = '등록하고 있어요…';
-    try {
-      const r = await fetch(COUNTER_URL + '/nl/sub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, src: path === '/' ? 'home' : path.split('/')[2] || 'guide', agree: true }) }).then(x => x.json());
-      if (!r.ok) { msg.textContent = r.message || '잠시 뒤 다시 해 주세요.'; return; }
-      try { localStorage.setItem('donsem:nl', '1'); } catch (x) { /* 괜찮아요 */ }
-      box.innerHTML = '<b>📮 구독 완료!</b><p>매주 한 번 돈셈 레터를 보내 드릴게요. 메일이 안 보이면 스팸함도 확인해 주세요.</p>';
-    } catch (x) { msg.textContent = '잠시 뒤 다시 해 주세요.'; }
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const list = DONSEM_DATES.filter(x => x.date > iso(new Date())).slice(0, 3);
+  if (!list.length) return;
+  const box = document.createElement('section');
+  box.className = 'card nl-box da-box'; box.id = 'nl';
+  const md = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
+  const draw = (msg = '') => {
+    const on = dateAlertsGet().map(x => x.id);
+    box.innerHTML = `<b>🔔 이 날 알려 드려요</b><p>놓치면 손해인 날, <strong>그날 아침 한 번만</strong> 돈셈 알림으로 알려 드려요. 이메일은 필요 없어요.</p>
+      <ul class="da-list">${list.map(x => `<li><span class="da-d">${md(x.date)}</span><span class="da-t">${x.h}</span><button type="button" class="${on.includes(x.id) ? 'on' : ''}" data-da="${x.id}">${on.includes(x.id) ? '✓ 예약됨' : '알려 줘'}</button></li>`).join('')}</ul>
+      <p class="nl-msg" aria-live="polite">${msg}</p>`;
+  };
+  draw(); anchor.before(box);
+  box.addEventListener('click', async e => {
+    const b = e.target.closest('[data-da]'); if (!b || b.disabled) return;
+    const x = DONSEM_DATES.find(y => y.id === b.dataset.da); if (!x) return;
+    const cur = dateAlertsGet();
+    if (cur.some(y => y.id === x.id)) { dateAlertsSet(cur.filter(y => y.id !== x.id)); draw('알림 예약을 취소했어요.'); semiPushSync(true).catch(() => {}); return; }
+    b.disabled = true; b.textContent = '켜는 중…';
+    dateAlertsSet(cur.concat([{ id: x.id, date: x.date, slot: 'am', title: x.title, body: x.body, url: x.url }]));
+    let r = { ok: true };
+    if (!semiPushIsOn()) r = await semiPushOn();
+    if (!r.ok) {
+      dateAlertsSet(dateAlertsGet().filter(y => y.id !== x.id));
+      const ios = /iP(hone|ad|od)/.test(navigator.userAgent) && !semiCanPush();
+      draw(ios ? '아이폰은 돈셈을 <b>홈 화면에 추가</b>한 뒤 그 앱에서 알림을 켤 수 있어요.<br>사파리 아래 공유 버튼 → 「홈 화면에 추가」' : r.msg);
+      return;
+    }
+    await semiPushSync(true).catch(() => {});
+    draw(`🔔 ${md(x.date)} 아침에 알려 드릴게요.`);
+    if (typeof gaEvent === 'function') gaEvent('date_alert_on');
   });
 })();
 

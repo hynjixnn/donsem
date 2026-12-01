@@ -5510,3 +5510,12 @@ html body #my-likes-card { display: none !important; }
 /* 결제: 빠뜨린 칸 표시 (shop.js) */
 .pay-bad{outline:2px solid #e03131 !important;outline-offset:2px;border-radius:12px}
 #pro-seg{scroll-margin-top:150px}
+
+/* 「이 날 알려 드려요」 상자 (예전 돈셈 레터 자리, app.js) */
+.da-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.da-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:10px 12px}
+.da-d{font-weight:800;font-size:13px;color:var(--accent);white-space:nowrap}
+.da-t{font-size:14px;line-height:1.35}
+.da-list button{border:1px solid var(--accent);background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:7px 12px;white-space:nowrap;cursor:pointer}
+.da-list button.on{background:var(--accent);color:#fff}
+.da-box .nl-msg:empty{display:none}
