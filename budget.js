@@ -368,22 +368,28 @@
     const t = new Date(), mons = [1, 2, 3].map(k => { const d = new Date(t.getFullYear(), t.getMonth() - k, 1); return iso(d).slice(0, 7); });
     const sum = {}, used = new Set();
     data.entries.forEach(e => { if (e.type !== 'out' || String(e.id || '').startsWith('fx-')) return; const ym = String(e.date).slice(0, 7); if (!mons.includes(ym)) return; used.add(ym); sum[e.cat] = (sum[e.cat] || 0) + e.amt; });
-    if (used.size < 2) return { few: used.size }; // 두 달 이상 기록이 있어야 추천해요
-    const n = used.size, man = v => Math.round(v / 1e4) * 1e4;
-    const rows = CATS.out.filter(c => sum[c] / n >= 1e4).map(c => { const avg = sum[c] / n, cut = CUT_OK.includes(c) && avg >= 3e4; const rec = cut ? man(avg * 0.9) : man(avg); return { c, avg, rec: Math.max(rec, 1e4), cut: cut && man(avg) - Math.max(rec, 1e4) >= 1e4 }; });
+    let n = used.size, basis = 'past';
+    if (!n) { // 지난달 기록이 없으면: 이번 달을 일주일 넘게 기록했을 때, 지금까지 쓴 속도로 한 달치를 어림해요
+      const ym = iso(t).slice(0, 7), day = t.getDate(), dim = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+      const cur = data.entries.filter(e => e.type === 'out' && !String(e.id || '').startsWith('fx-') && String(e.date).slice(0, 7) === ym && e.date <= iso(t));
+      if (day < 7 || !cur.length) return { few: day };
+      cur.forEach(e => { sum[e.cat] = (sum[e.cat] || 0) + e.amt * dim / day; }); n = 1; basis = 'now';
+    }
+    const man = v => { const u = v >= 1e5 ? 1e4 : 1e3; return Math.round(v / u) * u; }; // 10만 원 넘으면 만 원, 작으면 천 원 단위
+    const rows = CATS.out.filter(c => sum[c] / n >= 5e3).map(c => { const avg = sum[c] / n, cut = CUT_OK.includes(c) && avg >= 1e4; const rec = Math.max(cut ? man(avg * 0.9) : man(avg), 1e3); return { c, avg, rec, cut: cut && man(avg) - rec >= 1e3 }; });
     if (!rows.length) return null;
-    return { n, rows, save: rows.reduce((a, r) => a + (r.cut ? man(r.avg) - r.rec : 0), 0) };
+    return { n, basis, rows, save: rows.reduce((a, r) => a + (r.cut ? man(r.avg) - r.rec : 0), 0) };
   }
   function drawCatRec(box) {
     const r = catRec();
-    if (r && 'few' in r) { const p = document.createElement('p'); p.className = 'cb-rec-wait'; p.innerHTML = `<img class="semi" src="/img/semi/happy.png" alt="" width="24" height="24">지난 3개월 중 두 달 넘게 기록이 쌓이면, 셈이가 다음 달 예산을 추천해 드려요. (지금 ${r.few}달)`; box.append(p); return; }
-    if (!r || !r.save) return;
+    if (r && 'few' in r) { const p = document.createElement('p'); p.className = 'cb-rec-wait'; p.innerHTML = `<img class="semi" src="/img/semi/happy.png" alt="" width="24" height="24">이번 달 기록이 일주일 넘게 쌓이면, 셈이가 다음 달 예산을 추천해 드려요. 지난달 기록이 있으면 바로 추천해요.`; box.append(p); return; }
+    if (!r) return;
     const keep = r.rows.filter(x => !x.cut), cuts = r.rows.filter(x => x.cut).sort((a, b) => (b.avg - b.rec) - (a.avg - a.rec));
     const div = document.createElement('div'); div.className = 'cb-rec';
-    div.innerHTML = `<h3><img class="semi" src="/img/semi/happy.png" alt="" width="30" height="30">셈이의 다음 달 예산 추천</h3><p>지난 ${r.n}개월 평균을 보고, 무리 없이 줄일 수 있는 분류만 약 10%씩 줄였어요.</p>` +
-      cuts.map(x => `<div class="cb-rec-row"><span>${catIcon(x.c)}${esc(x.c)}</span><span><s>평균 ${won(Math.round(x.avg / 1e4) * 1e4)}</s><b>${won(x.rec)}</b></span></div>`).join('') +
+    div.innerHTML = `<h3><img class="semi" src="/img/semi/happy.png" alt="" width="30" height="30">셈이의 다음 달 예산 추천</h3><p>${r.basis === 'now' ? '이번 달 지금까지 쓴 속도로 한 달을 어림해서' : r.n === 1 ? '지난달 기록을 보고' : `지난 ${r.n}개월 평균을 보고`}, 무리 없이 줄일 수 있는 분류만 약 10%씩 줄였어요.</p>` +
+      cuts.map(x => `<div class="cb-rec-row"><span>${catIcon(x.c)}${esc(x.c)}</span><span><s>${r.basis === 'now' ? '예상' : r.n === 1 ? '지난달' : '평균'} ${won(x.avg >= 1e5 ? Math.round(x.avg / 1e4) * 1e4 : Math.round(x.avg / 1e3) * 1e3)}</s><b>${won(x.rec)}</b></span></div>`).join('') +
       (keep.length ? `<div class="cb-rec-row"><span>${keep.slice(0, 3).map(x => esc(x.c)).join(' · ')}${keep.length > 3 ? ` 외 ${keep.length - 3}개` : ''}</span><span>그대로 ${won(keep.reduce((a, x) => a + x.rec, 0))}</span></div>` : '') +
-      `<div class="cb-rec-sum">이대로면 <b>한 달 ${won(r.save)}</b>, 1년이면 <b>${won(r.save * 12)}</b>을 아껴요.</div><button type="button" class="btn fill wide" id="b-cb-rec">이 예산으로 정하기</button>`;
+      `<div class="cb-rec-sum">${r.save ? `이대로면 <b>한 달 ${won(r.save)}</b>, 1년이면 <b>${won(r.save * 12)}</b>을 아껴요.` : '크게 줄일 곳이 없어요. 지금처럼 쓰면 돼요 👍'}</div><button type="button" class="btn fill wide" id="b-cb-rec">이 예산으로 정하기</button>`;
     box.append(div);
     $('b-cb-rec').addEventListener('click', () => { const c = {}; r.rows.forEach(x => { c[x.c] = x.rec; }); data.cats = cleanCats({ ...data.cats, ...c }); save(); render(); toast('셈이가 추천한 분류별 예산으로 정했어요.'); });
   }
