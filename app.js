@@ -3644,7 +3644,7 @@ const semiAlertOff = () => { try { return JSON.parse(localStorage.getItem(SEMI_O
 const DONSEM_DATES = [
   { id: 'd-1228', date: '2026-12-28', h: '연말정산 환급 늘릴 마지막 주', title: '올해 환급 늘릴 기회, 4일 남았어요', body: '연금저축·IRP·고향사랑기부는 12월 31일까지 해야 올해 연말정산에 들어가요.', url: '/?dec=1' },
   { id: 'd-0115', date: '2027-01-15', h: '연말정산 간소화 자료 열리는 날', title: '오늘 연말정산 간소화 자료가 열렸어요', body: '홈택스에서 PDF를 받아 돈셈에 올리면 환급액이 바로 나와요.', url: '/year-end-tax/#ys-pdf' },
-  { id: 'd-0120', date: '2027-01-20', h: '간소화 자료 확정 · 회사에 내는 때', title: '연말정산 간소화 자료가 확정됐어요', body: '병원·학교가 고친 자료까지 들어간 PDF예요. 다시 받아 환급액을 확인해 보세요.', url: '/year-end-tax/#ys-pdf' },
+  { id: 'd-0120', date: '2027-01-20', h: '간소화 자료 확정되는 날', title: '연말정산 간소화 자료가 확정됐어요', body: '병원·학교가 고친 자료까지 들어간 PDF예요. 다시 받아 환급액을 확인해 보세요.', url: '/year-end-tax/#ys-pdf' },
   { id: 'd-0501', date: '2027-05-01', h: '종합소득세 신고 시작 (3.3% 돌려받기)', title: '5월 종합소득세 신고가 시작됐어요', body: '3.3% 떼인 알바·프리랜서는 5월에 돌려받을 수 있어요. 얼마인지 계산해 보세요.', url: '/income-tax/' },
 ];
 const dateAlertsGet = () => { try { const a = JSON.parse(localStorage.getItem('donsem:date-alerts')); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
@@ -4946,6 +4946,7 @@ const GUIDE_FOR = {
     panel = document.createElement('div');
     panel.className = 'noti-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '알림');
     panel.innerHTML = `<div class="noti-h"><b>알림</b><small>내 기록으로 만든 알림이에요</small></div>` + list.map(x => `<a class="noti-it${s.has(x.id) ? '' : ' new'}${x.hot ? ' hot' : ''}" href="${x.go}"><span class="noti-ico"${x.bg ? ` style="background:${x.bg}"` : ''}>${x.ico}</span><span class="noti-tx"><b>${x.t}</b><em>${esc2h(x.m)}</em>${x.sub ? `<small>${esc2h(x.sub)}</small>` : ''}${x.more ? `<u>${x.more}</u>` : ''}</span>${x.r ? `<span class="noti-r">${esc2h(x.r)}</span>` : ''}</a>`).join('');
+    { const da = document.createElement('div'); da.className = 'noti-da'; panel.querySelector('.noti-h').after(da); mountDateAlerts(da); } // 「이 날 알려 드려요」 (맨 위)
     document.body.append(panel);
     btn.setAttribute('aria-expanded', 'true');
     try { localStorage.setItem('donsem:noti-seen', JSON.stringify([...new Set([...s, ...list.map(x => x.id)])].slice(-200))); } catch (err) { /* 괜찮아요 */ }
@@ -5390,25 +5391,22 @@ const PARTNER_LINKS = {
 
 // ── 「이 날 알려 드려요」 (예전 돈셈 레터 자리): 이메일 대신 돈셈 앱 알림(셈이 알림)으로 딱 그날 아침 한 번만 알려요 ──
 // 고른 날짜는 이 기기(donsem:date-alerts)에 저장 → semiAlerts()가 셈이 알림 일정에 같이 넣어서 워커 /push/semi 로 보내요
-(() => {
-  const path = location.pathname;
-  if (!(path === '/' || /^\/guide\/[^/]+\/$/.test(path))) return;
-  const anchor = document.querySelector('.wrap > footer') || document.querySelector('footer');
-  if (!anchor) return;
+// 12-01: 화면 맨 아래 상자 → 상단바 종(알림함) 안 맨 위로 옮겼어요. 알림함을 열 때마다 mountDateAlerts(칸)로 그려요
+function mountDateAlerts(box) {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const list = DONSEM_DATES.filter(x => x.date > iso(new Date())).slice(0, 3);
-  if (!list.length) return;
-  const box = document.createElement('section');
-  box.className = 'card nl-box da-box'; box.id = 'nl';
+  if (!list.length) { box.remove(); return; }
+  box.classList.add('da-box');
   const md = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
   const draw = (msg = '') => {
     const on = dateAlertsGet().map(x => x.id);
-    box.innerHTML = `<b>🔔 이 날 알려 드려요</b><p>놓치면 손해인 날, <strong>그날 아침 한 번만</strong> 돈셈 알림으로 알려 드려요. 이메일은 필요 없어요.</p>
+    box.innerHTML = `<b>🔔 이 날 알려 드려요</b><p>놓치면 손해인 날, <strong>그날 아침 한 번만</strong> 돈셈 알림으로 알려 드려요.</p>
       <ul class="da-list">${list.map(x => `<li><span class="da-d">${md(x.date)}</span><span class="da-t">${x.h}</span><button type="button" class="${on.includes(x.id) ? 'on' : ''}" data-da="${x.id}">${on.includes(x.id) ? '✓ 예약됨' : '알려 줘'}</button></li>`).join('')}</ul>
       <p class="nl-msg" aria-live="polite">${msg}</p>`;
   };
-  draw(); anchor.before(box);
+  draw();
   box.addEventListener('click', async e => {
+    e.stopPropagation(); // 알림함 밖을 누른 것으로 보고 닫히지 않게 (다시 그리면 누른 단추가 사라져요)
     const b = e.target.closest('[data-da]'); if (!b || b.disabled) return;
     const x = DONSEM_DATES.find(y => y.id === b.dataset.da); if (!x) return;
     const cur = dateAlertsGet();
@@ -5427,7 +5425,7 @@ const PARTNER_LINKS = {
     draw(`🔔 ${md(x.date)} 아침에 알려 드릴게요.`);
     if (typeof gaEvent === 'function') gaEvent('date_alert_on');
   });
-})();
+}
 
 // ── 11-27 듀오링고처럼: 🔥 연속 기록 · 셈이 표정(시간이 갈수록 애타요) · 연속 축하 화면 · 돈 관리 코스(/path/) ──
 // 모두 이 기기 기록(localStorage)만 봐요. 하루에 출석·퀴즈·가계부·계산·셈이 중 하나라도 하면 그날 불이 켜져요
