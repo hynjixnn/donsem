@@ -255,7 +255,7 @@
   }
   // ── Pro 딸깍 2: 홈택스 「연말정산 간소화 PDF」를 올리면 이 기기 안에서만 읽어서 환급액·빠진 공제·제출 서류를 알려 줘요 ──
   // PDF는 서버로 보내지 않아요. 읽은 금액(숫자)만 이 기기에 저장해요.
-  const PDF_ITEMS = [['credit', '신용카드'], ['debit', '체크카드·직불카드'], ['cash', '현금영수증'], ['pension', '연금저축·퇴직연금(IRP)'], ['ins', '보장성 보험료'], ['med', '의료비'], ['claim', '실손보험금 받은 돈 (의료비에서 빼요)'], ['edu', '교육비'], ['don', '기부금'], ['rent', '월세']];
+  const PDF_ITEMS = [['credit', '신용카드'], ['debit', '체크카드·직불카드'], ['cash', '현금영수증'], ['market', '전통시장 (카드·현금영수증)'], ['transit', '대중교통 (카드·현금영수증)'], ['pension', '연금저축·퇴직연금(IRP)'], ['ins', '보장성 보험료'], ['med', '의료비'], ['claim', '실손보험금 받은 돈 (의료비에서 빼요)'], ['edu', '교육비'], ['don', '기부금'], ['rent', '월세']];
   let pdfBusy = false;
   // PDF 읽기는 /pdfread.js (연말정산 계산기와 같이 써요)
   const needPdf = () => (window.donsemPdf ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = '/pdfread.js'; sc.onload = res; sc.onerror = rej; document.head.append(sc); }));
@@ -266,7 +266,7 @@
     if (Q && Q.v) {
       const v = Q.v, kids = +Y.kids || 0, fam = Math.max(1, +Y.fam || 1, kids + 1);
       const extra = (v.edu || 0) * 0.15 + Math.min(v.don || 0, 1e7) * 0.15;
-      const o = { pay: +Y.pay || 0, fam, kids, credit: v.credit || 0, debit: (v.debit || 0) + (v.cash || 0), pension: v.pension || 0, rent: v.rent || 0, med: Math.max(0, (v.med || 0) - (v.claim || 0)), ins: v.ins || 0, extra };
+      const o = { pay: +Y.pay || 0, fam, kids, credit: v.credit || 0, debit: (v.debit || 0) + (v.cash || 0), market: v.market || 0, transit: v.transit || 0, pension: v.pension || 0, rent: v.rent || 0, med: Math.max(0, (v.med || 0) - (v.claim || 0)), ins: v.ins || 0, extra };
       const res = o.pay && taxReady ? yeCalc(o) : null;
       body = `<div class="pdf-res">${res ? `<div class="pro-kpis"><div><span>${res.diff >= 0 ? '예상 환급' : '예상 추가 납부'} (지방소득세 포함)</span><b class="${res.diff < 0 ? 'neg' : ''}">${W(Math.abs(res.diff))}</b></div><div><span>카드 소득공제</span><b>${W(res.r.card)}</b></div></div><p class="pro-cap">간소화 PDF 금액으로 계산했어요. 이미 낸 세금은 간이세액표대로 뗐다고 보고 추정했어요.</p>` : `<p class="pro-cap"><b>아래 「총급여」를 넣으면</b> 예상 환급액을 바로 계산해요.</p>`}
         <details class="pdf-vals"${Q.n < 3 ? ' open' : ''}><summary>PDF에서 찾은 금액 ${Q.n}가지 · 다르면 고쳐 주세요</summary><div class="pdf-grid">${PDF_ITEMS.map(([k, l]) => `<label><span>${l}</span><input inputmode="numeric" data-k="${k}" value="${v[k] ? (+v[k]).toLocaleString('ko-KR') : ''}" placeholder="0"></label>`).join('')}</div><p class="pro-cap">전통시장·대중교통 추가 공제는 빼고 보수적으로 계산해요.</p></details></div>` +

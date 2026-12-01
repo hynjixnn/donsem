@@ -5499,3 +5499,10 @@ html body #my-likes-card { display: none !important; }
 .dc-cta b{font-size:15px;color:var(--accent);letter-spacing:-.02em}
 .dc-cta small{font-size:12.5px;color:var(--muted);line-height:1.4}
 .dc-cta i{font-style:normal;font-size:20px;color:var(--muted)}
+
+/* 간소화 PDF 「잘 안 읽혔어요 알려 주기」 버튼 (pdfread.js) */
+.ys-rep{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--text);font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+.ys-rep small{font-size:11.5px;font-weight:400;color:var(--muted)}
+.ys-rep:disabled{opacity:.7;cursor:default}
+.ys-pro b{flex:0 0 auto;white-space:nowrap}
+.ys-pro small{flex:1;min-width:0}
