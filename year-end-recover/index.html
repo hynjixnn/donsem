@@ -130,7 +130,7 @@
   const $ = id => document.getElementById(id), num = id => +($(id).value || '').replace(/[^0-9]/g, '') || 0;
   const wonf = n => Math.round(n).toLocaleString('ko-KR') + '원';
   const yrs = $('rc-yrs');
-  const drawYears = () => { yrs.innerHTML = Object.keys(YRS).map(y => `<button type="button" data-y="${y}" class="${on.has(+y) ? 'on' : ''}${y === '2021' ? ' last' : ''}"><b>${y}</b><small>${y === '2021' ? '곧 마감 ' : ''}~${YRS[y].end.slice(2)}</small></button>`).join(''); };
+  const drawYears = () => { yrs.innerHTML = Object.keys(YRS).map(y => `<button type="button" data-y="${y}" class="${on.has(+y) ? 'on' : ''}${y === '2021' ? ' last' : ''}"><b>${y}</b><small>~${YRS[y].end.slice(2)}</small>${y === '2021' ? '<em>곧 마감</em>' : ''}</button>`).join(''); };
   const calc = () => {
     const out = $('rc-res');
     if (typeof yearEndTax !== 'function') { out.innerHTML = ''; return; }

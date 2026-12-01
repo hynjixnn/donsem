@@ -1698,6 +1698,17 @@ if ('serviceWorker' in navigator) {
     if (had && Date.now() - t0 < 10000 && !document.querySelector('input:focus, textarea:focus')) location.reload();
   });
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { /* 지원하지 않는 환경 */ }));
+  // 새 버전을 올리면: 앱이 보관해 둔 옛 화면을 먼저 보여 주고 새 파일은 뒤에서 받아요. 새 버전이 자리를 잡으면 한 번만 새로 열어서 바로 새 화면을 보여 줘요
+  if (navigator.serviceWorker.controller) {
+    const t0 = Date.now(); let swDone = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swDone) return; swDone = true;
+      const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+      if (Date.now() - t0 < 15000 && !typing) { location.reload(); return; }
+      const bar = document.createElement('button'); bar.type = 'button'; bar.className = 'sw-new'; bar.textContent = '돈셈이 새로 바뀌었어요 · 눌러서 새로 보기';
+      bar.addEventListener('click', () => location.reload()); document.body.append(bar);
+    });
+  }
 }
 const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -4153,6 +4164,12 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     if (reply0 && cards.some(h => typeof h === 'string' && h.includes('class="ai-src">대신')) && /확인\s?(카드|버튼)|확인을 누르|버튼을 눌러|누르시면 저장|준비했어요/.test(reply0)) reply0 = '말씀하신 대로 바로 했어요 ✓ 잘못됐으면 아래 「되돌리기」를 누르세요.';
     const reply = reply0 || (cards.some(h => h.includes('기억했어요')) ? '기억해 둘게요 🌱 다음 대화부터 이걸 알고 도와 드릴게요.' : cards.length ? '말씀하신 대로 준비했어요. 아래에서 확인해 주세요.' : '할 일을 마쳤어요.');
     hist.push({ role: 'user', content: q }, { role: 'assistant', content: reply.slice(0, 1500) }); if (hist.length > 8) hist.splice(0, hist.length - 8);
+    // 새로 만든 화면은 셈이(서버)가 아직 몰라서, 질문·답에 그 이야기가 나오면 버튼을 맨 앞에 붙여요 (2026-12-01)
+    const qa = q + ' ' + reply;
+    [[/경정청구|놓친 연말정산|못 받은 (공제|환급)|공제를? 못 받|지난(해| ?\d년).*(환급|공제)/, '/year-end-recover/', '놓친 연말정산 되찾기'],
+     [/(예산|억)(으로|이면).*(아파트|집).*(살|사)|살 수 있는 (아파트|집)/, '/apt-budget/', '내 예산으로 살 수 있는 아파트'],
+     [/근무.*(캘린더|달력|급여)|알바.*(이번 달|월급|급여).*(얼마|계산)|교대 근무/, '/budget/#calendar', '근무 캘린더 열기'],
+     [/(단지|아파트).*비교/, '/apt/', '단지별 실거래가·비교']].forEach(([re, h, l]) => { if (re.test(qa) && !cards.links.some(([x]) => x === h)) cards.links.unshift([h, l]); });
     const seen = new Set(), links = cards.links.filter(([h]) => !seen.has(h) && seen.add(h)).slice(0, 3).map(([h, l]) => `<a class="ai-go" href="${esc(h)}">${esc(l)} ›</a>`).join(' ');
     return { face: 'happy', html: `<p>${esc(reply).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</p>${links}${j.paid || j.left == null ? '' : `<p class="ai-small">오늘 남은 무료 대화 ${j.left}번</p>`}`, cards: cards.map(h => `<div class="ai-a ai-did">${h}</div>`).join('') };
   }
@@ -5210,7 +5227,7 @@ const GUIDE_FOR = {
 
 // ── 업데이트 소식 (머니차곡처럼): 새로 바뀐 점을 처음 한 번, 한 장씩 넘겨 보여 줘요. 주소 끝에 ?news 를 붙이면 다시 볼 수 있어요 ──
 (() => {
-  const V = '2026-11-13', KEY = 'donsem:news', LABEL = '11월 업데이트';
+  const V = '2026-11-13', KEY = 'donsem:news', LABEL = '돈셈 새 기능'; // 달이 바뀌어도 어색하지 않게 (12-01)
   const badge = (bg, ch, fg = '#fff') => `<span class="nw-logo" style="background:${bg};color:${fg}">${ch}</span>`;
   const S = [
     { h: '대충 써도 알아서 정리해요', p: '「애플뮤직 8900」처럼만 쓰면<br>앱 아이콘과 「지출 · 구독」이 저절로 붙어요.', cap: '애플뮤직 8900', rows: [[`<img class="nw-logo pic" src="/icons/brand/applemusic.jpg" alt="">애플뮤직`, '8,900원'], ['분류', '지출 · 구독'], ['알아듣는 브랜드', '<em>162곳</em>']], go: () => window.openQuickAdd && window.openQuickAdd() },

@@ -5428,3 +5428,9 @@ html body #my-likes-card { display: none !important; }
   :root[data-theme="auto"] .wk-pay td{border-top-color:#48484a}
 }
 .irp-tbl td,.irp-tbl th{white-space:nowrap;padding-left:6px;padding-right:6px}
+/* 2026-12-01 새 버전 안내 줄 (앱이 옛 화면을 보여 주는 동안 새 버전이 오면) */
+.sw-new{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:9999;font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:var(--accent);border:0;border-radius:999px;padding:11px 18px;box-shadow:0 6px 20px rgba(0,0,0,.2);cursor:pointer;max-width:calc(100% - 32px)}
+.apt-cmp svg text.a,.apt-cmp svg text.b{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.rc-yrs{padding-top:9px}
+.rc-yrs button{position:relative}
+.rc-yrs button em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#d9822b;border-radius:8px;padding:1px 6px;white-space:nowrap}
