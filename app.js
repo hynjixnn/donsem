@@ -395,7 +395,7 @@ function yearEndDec(o, paidAll, diff) {
   if (used <= th) li.push(`<li><span>카드를 총급여의 25%(${won(th)})보다 덜 써서</span><b>공제 전</b><small>25%를 넘기 전까지는 신용카드든 체크카드든 공제가 같아요. 혜택 좋은 카드를 쓰세요.</small></li>`);
   else { const a = Math.round(o.credit / 12 / 1e4) * 1e4; if (a > 0) li.push(`<li><span>12월 신용카드(약 ${won(a)})를 체크카드·현금영수증으로 쓰면</span>${plus(refund({ credit: o.credit - a, debit: o.debit + a }))}</li>`); }
   if (!li.length) return '';
-  return `<div class="ye-dec"><h3>12월 31일 전에 하면 더 돌려받아요</h3><ul>${li.join('')}</ul><p>내 숫자로 계산한 금액이에요 (지방소득세 포함). <a href="/guide/year-end-1231/">12월 31일 지나면 못 받는 돈 5가지 ›</a></p></div>`;
+  return `<div class="ye-dec"><h3>12월 31일 전에 하면 더 돌려받아요</h3><ul>${li.join('')}</ul><p>내 숫자로 계산한 금액이에요 (지방소득세 포함). <a href="/guide/year-end-1231/">12월 31일 지나면 못 받는 돈 5가지 ›</a></p><a class="dc-cta" href="/?dec=1"><img src="/img/semi/clock.png" alt="" width="40" height="40"><span><b>할 일 체크리스트로 보기</b><small>했는지 체크하고, 12월 28일에 남은 일을 알려 드려요</small></span><i>›</i></a></div>`;
 }
 function yearEnd() {
   const out = document.getElementById('ys_out'), o = yearEndInput();
@@ -4166,10 +4166,11 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     hist.push({ role: 'user', content: q }, { role: 'assistant', content: reply.slice(0, 1500) }); if (hist.length > 8) hist.splice(0, hist.length - 8);
     // 새로 만든 화면은 셈이(서버)가 아직 몰라서, 질문·답에 그 이야기가 나오면 버튼을 맨 앞에 붙여요 (2026-12-01)
     const qa = q + ' ' + reply;
-    [[/경정청구|놓친 연말정산|못 받은 (공제|환급)|공제를? 못 받|지난(해| ?\d년).*(환급|공제)/, '/year-end-recover/', '놓친 연말정산 되찾기'],
+    [[/(연말정산|환급).*(더|많이) ?(받|돌려)|환급.*(늘리|늘릴)|12월.*(연말정산|환급|할 일)|연말정산 (팁|꿀팁|준비)/, '/?dec=1', '12월에 하면 환급 늘어나는 것 보기'],
+     [/경정청구|놓친 연말정산|못 받은 (공제|환급)|공제를? 못 받|지난(해| ?\d년).*(환급|공제)/, '/year-end-recover/', '놓친 연말정산 되찾기'],
      [/(예산|억)(으로|이면).*(아파트|집).*(살|사)|살 수 있는 (아파트|집)/, '/apt-budget/', '내 예산으로 살 수 있는 아파트'],
      [/근무.*(캘린더|달력|급여)|알바.*(이번 달|월급|급여).*(얼마|계산)|교대 근무/, '/budget/#calendar', '근무 캘린더 열기'],
-     [/(단지|아파트).*비교/, '/apt/', '단지별 실거래가·비교']].forEach(([re, h, l]) => { if (re.test(qa) && !cards.links.some(([x]) => x === h)) cards.links.unshift([h, l]); });
+     [/(단지|아파트).*비교/, '/apt/', '단지별 실거래가·비교']].forEach(([re, h, l]) => { if ((h !== '/?dec=1' || !Y27) && re.test(qa) && !cards.links.some(([x]) => x === h)) cards.links.unshift([h, l]); });
     const seen = new Set(), links = cards.links.filter(([h]) => !seen.has(h) && seen.add(h)).slice(0, 3).map(([h, l]) => `<a class="ai-go" href="${esc(h)}">${esc(l)} ›</a>`).join(' ');
     return { face: 'happy', html: `<p>${esc(reply).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</p>${links}${j.paid || j.left == null ? '' : `<p class="ai-small">오늘 남은 무료 대화 ${j.left}번</p>`}`, cards: cards.map(h => `<div class="ai-a ai-did">${h}</div>`).join('') };
   }

@@ -5490,3 +5490,12 @@ html body #my-likes-card { display: none !important; }
 .dc-note a{color:var(--accent)}
 .dc-sh .dc-ed label{margin:0;padding:0}
 .dc-sh .dc-ed input{height:auto;min-height:0;padding:10px 0;margin:0;box-shadow:none;border-radius:0}
+
+/* 「12월 환급 늘리기」 창으로 가는 버튼 (가이드 글·연말정산 계산기 결과) */
+.dc-cta{display:flex;align-items:center;gap:12px;margin:14px 0;padding:12px 14px;border-radius:16px;background:var(--accent-soft);color:var(--text);text-decoration:none!important;border:1px solid transparent}
+.dc-cta:hover{border-color:var(--accent)}
+.dc-cta img{flex:0 0 auto;width:40px;height:40px;margin:0}
+.dc-cta span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dc-cta b{font-size:15px;color:var(--accent);letter-spacing:-.02em}
+.dc-cta small{font-size:12.5px;color:var(--muted);line-height:1.4}
+.dc-cta i{font-style:normal;font-size:20px;color:var(--muted)}
