@@ -5506,3 +5506,7 @@ html body #my-likes-card { display: none !important; }
 .ys-rep:disabled{opacity:.7;cursor:default}
 .ys-pro b{flex:0 0 auto;white-space:nowrap}
 .ys-pro small{flex:1;min-width:0}
+
+/* 결제: 빠뜨린 칸 표시 (shop.js) */
+.pay-bad{outline:2px solid #e03131 !important;outline-offset:2px;border-radius:12px}
+#pro-seg{scroll-margin-top:150px}

@@ -116,6 +116,7 @@
   if (G.pass) { const sm = document.querySelector('.pay-item small'); if (sm) sm.textContent = '결제한 날부터 1년 · 결제하면 바로 켜져요'; const ag = document.querySelector('.pay-agree span'); if (ag) ag.innerHTML = G.name.replace(' 1년 이용권', '') + ' 1년 이용권(한 번 결제, 자동 갱신 없음)이에요. <b>결제 후 7일 안에는 전액 환불</b>, 그 뒤에는 남은 기간만큼 환불돼요. <a href="/refund/" target="_blank" rel="noopener">환불정책</a> · <a href="/terms/" target="_blank" rel="noopener">이용약관</a>'; const lb = document.querySelector('label[for="pay-email"] small'); if (lb) lb.textContent = '다른 기기에서 이용권을 불러오거나 환불할 때 써요'; }
   $('pay-pimg').src = G.img; $('pay-iname').textContent = G.name; $('pay-iprice').textContent = money(G.price); $('pay-go').textContent = money(G.price) + ' 결제하기';
   const msg = $('pay-msg'), go = $('pay-go'), agree = $('pay-agree'), mail = $('pay-email');
+  if (mail) mail.addEventListener('input', () => mail.classList.remove('pay-bad'));
   try { mail.value = localStorage.getItem('donsem:pay-email') || ''; } catch (e) { /* 없음 */ }
   let widgets = null;
   const ready = () => { go.disabled = !widgets; };
@@ -137,8 +138,8 @@
 
   go.addEventListener('click', async () => {
     const email = mail.value.trim();
-    if (!/^[^\s@<>]{1,64}@[^\s@<>]{1,100}\.[a-z]{2,}$/i.test(email)) { mail.focus(); return say('이메일 주소를 적어 주세요.'); }
-    if (!agree.checked) { agree.focus(); return say('환불 안내를 확인하고 체크해 주세요.'); }
+    if (!/^[^\s@<>]{1,64}@[^\s@<>]{1,100}\.[a-z]{2,}$/i.test(email)) { mail.scrollIntoView({ block: 'center', behavior: 'smooth' }); mail.classList.add('pay-bad'); setTimeout(() => mail.focus({ preventScroll: true }), 350); return say(email ? '이메일 주소를 다시 확인해 주세요.' : '이메일 주소를 적어 주세요.'); }
+    if (!agree.checked) { agree.scrollIntoView({ block: 'center', behavior: 'smooth' }); const lb = agree.closest('label'); if (lb) { lb.classList.add('pay-bad'); setTimeout(() => lb.classList.remove('pay-bad'), 2500); } agree.focus({ preventScroll: true }); return say('환불 안내를 확인하고 체크해 주세요.'); }
     try { localStorage.setItem('donsem:pay-email', email); sessionStorage.setItem('donsem:pay-email', email); } catch (e) { /* 없음 */ }
     const rnd = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Math.random().toString(36).slice(2) + Date.now().toString(36)).slice(0, 16);
     const orderId = 'DS' + Date.now().toString(36).toUpperCase() + rnd;

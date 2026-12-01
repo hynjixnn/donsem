@@ -31,7 +31,7 @@
   const FREE_UNTIL = '2027-02-01', PASS_K = 'donsem:pro-pass';
   const passGet = () => rd(PASS_K);
   const passOk = () => { const x = passGet(); return !!(x && x.token && (!x.exp || x.exp > Date.now())); };
-  const trialLeft = () => Math.ceil((new Date(FREE_UNTIL + 'T00:00:00+09:00') - Date.now()) / 864e5);
+  const trialLeft = () => Math.ceil((new Date(FREE_UNTIL + 'T00:00:00+09:00') - (/[?&]protrial=end\b/.test(location.search) ? Date.parse('2027-02-02T12:00:00+09:00') : Date.now())) / 864e5); // ?protrial=end 로 체험 끝난 화면 미리 보기
   const unlocked = () => passOk() || trialLeft() > 0;
   const passCheck = () => { const x = passGet(); if (!x || !x.token || (x.chk && Date.now() - x.chk < 864e5)) return Promise.resolve(); return fetch(API + '/pay/pro?t=' + encodeURIComponent(x.token)).then(r => r.json()).then(j => { if (j && j.exp) { x.exp = j.exp; x.chk = Date.now(); wr(PASS_K, x); } else if (j && j.ok === false) { x.exp = 1; x.chk = Date.now(); wr(PASS_K, x); } }).catch(() => {}); };
   function drawPass() {
@@ -40,11 +40,13 @@
     if (passOk()) {
       const d = x.exp ? new Date(x.exp) : null;
       if (badge) badge.textContent = 'PRO · 이용 중';
+      { const ft = document.querySelector('#pro .pro-foot'); if (ft) { ft.hidden = false; const fp = ft.querySelector('p'); if (fp) fp.textContent = 'Pro를 써 주셔서 고마워요. 마음에 들면 눌러 주세요. 더 좋게 만드는 데 큰 힘이 돼요.'; } }
       el.innerHTML = `<div class="pp-on"><b>Pro 이용 중</b><span>${d ? `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}까지` : '1년 이용권'}${x.live === false ? ' · 테스트 결제' : ''}</span></div>`;
       return;
     }
     if (badge) badge.textContent = left > 0 ? `PRO · 무료 체험 D-${left}` : 'PRO';
-    el.innerHTML = `<div class="pp-buy"><div><b>Pro 1년 19,900원</b><span>${left > 0 ? `무료 체험은 2027년 1월 31일까지 (D-${left}) · 지금 사도 1년은 결제한 날부터` : '무료 체험이 끝났어요. 이용권이 있으면 모든 Pro 기능이 열려요'}</span></div><a class="btn fill" href="/shop/pay/?p=pro1y" id="pp-go">이용권 사기</a></div>` +
+    { const ft = document.querySelector('#pro .pro-foot'); if (ft) { ft.hidden = left <= 0; const fp = ft.querySelector('p'); if (fp && left > 0) fp.textContent = `지금은 무료 체험 중이에요 (2027년 1월 31일까지). 써 보고 마음에 들면 눌러 주세요. 더 좋게 만드는 데 큰 힘이 돼요.`; } }
+    el.innerHTML = `<div class="pp-buy"><div><b>Pro 1년 19,900원</b><span>${left > 0 ? `무료 체험은 2027년 1월 31일까지 <span style="white-space:nowrap;display:inline">(D-${left})</span> · 지금 사도 1년은 결제한 날부터` : '무료 체험이 끝났어요. 이용권이 있으면 모든 Pro 기능이 열려요'}</span></div><a class="btn fill" href="/shop/pay/?p=pro1y" id="pp-go">이용권 사기</a></div>` +
       `<details class="pp-restore"><summary>이미 샀어요 · 이용권 불러오기</summary><div class="pro-in2"><label>주문번호<input id="pp-oid" placeholder="DS로 시작해요" autocomplete="off"></label><label>결제할 때 적은 이메일<input id="pp-mail" type="email" autocomplete="email"></label></div><button type="button" class="btn line wide" id="pp-find">불러오기</button></details>`;
     $('pp-go').addEventListener('click', () => ping('buy'));
     $('pp-find').addEventListener('click', () => {
@@ -67,7 +69,8 @@
   ];
   let tab = 'an';
   try { const t = sessionStorage.getItem('donsem:pro-tab'); if (TABS.some(x => x[0] === t)) tab = t; } catch (e) { /* 괜찮아요 */ }
-  { const qp = new URLSearchParams(location.search).get('pro'); if (TABS.some(x => x[0] === qp)) tab = qp; }
+  { const qp = new URLSearchParams(location.search).get('pro'); if (TABS.some(x => x[0] === qp)) { tab = qp; // 「Pro에서 이어서 보기」로 오면 그 탭 내용이 바로 보이게 내려 줘요
+    setTimeout(() => { const sg = $('pro-seg'); if (sg) sg.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 700); } }
   const seg = $('pro-seg');
   seg.innerHTML = TABS.map(([k, l, p]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === tab}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg><span>${l}</span></button>`).join('');
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; try { sessionStorage.setItem('donsem:pro-tab', tab); } catch (er) { /* 괜찮아요 */ } draw(); });
@@ -603,7 +606,7 @@
 
   function draw() {
     seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === tab)));
-    if (!unlocked()) { box.innerHTML = `<div class="pro-lock"><b>🔒 Pro 이용권이 필요해요</b><span>무료 체험이 끝났어요. 1년 19,900원으로 소비 분석, 앞으로의 돈, 연말정산 PDF, 돈 습관까지 모두 열려요. 기록은 그대로 남아 있어요.</span><a class="btn fill wide" href="/shop/pay/?p=pro1y">이용권 사기</a></div>`; return; }
+    if (!unlocked()) { box.innerHTML = `<div class="pro-lock"><b>🔒 Pro 이용권이 필요해요</b><span>「${(TABS.find(x => x[0] === tab) || [, 'Pro'])[1]}」 보기는 Pro 기능이에요. 무료 체험이 끝났어요. 1년 19,900원으로 소비 분석, 앞으로의 돈, 연말정산 PDF, 돈 습관까지 모두 열려요. 기록은 그대로 남아 있어요.</span><a class="btn fill wide" href="/shop/pay/?p=pro1y">이용권 사기</a></div>`; return; }
     ({ an: drawAn, fc: drawFc, rp: drawRp, cd: drawCd, ye: drawYe, rc: drawRc, hb: drawHb })[tab]();
     ping(tab);
   }
