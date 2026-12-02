@@ -5563,4 +5563,22 @@ html body #my-likes-card { display: none !important; }
 .am-shared span{font-size:12.5px;color:var(--muted)}.am-shared .btn{margin-top:8px}
 .am-fdtools{font-size:12.5px;color:var(--muted);margin:12px 0 0}
 .apt-star-tip a{color:var(--accent);font-weight:700;margin-left:6px}
+/* 출근 시간 지도 (/commute/, commute.js) */
+.cm-q label{display:block;font-size:13px;color:var(--muted);margin:6px 0 6px}
+.cm-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.cm-in input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);color:var(--text);min-width:0}
+.cm-chips{display:flex;gap:6px;margin:10px 0 4px}
+.cm-chips button{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:6px 14px;background:var(--bg);color:var(--text);cursor:pointer}
+.cm-chips button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.cm-sum{font-size:14px;margin:12px 0 8px;line-height:1.5}
+.cm-map{height:300px;border-radius:16px;overflow:hidden;background:var(--card);margin:0 0 10px}
+.cm-co{background:#111;color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:5px 9px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.cm-pin{display:block;color:#fff!important;font-size:11px;font-weight:800;border-radius:9px;padding:3px 7px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2);text-decoration:none!important}
+.cm-list{list-style:none;margin:0;padding:0}
+.cm-list li a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
+.cm-t{color:#fff;font-weight:800;font-size:13px;border-radius:10px;padding:6px 8px;min-width:44px;text-align:center}
+.cm-x{min-width:0}.cm-x b{display:block;font-size:14.5px}.cm-x small{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.cm-p{font-weight:800;font-size:14px;text-align:right;white-space:nowrap}.cm-p small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.cm-more{font-size:12.5px;color:var(--muted);margin:8px 0}
+.cm-note{font-size:12px;color:var(--muted);background:var(--card);border-radius:12px;padding:10px 12px;margin:12px 0 0;line-height:1.55}
 .apt-my-link{display:inline-block;margin:6px 0 4px;padding:7px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent)!important;font-size:13px;font-weight:700;text-decoration:none!important}
