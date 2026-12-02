@@ -64,10 +64,10 @@
     const b = new K.LatLngBounds(); b.extend(new K.LatLng(s0[2], s0[3]));
     const co = document.createElement('div'); co.className = 'cm-co'; co.textContent = `🏢 ${st}`;
     new K.CustomOverlay({ map, position: new K.LatLng(s0[2], s0[3]), content: co, yAnchor: 1.1, zIndex: 3 });
-    list.slice(0, 40).forEach(r => {
+    list.slice(0, 40).forEach((r, k) => {
       const [la, lo] = S.a[r.id], a = document.createElement('a'); a.className = 'cm-pin'; a.href = `/apt/${r.id}/`; a.style.background = color(r.t);
-      a.textContent = `${Math.round(r.t)}분 ${r.c.t.slice(0, 7)}`;
-      new K.CustomOverlay({ map, position: new K.LatLng(la, lo), content: a, yAnchor: 1.2 }); b.extend(new K.LatLng(la, lo));
+      a.textContent = k < 8 ? `${Math.round(r.t)}분 ${r.c.t.slice(0, 6)}` : `${Math.round(r.t)}분`; a.title = r.c.t; // 가까운 8곳만 이름, 나머지는 분만 (겹침 줄이기)
+      new K.CustomOverlay({ map, position: new K.LatLng(la, lo), content: a, yAnchor: 1.2, zIndex: k < 8 ? 2 : 1 }); b.extend(new K.LatLng(la, lo));
     });
     map.setBounds(b, 30, 30, 30, 30);
   }
