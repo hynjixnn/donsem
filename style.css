@@ -5528,3 +5528,39 @@ html body #my-likes-card { display: none !important; }
 .noti-da .da-t{font-size:13px}
 .noti-da .da-list button{padding:6px 10px;font-size:12.5px}
 .noti-da .nl-msg{font-size:12.5px;margin:8px 0 0;color:var(--accent)}
+
+/* 내 관심 단지 (/apt/my/, apt/my.js): 폴더 · 지도 · 목록 · 비교 · 받은 폴더 */
+.am-folds{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin:6px 0 4px;scrollbar-width:none}
+.am-folds::-webkit-scrollbar{display:none}
+.am-folds button{flex:0 0 auto;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.am-folds button b{display:block;font-size:14px}.am-folds button span{font-size:12px;color:var(--muted)}
+.am-folds button.on{background:var(--accent);color:#fff}.am-folds button.on span{color:rgba(255,255,255,.8)}
+.am-map{height:260px;border-radius:16px;overflow:hidden;background:var(--card);margin:6px 0 10px}
+.am-mapfail{padding:20px;color:var(--muted);font-size:13px}
+.am-pin{display:block;background:#7040A1;color:#fff!important;font-size:11.5px;font-weight:800;border-radius:10px;padding:4px 8px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);text-decoration:none!important}
+.am-list{list-style:none;margin:0;padding:0}
+.am-list li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.am-dot{width:9px;height:9px;border-radius:50%;background:var(--line)}.am-dot.new{background:#e03131}
+.am-list a{color:var(--text);text-decoration:none;min-width:0}
+.am-list a b{display:block;font-size:15px}.am-list a b small{font-weight:500;color:var(--muted);font-size:12px}
+.am-list a>small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45}
+.am-list em{font-style:normal;font-size:11.5px;font-weight:800;color:#e03131;white-space:nowrap}
+.am-tools{grid-column:2/4;display:flex;gap:6px;align-items:center}
+.am-tools select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--bg);color:var(--text);max-width:60%}
+.am-x{border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px 6px}
+.am-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}
+.am-btns .btn{width:100%}
+.am-cmp{overflow-x:auto;margin:10px 0}
+.am-cmp table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.am-cmp th,.am-cmp td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.am-cmp th:first-child,.am-cmp td:first-child{text-align:left}
+.am-cmp td small{display:block;color:var(--muted);font-size:11px}
+.am-cmp td.up{color:#e03131}.am-cmp td.dn{color:#1c7ed6}
+.am-cmp p{font-size:12px;color:var(--muted);margin:8px 0 0}
+.am-empty{background:var(--card);border-radius:16px;padding:18px;font-size:14px;line-height:1.6}
+.am-empty .btn{margin-top:12px}
+.am-shared{display:grid;gap:4px;background:var(--accent-soft);border-radius:16px;padding:14px 16px;margin:6px 0 10px}
+.am-shared span{font-size:12.5px;color:var(--muted)}.am-shared .btn{margin-top:8px}
+.am-fdtools{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+.apt-star-tip a{color:var(--accent);font-weight:700;margin-left:6px}
+.apt-my-link{display:inline-block;margin:6px 0 4px;padding:7px 12px;border-radius:99px;background:var(--accent-soft);color:var(--accent)!important;font-size:13px;font-weight:700;text-decoration:none!important}

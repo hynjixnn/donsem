@@ -32,8 +32,9 @@
     const star = document.createElement('button'); star.type = 'button'; star.className = 'apt-star';
     const paint = () => { const on = !!rdF()[m[1]]; star.textContent = on ? '★ 관심 단지' : '☆ 관심 단지'; star.classList.toggle('on', on); star.setAttribute('aria-pressed', String(on)); };
     star.addEventListener('click', () => { const fv = rdF(); if (fv[m[1]]) delete fv[m[1]]; else fv[m[1]] = { a: mainA, seen: me.a[mainA].d, t: me.t }; wrF(fv); paint();
-      const tip = document.createElement('p'); tip.className = 'apt-star-tip'; tip.textContent = fv[m[1]] ? '저장했어요. 새 거래가 신고되면 알림함에서 알려 드려요.' : '관심 단지에서 뺐어요.';
-      document.querySelectorAll('.apt-star-tip').forEach(x => x.remove()); h1.after(tip); setTimeout(() => tip.remove(), 3500); });
+      const tip = document.createElement('p'); tip.className = 'apt-star-tip'; tip.innerHTML = fv[m[1]] ? '저장했어요. 새 거래가 신고되면 알림함에서 알려 드려요.<a href="/apt/my/">폴더·지도로 보기 ›</a>' : '관심 단지에서 뺐어요.';
+      document.querySelectorAll('.apt-star-tip').forEach(x => x.remove()); h1.after(tip); setTimeout(() => tip.remove(), 6000); });
+    if (Object.keys(rdF()).length) { const lk = document.createElement('a'); lk.className = 'apt-my-link'; lk.href = '/apt/my/'; lk.textContent = `★ 내 관심 단지 ${Object.keys(rdF()).length}곳 ›`; h1.after(lk); }
     paint(); h1.append(star);
   }
   const box = document.createElement('section');
