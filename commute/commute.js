@@ -70,6 +70,7 @@
       new K.CustomOverlay({ map, position: new K.LatLng(la, lo), content: a, yAnchor: 1.2, zIndex: k < 8 ? 2 : 1 }); b.extend(new K.LatLng(la, lo));
     });
     map.setBounds(b, 30, 30, 30, 30);
+    setTimeout(() => { map.relayout(); map.setBounds(b, 20, 20, 20, 20); }, 400); // 휴대폰에서 화면 크기가 늦게 정해져 너무 넓게 보이는 것 막기
   }
 
   function go(name) {
