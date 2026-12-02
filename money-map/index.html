@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연봉 하나로 보는 내 돈 지도 · 실수령액·연말정산·퇴직금·실업급여 한 번에 | 돈셈</title>
+<meta name="description" content="연봉 하나만 넣으면 한 달 실수령액, 연봉 상위 %, 연말정산 예상 환급, 퇴직금, 실업급여까지 한 화면에 보여 줘요. 돈셈 계산기와 같은 2026년 기준 계산식.">
+<link rel="canonical" href="https://doncalculator.com/money-map/">
+<meta property="og:title" content="연봉 하나로 보는 내 돈 지도 · 실수령액·연말정산·퇴직금·실업급여 한 번에 | 돈셈">
+<meta property="og:description" content="연봉 하나만 넣으면 한 달 실수령액, 연봉 상위 %, 연말정산 예상 환급, 퇴직금, 실업급여까지 한 화면에 보여 줘요. 돈셈 계산기와 같은 2026년 기준 계산식.">
+<meta property="og:url" content="https://doncalculator.com/money-map/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="돈셈">
+<meta property="og:image" content="https://doncalculator.com/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="돈셈">
+<link rel="stylesheet" href="/style.css">
+<script src="/vt.js"></script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6392739664333036" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "돈셈", "item": "https://doncalculator.com/"}, {"@type": "ListItem", "position": 2, "name": "내 돈 지도", "item": "https://doncalculator.com/money-map/"}]}</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><span class="brand-word" aria-hidden="true"></span><span class="sr-only">돈셈</span></a>
+    <div class="top-right"><div class="top-links"><a class="all" href="/budget/">가계부</a><a class="all" href="/assets/">내 자산</a><a class="all" href="/calculators/">모든 계산기</a></div><button type="button" class="theme-btn" aria-label="화면 모드 바꾸기 (지금: 라이트)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
+  </div>
+</header>
+<div class="wrap">
+  <section class="card nf">
+    <h1>연봉 하나로 보는 내 돈 지도</h1>
+    <p class="sub">연봉만 넣으면 실수령액부터 퇴직금·실업급여까지 한 번에 펼쳐 드려요.</p>
+    <p class="trust">돈셈 계산기와 같은 계산식 · 2026년 기준 · 계산은 이 휴대폰 안에서만 해요</p>
+    <label for="mm-pay">연봉 (세전)</label>
+    <div class="field"><input id="mm-pay" inputmode="numeric" value="40,000,000" autocomplete="off"><span>원</span></div>
+    <label>지금 회사 다닌 기간</label>
+    <div class="seg" id="mm-y"><button type="button" data-v="1">1년</button><button type="button" data-v="3" class="on">3년</button><button type="button" data-v="5">5년</button><button type="button" data-v="10">10년</button></div>
+    <label for="mm-card">한 달 카드값 <small class="nf-opt">연말정산에 써요</small></label>
+    <div class="field"><input id="mm-card" inputmode="numeric" value="1,000,000" autocomplete="off"><span>원</span></div>
+    <div id="mm-res" class="nf-res" aria-live="polite"></div>
+    <p class="nf-note">부양가족 없이(본인 1명), 비과세 식대 20만 원, 50세 미만으로 어림한 값이에요. 칸을 누르면 그 계산기에서 내 상황대로 정확히 다시 계산할 수 있어요.</p>
+  </section>
+  <footer>
+    <div style="margin-top:8px"><a href="/about/" style="color:inherit">사이트 소개</a> · <a href="/terms/" style="color:inherit">이용약관</a> · <a href="/privacy/" style="color:inherit">개인정보처리방침</a> · <a href="/contact/" style="color:inherit">문의</a></div>
+  </footer>
+</div>
+<script src="/app.js"></script>
+<script src="/salary/table.js"></script>
+<script>
+(() => {
+  const g = s => Number(String(s || '').replace(/[^0-9]/g, '')) || 0, $ = id => document.getElementById(id);
+  const man = v => Math.round(v / 1e4).toLocaleString('ko-KR') + '만 원';
+  const pay = $('mm-pay'), card = $('mm-card'), res = $('mm-res'); let yrs = 3;
+  try { const s = JSON.parse(localStorage.getItem('donsem:money-map')); if (s) { pay.value = (s.p || 4e7).toLocaleString('ko-KR'); card.value = (s.c || 0).toLocaleString('ko-KR'); yrs = s.y || 3; document.querySelectorAll('#mm-y button').forEach(x => x.classList.toggle('on', +x.dataset.v === yrs)); } } catch (e) { /* 처음이에요 */ }
+  document.querySelectorAll('#mm-y button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#mm-y button').forEach(x => x.classList.toggle('on', x === b)); yrs = +b.dataset.v; draw(); }));
+  [pay, card].forEach(i => i.addEventListener('input', () => { const v = g(i.value); i.value = v ? v.toLocaleString('ko-KR') : ''; draw(); }));
+  function draw() {
+    const P = g(pay.value), C = g(card.value);
+    if (P < 6e6) { res.innerHTML = '<p class="nf-empty">연봉을 600만 원 이상으로 넣어 주세요.</p>'; return; }
+    try { localStorage.setItem('donsem:money-map', JSON.stringify({ p: P, c: C, y: yrs })); } catch (e) { /* 저장이 막힌 브라우저 */ }
+    const m = Math.floor(P / 12), th = takeHome(m, Math.min(2e5, m), 1, 0), top = salaryTop(P / 1e4);
+    // 연말정산: 연말정산 계산기와 같은 방식 (낸 세금을 모르면 간이세액표대로 뗐다고 봐요)
+    const o = { pay: P, fam: 1, kids: 0, young: 0, wed: false, credit: C * 12, debit: 0, pension: 0, rent: 0, med: 0, ins: 0, market: 0, transit: 0, sub: 0, edu: 0, give: 0, home: 0 };
+    const paid = Math.max(0, floor10(tableTax(P / 12, 1))) * 12, paidAll = paid + floor10(paid * 0.1), all = x => x.tax + floor10(x.tax * 0.1);
+    const r = yearEndTax(o), diff = paidAll - all(r), plus = all(r) - all(yearEndTax({ ...o, pension: 1e6 }));
+    // 퇴직금: 1년마다 30일분 평균임금 (퇴직 전 3개월 92일 기준, 상여금 빼고)
+    const daily = m * 3 / 92, sev = daily * 30 * yrs;
+    // 실업급여: 평균임금 60%, 하루 상한·하한, 50세 미만 가입기간별 받는 날수
+    const mn = Math.round(MIN_WAGE_2026 * 0.8 * 8), day = Math.floor(Math.max(Math.min(daily * 0.6, JOB_MAX_2026), mn)), n = JOB_DAYS.under50[{ 1: 1, 3: 2, 5: 3, 10: 4 }[yrs]];
+    const t = [
+      ['한 달 실수령액', won(th.net), `세금·4대보험 ${won(th.cut)}이 빠져요`, '/salary/', 'salary'],
+      ['내 연봉 순위', '상위 ' + topText(top), '국세청 근로소득자 2,108만 명 기준', '/salary-rank/', 'salary-rank'],
+      [diff >= 0 ? '연말정산 예상 환급' : '연말정산 더 낼 세금', (diff >= 0 ? '+' : '-') + won(Math.abs(diff)), `카드 한 달 ${man(C)}, 다른 공제 없을 때`, '/year-end-tax/', 'year-end-tax'],
+    ];
+    if (!Y27 && plus > 0) t.push(['12월 31일 전 연금저축 100만 원 넣으면', '+' + won(plus), '올해 환급이 이만큼 더 늘어요', '/pension/', 'pension']);
+    t.push([`${yrs}년 다니고 그만두면 퇴직금`, '약 ' + won(sev), '세전 · 상여금 빼고 어림', '/severance/', 'severance'],
+      ['회사 사정으로 그만두면 실업급여', '약 ' + won(day * n), `하루 ${won(day)} × ${n}일`, '/unemployment/', 'unemployment'],
+      ['1년 동안 떼는 세금·보험료', won(th.cut * 12), `월급의 ${Math.round(th.cut / m * 100)}%예요`, '/salary/', 'wage']);
+    const nw = x => String(x).replace(/[-+]?[\d,.]+[\d](?:원|만|%|일|년)?/g, m => '<em class="mm-n">' + m + '</em>');
+    res.innerHTML = `<p class="mm-sum">연봉 <b>${man(P)}</b>이면 한 달에 <b>${won(th.net)}</b>을 받고, 우리나라 근로소득자 중 <b>상위 ${topText(top)}</b>예요.</p>` +
+      '<div class="mm-grid">' + t.map(([a, b, c, h, ic]) => `<a class="mm-t" href="${h}"><img src="/icons/${ic}.webp" alt="" width="30" height="30" loading="lazy"><span>${nw(a)}</span><b>${b}</b><small>${nw(c)}</small><i aria-hidden="true">›</i></a>`).join('') + '</div>' +
+      `<a class="nf-cta" href="/claim/"><b>회사가 퇴직금·월급을 안 준다면?</b><span>받을 돈 요청 문자를 만들어 드려요 ›</span></a>`;
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

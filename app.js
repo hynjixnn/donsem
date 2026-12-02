@@ -2665,7 +2665,7 @@ function addTileIcon(t) {
 
 // ── 위쪽 메뉴: 분류를 누르면(컴퓨터는 올리기만 해도) 그 분류 계산기가 펼쳐져요 ──
 const MENU = [
-  ['돈 관리', [['/budget/', '캘린더 · 가계부', '지출 수입 예산 달력 일정'], ['/hidden-money/', '숨은 돈 찾기', '환급 공제 지원금 월세 의료비 근로장려금 놓친 돈'], ['/budget/#fixed', '고정지출', '구독 월세 보험'], ['/budget/#assets', '내 자산', '순자산 부채'], ['/money-calendar/', '돈 달력', '세금 일정 신고 납부 마감 디데이 연말정산 최저임금'], ['/guide/', '돈 가이드', '글 정리 연말정산 실업급여 실수령액 IRP 카드 공제 월세']]],
+  ['돈 관리', [['/budget/', '캘린더 · 가계부', '지출 수입 예산 달력 일정'], ['/payday/', '월급날 정산서', '월급 결산 지난달 남긴 돈 고정지출 정산'], ['/recap/', '올해 내 돈 결산', '연말 1년 결산 가계부 리포트 카드 2026'], ['/claim/', '받을 돈 되찾기', '퇴직금 안 줌 임금체불 밀린 월급 환불 정기결제 구독 결제 취소 전세 보증금 반환 내용증명 요청 문자'],['/hidden-money/', '숨은 돈 찾기', '환급 공제 지원금 월세 의료비 근로장려금 놓친 돈'], ['/budget/#fixed', '고정지출', '구독 월세 보험'], ['/budget/#assets', '내 자산', '순자산 부채'], ['/money-calendar/', '돈 달력', '세금 일정 신고 납부 마감 디데이 연말정산 최저임금'], ['/guide/', '돈 가이드', '글 정리 연말정산 실업급여 실수령액 IRP 카드 공제 월세']]],
   ['챌린지 · 테스트', [['/quiz/', '오늘의 돈 퀴즈', '상식 OX 문제 금전운 돈나무'], ['/no-spend/', '무지출 챌린지', '절약 무지출 달력 도장'], ['/money-type/', '돈BTI 테스트', '소비 성향 성격 테스트 mbti'],
     ['/collection/', '내 컬렉션', '돈나무 배지 기록 모음']]],
   ['저축 · 투자', [['/invest/', '투자 계산 모음', '주식 ETF 세금 수수료'], ['/should-i/', '해야 할까, 말까?', '결정 도우미 적금 해지 깰까 담보대출 대출 갈아타기 물타기 손절 고민'], ['/savings/', '적금 이자', '만기'], ['/deposit/', '예금 이자', '정기예금 만기'], ['/compound/', '복리 투자', '투자 수익'], ['/isa/', 'ISA 절세', '세금 비과세 계좌 주식'], ['/pension/', '연금저축·IRP', '세액공제 연말정산 노후'], ['/goal/', '목표 저축', '1억 모으기'],
@@ -2673,7 +2673,7 @@ const MENU = [
     ['/overseas-stock-tax/', '해외주식 양도세', '미국 주식 양도소득세 250만 원 공제 22% 손익통산'], ['/etf-fee/', 'ETF 보수 비교', '총보수 수수료 운용보수 장기 투자'], ['/loss-recovery/', '손실 회복 수익률', '본전 주식 하락 마이너스 손절'], ['/financial-income-tax/', '금융소득종합과세', '이자 배당 2천만 원 종합과세 건강보험료']]],
   ['대출 · 집', [['/redev/', '재건축 조합원 도우미', '재건축 재개발 분담금 비례율 권리가액 조합원 분양가 이주비 정비구역 총회 관리처분'], ['/real-estate/', '부동산 지도', '서울 아파트 지도 관심 단지 실거래가 시세 부동산 뉴스 재건축 재개발 압구정 성수 한남 은마'], ['/acquisition-tax/', '취득세', '주택 아파트 취득세 다주택 중과 생애최초'], ['/brokerage-fee/', '중개수수료', '복비 부동산 중개보수 전세 월세 매매'], ['/jeonse-check/', '전세 안심 진단', '깡통전세 전세사기 보증금 근저당 전세가율 보증보험'], ['/subscription-score/', '청약 가점', '청약 가점 점수 무주택 부양가족 청약통장 84점 분양'], ['/loan-limit/', '대출 한도', 'DSR 대출 한도 주담대 신용대출 스트레스 얼마까지 빌릴 수'], ['/loan/', '대출 이자', '원리금 균등 상환'], ['/refinance/', '대출 갈아타기', '대환'], ['/prepayment/', '중도상환수수료', '조기 상환'],
     ['/car-loan/', '자동차 할부', '차 할부'], ['/rent/', '전월세 전환', '전세 월세'], ['/pyeong/', '평수', '제곱미터 평당']]],
-  ['월급 · 일', [['/salary/', '연봉 실수령액', '월급 세금 4대보험 국민연금 건강보험 고용보험 소득세'], ['/salary-rank/', '연봉 상위 %', '연봉 순위 백분위 퍼센트'], ['/asset-rank/', '순자산 상위 %', '자산 순위 재산 백분위 가계금융복지조사'], ['/time-value/', '내 시간 가치', '시급 노동 시간 가격 몇 시간 충동구매'], ['/lump-sum/', '목돈 굴리기 비교', '1000만원 예금 파킹통장 채권 ISA 어디에 넣을까 이자'], ['/wage/', '시급·월급·연봉', '알바 최저시급'], ['/holiday-pay/', '주휴수당', '알바'],
+  ['월급 · 일', [['/salary/', '연봉 실수령액', '월급 세금 4대보험 국민연금 건강보험 고용보험 소득세'], ['/money-map/', '연봉 하나로 내 돈 지도', '연봉 실수령 퇴직금 실업급여 연말정산 상위 한번에'],['/salary-rank/', '연봉 상위 %', '연봉 순위 백분위 퍼센트'], ['/asset-rank/', '순자산 상위 %', '자산 순위 재산 백분위 가계금융복지조사'], ['/time-value/', '내 시간 가치', '시급 노동 시간 가격 몇 시간 충동구매'], ['/lump-sum/', '목돈 굴리기 비교', '1000만원 예금 파킹통장 채권 ISA 어디에 넣을까 이자'], ['/wage/', '시급·월급·연봉', '알바 최저시급'], ['/holiday-pay/', '주휴수당', '알바'],
     ['/severance/', '퇴직금', '퇴사'], ['/unemployment/', '실업급여', '퇴사 구직급여'], ['/year-end-tax/', '연말정산 환급', '13월의 월급 세금'], ['/guide/year-end-1231/', '12월 31일 전 연말정산 체크리스트', '연말정산 12월 31일 연금저축 IRP 고향사랑기부 결혼세액공제 혼인신고 월세 전입신고 체크카드 못 받는 돈'], ['/year-end-recover/', '놓친 연말정산 5년 되찾기', '경정청구 연말정산 누락 환급 5년 월세 부양가족 의료비 되찾기 수수료'], ['/apt-budget/', '내 예산으로 살 수 있는 아파트', '예산 9억 10억 아파트 어디 살 수 있나 실거래가 집값 서울 단지 찾기'], ['/commute/', '출근 시간 지도', '회사 지하철 30분 출퇴근 역세권 아파트 통근 시간 직주근접'], ['/apt/my/', '내 관심 단지', '관심 단지 폴더 즐겨찾기 아파트 저장 비교'], ['/year-end/', '연말정산 모아보기', '미리보기 체크리스트 일정 환급']]],
   ['생활 · 사업', [['/vat/', '부가세', '공급가액 세금'], ['/income-tax/', '종합소득세', '프리랜서 3.3% 환급 개인사업자 5월'], ['/corporate-tax/', '법인세', '법인 사업자 세율'], ['/discount/', '할인율', '세일 가격'], ['/percent/', '퍼센트', '비율 증가율'], ['/unit-price/', '단가 비교', '100g당 가격'], ['/used-price/', '중고 시세', '중고거래 얼마에 팔까 감가 시세'], ['/delivery/', '배달비', '배달 음식 배달팁 멤버십 구독 포장 픽업 외식'], ['/fan-budget/', '덕질 비용', '덕질 아이돌 앨범 굿즈 포토카드 콘서트 팬미팅 멤버십 팬사인회'],
     ['/fuel/', '유류비', '기름값 연비'], ['/dutch-pay/', '더치페이', 'n빵 정산'], ['/date/', '날짜', '디데이 d-day 며칠']]],
@@ -3666,7 +3666,7 @@ function semiAlerts(all) {
     fx.forEach(x => { if (Math.min(+x.day, last) === d.getDate()) add(day(k - 1), 'pm', `fx-${x.id || x.name}-${iso(d)}`, `내일 ${x.name || x.cat} 빠져나가요`, `${won(+x.amt)}이 내일 결제돼요. 통장 잔액을 미리 확인해 두세요.`, '/budget/#fixed'); }); }
   // 월급날 아침
   const b = rd('donsem:budget'), pi = typeof paydayInfo === 'function' ? paydayInfo(b) : null;
-  if (pi && pi.days <= 14) add(pi.next, 'am', `pay-${iso(pi.next)}`, '오늘은 월급날이에요 💰', '들어온 월급, 셈이랑 이번 달 돈 정리해 볼까요?', '/?semi=ask&q=' + encodeURIComponent('월급 들어왔어. 이번 달 돈 정리해 줘'));
+  if (pi && pi.days <= 14) add(pi.next, 'am', `pay-${iso(pi.next)}`, '오늘은 월급날이에요 💰', '월급날 정산서가 나왔어요. 지난달 남긴 돈과 이번 달 빠져나갈 돈을 확인해 보세요.', '/payday/');
   // 중요한 돈 일정: 전날 아침 (기준금리·세금·연말정산 등)
   let mcs = []; try { mcs = typeof mcUpcoming === 'function' ? mcUpcoming() : []; } catch (e) { mcs = []; } // 돈 달력 자료가 아직 준비 전이면 건너뛰어요
   mcs.filter(e => e.imp >= 2 && !e.soft && mcDays(e.d) >= 1 && mcDays(e.d) <= 14).slice(0, 8).forEach(e => add(day(mcDays(e.d) - 1), 'am', `mc-${e.d}-${String(e.t).slice(0, 20)}`, `내일 ${e.t}`, String(e.who || '').slice(0, 110), (e.go && e.go[0]) || '/money-calendar/'));
@@ -4750,7 +4750,7 @@ const paydayLabel = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화
   const pi = paydayInfo(b);
   if (!pi) return;
   const a = document.createElement('a');
-  a.className = 'pd-home'; a.href = '/budget/';
+  a.className = 'pd-home'; a.href = '/payday/';
   a.innerHTML = `<span class="pd-home-ico" aria-hidden="true">💰</span><span class="pd-home-t">${pi.days ? `월급날까지 <b>D-${pi.days}</b>` : '<b>오늘 월급날</b>이에요 🎉'}<small>${paydayLabel(pi.next)}</small></span>${pi.perDay != null ? `<span class="pd-home-r"><small>하루 쓸 수 있는 돈</small><b>${won(pi.perDay)}</b></span>` : '<span class="pd-home-r"><small>가계부에서 보기</small><b>›</b></span>'}`;
   daily.before(a);
 })();
@@ -4886,7 +4886,7 @@ const GUIDE_FOR = {
       out.push({ id: 'wk-' + ymd(mon), ico: '📊', bg: '#E8F1FF', t: '주간 리포트', m: `지난주 ${won(wk.reduce((s, e) => s + e.amt, 0))} 썼어요. 1위는 ${top[0]} 👀 진짜 필요했던 걸까요?`, sub: `${md(mon)}~${md(sun)} · ${wk.length}건`, go: '/budget/', r: '이번 주', u: 2 }); }
     // ② 월급날
     const pi = typeof paydayInfo === 'function' ? paydayInfo(b) : null;
-    if (pi && pi.days <= 3) out.push({ id: 'pay-' + ymd(pi.next), ico: '💰', bg: '#E7F8EC', t: '월급날', m: pi.days ? `월급까지 D-${pi.days} ⏳ 지금 남은 돈으로 버틸 수 있을까요?` : '💸 월급 들어왔어요! 카드값이 털어 가기 전에 저축부터 떼 두세요', go: '/budget/', r: pi.days ? `D-${pi.days}` : '오늘', u: pi.days });
+    if (pi && pi.days <= 3) out.push({ id: 'pay-' + ymd(pi.next), ico: '💰', bg: '#E7F8EC', t: '월급날', m: pi.days ? `월급까지 D-${pi.days} ⏳ 지금 남은 돈으로 버틸 수 있을까요?` : '🧾 월급날 정산서 나왔어요! 지난달 남긴 돈, 이번 달 빠져나갈 돈 한 장 정리', sub: pi.days ? '' : '카드값이 털어 가기 전에 저축부터 떼 두세요', go: '/payday/', r: pi.days ? `D-${pi.days}` : '오늘', u: pi.days });
     // ③ 고정지출 결제 예정 (3일 안)
     const f = read('donsem:fixed');
     (f && Array.isArray(f.items) ? f.items : []).forEach(x => {

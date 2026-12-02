@@ -99,6 +99,8 @@
     <label>1년 동안 받은 연차수당 합계 (없으면 0)</label>
     <div class="field"><input data-k="v_leave" inputmode="numeric" value="0"><span>원</span></div>
     <div class="result" id="v_out"></div>
+    <a class="nf-cta" id="v-claim" href="/claim/?t=sev"><b>회사가 퇴직금을 안 준다면?</b><span>이 금액으로 지급 요청 문자를 만들어 드려요 ›</span></a>
+    <script>document.getElementById('v-claim').addEventListener('click',function(){var b=document.querySelector('#v_out .big'),n=b?b.textContent.replace(/[^0-9]/g,''):'';if(n)this.href='/claim/?t=sev&amt='+n;});</script>
   </section>
 
   <article class="guide">
