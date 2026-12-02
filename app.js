@@ -1319,7 +1319,7 @@ document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => 
 document.querySelectorAll('nav a, .mm-tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === location.pathname));
 // 휴대폰에서 메뉴가 옆으로 길 때, 지금 메뉴가 보이도록 밀어 두기
 const onNav = document.querySelector('nav a.on');
-if (onNav) onNav.parentElement.scrollLeft = onNav.offsetLeft - onNav.parentElement.offsetLeft - 16;
+if (onNav) requestAnimationFrame(() => { onNav.parentElement.scrollLeft = onNav.offsetLeft - onNav.parentElement.offsetLeft - 16; }); // 화면 계산을 한 번으로 모으려고 그리기 직전에 (12-02 속도)
 
 // ── 결과 공유: 입력한 값을 링크 뒤에 붙여서, 받은 사람도 같은 결과를 보게 해요 ──
 function readState() {
@@ -1693,18 +1693,15 @@ if (document.body.classList.contains('home')) {
 // ── 앱처럼 쓰기: 홈 화면에 추가하면 주소창 없이 열리고, 인터넷이 끊겨도 열려요 ──
 if ('serviceWorker' in navigator) {
   // 사이트를 새로 올리면 처음 한 번은 기기에 보관된 옛 화면이 떠요 → 새 파일을 다 받으면(열고 10초 안이면) 한 번 새로 고쳐서 바로 새 화면을 보여 줘요
-  const had = !!navigator.serviceWorker.controller, t0 = Date.now();
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (had && Date.now() - t0 < 10000 && !document.querySelector('input:focus, textarea:focus')) location.reload();
-  });
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { /* 지원하지 않는 환경 */ }));
   // 새 버전을 올리면: 앱이 보관해 둔 옛 화면을 먼저 보여 주고 새 파일은 뒤에서 받아요. 새 버전이 자리를 잡으면 한 번만 새로 열어서 바로 새 화면을 보여 줘요
   if (navigator.serviceWorker.controller) {
-    const t0 = Date.now(); let swDone = false;
+    const t0 = Date.now(); let swDone = false, touched = false;
+    ['pointerdown', 'keydown', 'input'].forEach(t => addEventListener(t, () => { touched = true; }, { once: true, passive: true, capture: true }));
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (swDone) return; swDone = true;
       const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-      if (Date.now() - t0 < 15000 && !typing) { location.reload(); return; }
+      if (Date.now() - t0 < 15000 && !typing && !touched) { location.reload(); return; } // 이미 누르거나 입력했으면 갑자기 새로 고치지 않고 아래 띠로 알려요 (12-02: 입력하다 화면이 새로 고쳐지던 문제)
       const bar = document.createElement('button'); bar.type = 'button'; bar.className = 'sw-new'; bar.textContent = '돈셈이 새로 바뀌었어요 · 눌러서 새로 보기';
       bar.addEventListener('click', () => location.reload()); document.body.append(bar);
     });
@@ -1783,7 +1780,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
   const HOME = ['/', '/quiz/', '/money-type/', '/no-spend/']; // 퀴즈·돈BTI·무지출은 홈에서 들어가는 곳이라 '홈'이 켜져요 (예전엔 '계산기'가 켜졌어요)
   const ESTATE = ['/real-estate/', '/redev/', '/acquisition-tax/', '/brokerage-fee/', '/jeonse-check/', '/subscription-score/'];
   const SHOP = ['/shop/', '/shop/deals/','/shop/budget-template/', '/shop/year-end-kit/', '/shop/starter-kit/', '/shop/pay/', '/terms/', '/refund/'];
-  const active = path.startsWith('/guide/') ? 'guide' : HOME.includes(path) ? 'home' : MONEY.includes(path) ? 'money' : MY.includes(path) ? 'my' : (ESTATE.includes(path) || path.startsWith('/redev/')) ? 'estate' : SHOP.includes(path) ? 'shop' : 'calc';
+  const active = path.startsWith('/guide/') ? 'guide' : HOME.includes(path) ? 'home' : MONEY.includes(path) ? 'money' : MY.includes(path) ? 'my' : (ESTATE.includes(path) || /^\/(redev|apt|commute)\//.test(path)) ? 'estate' : SHOP.includes(path) ? 'shop' : 'calc';
   const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const tabs = [
     ['home', '/', '홈', ic('<path d="M4 10.4 12 4l8 6.4v8.6a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 16.2h5"/>')], // 크림처럼 집 모양 (가운데 짧은 선은 문)
@@ -2211,7 +2208,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
     toast(subMsg || streakCheer(before, b.entries) || (cnt > 1 ? `${cnt}건을 가계부에 기록했어요.` : `${one.memo && mode === 'quick' ? one.memo.replace(/ 할부 1\/\d+$/, '') : one.cat} ${won(mode === 'quick' && items[0].inst ? items[0].amt : one.amt)}을 가계부에 기록했어요.`));
     markDailyFull();
     if (typeof window.drawToday === 'function') window.drawToday();
-    if (path === '/budget/') { try { if (firstDay !== today()) sessionStorage.setItem('donsem:selday', firstDay); } catch (e) { /* 괜찮아요 */ } setTimeout(() => location.reload(), 1200); } // 가계부를 보고 있었다면 바로 반영
+    if (path === '/budget/') { try { if (firstDay !== today()) sessionStorage.setItem('donsem:selday', firstDay); } catch (e) { /* 괜찮아요 */ } if (subs.length) setTimeout(() => location.reload(), 1200); else window.dispatchEvent(new Event('donsem:data')); } // 12-02: 화면 전체를 새로 불러오지 않고 달력만 다시 그려요 (고정지출이 바뀌는 구독만 새로 불러와요) // 가계부를 보고 있었다면 바로 반영
   }
   window.openQuickAdd = open; // 아래 탭에서는 빠졌지만, 첫 화면 '오늘 쓴 돈 정리 → 기록'에서 이 창을 열어요
   // 떠 있는 '+ 기록' 버튼 (홈·캘린더, 휴대폰): 아래 탭 바로 위 오른쪽이라 엄지로 바로 눌러요
@@ -2710,7 +2707,7 @@ const MENU = [
   // 검색창은 메뉴바 아래에 '떠' 있고, 같은 높이의 검은 빈칸이 화면과 함께 올라가서 화면이 덜컹거리지 않아요
   const sp = document.createElement('div'); sp.className = 'top-search-sp'; sp.setAttribute('aria-hidden', 'true'); top.after(sp);
   { let on = null; const chk = () => { const c = window.scrollY > 24; if (c !== on) { on = c; document.documentElement.classList.toggle('ts-off', c); } };
-    addEventListener('scroll', chk, { passive: true }); chk(); }
+    addEventListener('scroll', chk, { passive: true }); requestAnimationFrame(chk); }
   { let i = 0; const ph = row.querySelector('.ts-ph'); setInterval(() => { if (document.hidden) return; ph.classList.add('out'); setTimeout(() => { i = (i + 1) % PH.length; ph.textContent = PH[i]; ph.classList.remove('out'); }, 250); }, 3500); }
   const setTopH = () => document.documentElement.style.setProperty('--topbar-h', top.offsetHeight + 'px');
   setTopH(); addEventListener('resize', setTopH);
@@ -3261,6 +3258,7 @@ function countOnce(k, v) {
     pill.style.width = on.offsetWidth + 'px'; pill.style.height = on.offsetHeight + 'px';
     pill.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
   };
+  let batch = null;
   const setup = seg => {
     if (seg.dataset.pill || !seg.querySelector(':scope > button')) return;
     seg.dataset.pill = '1';
@@ -3268,11 +3266,12 @@ function countOnce(k, v) {
     pill.className = 'seg-pill'; pill.setAttribute('aria-hidden', 'true');
     seg.prepend(pill);
     seg.classList.add('has-pill');
-    pill.style.transition = 'none'; place(seg); pill.offsetWidth; pill.style.transition = ''; // 처음엔 그 자리에 바로
+    pill.style.transition = 'none'; if (batch) batch.push(seg); else { place(seg); pill.offsetWidth; pill.style.transition = ''; } // 처음엔 그 자리에 바로 (처음 열 때는 모아서 한 번에: 12-02 속도)
     new MutationObserver(() => place(seg)).observe(seg, { attributes: true, subtree: true, attributeFilter: ['class'] });
   };
   const scan = root => root.querySelectorAll && root.querySelectorAll('.seg').forEach(setup);
-  scan(document);
+  batch = []; scan(document); const first = batch; batch = null;
+  if (first.length) requestAnimationFrame(() => { first.forEach(place); first.forEach(seg => { const p = seg.querySelector(':scope > .seg-pill'); if (p) { p.offsetWidth; p.style.transition = ''; } }); });
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches('.seg')) setup(n); scan(n); } }))).observe(document.body, { childList: true, subtree: true });
   let rt = 0;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => document.querySelectorAll('.seg.has-pill').forEach(place), 80); });
@@ -4283,6 +4282,13 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     { const hd = box.querySelector('.ai-head'), ft = box.querySelector('.ai-foot'), pad = () => { box.style.setProperty('--ai-hh', hd.offsetHeight + 'px'); box.style.setProperty('--ai-fh', ft.offsetHeight + 'px'); };
       if (window.ResizeObserver) { const ro = new ResizeObserver(pad); ro.observe(hd); ro.observe(ft); } else pad(); }
     const log = box.querySelector('.ai-log'), input = box.querySelector('input'), body = box.querySelector('.ai-body');
+    // 금액이 「4,」 「500원」처럼 두 줄로 갈라지지 않게 숫자+단위를 한 덩어리로 묶어요 (12-02 아이폰에서 직접 써 보다 발견)
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), hits = [];
+      while (w.nextNode()) if (/\d,\d/.test(w.currentNode.data) && !w.currentNode.parentElement.closest('.nw-n, input, textarea')) hits.push(w.currentNode);
+      hits.forEach(t => { const f = document.createDocumentFragment(); t.data.split(/([+−-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?\s?(?:만\s?)?(?:원|명|개|건|%)?)/).forEach((x, i) => { if (!x) return; if (i % 2) { const sp = document.createElement('span'); sp.className = 'nw-n'; sp.textContent = x; f.append(sp); } else f.append(x); }); t.replaceWith(f); });
+    }))).observe(log, { childList: true, subtree: true });
     const ask = async q => {
       q = q.trim(); if (!q) return;
       box.classList.add('chatting');
@@ -4692,6 +4698,7 @@ function mcIcs(list, name) {
   if (calmMotion || !('IntersectionObserver' in window)) return;
   // 휴대폰에서 「지금 많이 해요」는 옆으로 넘기는 줄이라, 카드 하나하나를 띄우면 화면 밖(오른쪽) 카드가 아래로 내려간 채 남아서
   // 줄이 위아래로도 끌려 다녀요 → 휴대폰에선 줄 전체를 한 번에 띄워요
+  requestAnimationFrame(() => { // 화면 계산을 한 번으로 모으려고 그리기 직전에 (12-02 속도)
   const narrow = matchMedia('(max-width: 760px)').matches;
   const items = [...document.querySelectorAll(`${narrow ? '.wrap > section.showcase' : '.wrap > section.showcase > *'}, .wrap > section.duo > *, .wrap > section.group, .wrap > section.mc-home, .wrap > .card.sub-card, .wrap > article.guide, .wrap > section.card:not(:first-of-type)`)]
     .filter(el => el.getBoundingClientRect().top > window.innerHeight);
@@ -4703,6 +4710,7 @@ function mcIcs(list, name) {
     e.target.classList.add('in');
   }), { rootMargin: '0px 0px -8% 0px' });
   items.forEach(el => io.observe(el));
+  });
 })();
 
 // ── 월급날 D-day: donsem:budget.payday = { day: 1~31 (32는 말일), early: 주말이면 금요일로 앞당겨요 } ──
@@ -5877,3 +5885,31 @@ function aptMan(v) { v = Math.round(v); const e = Math.floor(v / 10000), r = v %
     const x = { id, t: c.t, g: c.g, a, amt: s.l, d: s.d, f: s.f, prev: s.p }; all.push(x); if (s.d > (f.seen || 0)) items.push(x); });
   try { localStorage.setItem('donsem:apt-fav-news', JSON.stringify({ at: Date.now(), n: ids.length, items })); } catch (e) { /* 저장 실패는 무시 */ }
 })();
+
+// ── 셈이 눈 깜빡임 (12-02 속도 개선): 그림 안에서 계속 움직이던 깜빡임(매 화면마다 다시 그려서 잔렉의 원인)을 없애고,
+//    4~5초에 한 번만 「눈 감은 그림」으로 잠깐 바꿔요. 화면에 보이는 셈이만, 탭이 보일 때만, 움직임 줄이기 설정이면 안 해요.
+(() => {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const OPEN = '/icons/semi-blink.svg', SHUT = '/icons/semi-blink-c.svg';
+  const pre = new Image(); pre.src = SHUT; let ready = false; (pre.decode ? pre.decode() : Promise.resolve()).then(() => { ready = true; }, () => {});
+  const shown = () => [...document.querySelectorAll('img[src$="semi-blink.svg"]')].filter(i => { const r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+  const set = (l, s) => l.forEach(i => { if (i.src.endsWith(s === SHUT ? 'semi-blink.svg' : 'semi-blink-c.svg')) i.src = s; }); // 그사이 표정이 바뀐 그림은 건드리지 않아요
+  const blink = () => {
+    if (ready && !document.hidden) {
+      const l = shown();
+      if (l.length) { set(l, SHUT); setTimeout(() => set(l, OPEN), 130); setTimeout(() => set(l, SHUT), 260); setTimeout(() => set(l, OPEN), 390); } // 원래처럼 두 번 깜빡
+    }
+    setTimeout(blink, 4200 + Math.random() * 1200);
+  };
+  setTimeout(blink, 2500);
+})();
+
+// 12-02: 「＋ 추가하기」처럼 접힌 칸을 열었는데 내용이 아래 메뉴 뒤에 숨으면, 열린 칸이 보이게 부드럽게 내려가요
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('mm-in')) return;
+  requestAnimationFrame(() => {
+    const r = d.getBoundingClientRect(), bar = document.querySelector('.tabbar'), bottom = innerHeight - (bar ? bar.offsetHeight + 24 : 0);
+    if (r.top + Math.min(r.height, 260) > bottom) scrollBy({ top: r.top - 120, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+}, true);

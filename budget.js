@@ -1043,7 +1043,7 @@
   });
 
   // 같은 화면의 고정지출·내 자산에서 바꾸면 달력도 바로 다시 그려요
-  window.addEventListener('donsem:data', () => { data = load(); render(); });
+  window.addEventListener('donsem:data', () => { data = load(); try { const k = sessionStorage.getItem('donsem:selday'); if (k && /^\d{4}-\d{2}-\d{2}$/.test(k)) { selDay = k; month = k.slice(0, 7); } sessionStorage.removeItem('donsem:selday'); } catch (e) { /* 괜찮아요 */ } render(); });
 
   drawCats();
   render();

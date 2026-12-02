@@ -1,3 +1,11 @@
+// ── 애플 기기(아이폰·아이패드·맥)는 내장 한글 글꼴(애플 SD 산돌고딕 Neo)이 프리텐다드와 거의 같아요.
+//    프리텐다드는 90조각으로 나뉘어 와서 조각이 올 때마다 화면 전체를 다시 배치해 잔렉이 생겨서, 애플 기기에선 내려받지 않아요 (12-02 속도 개선)
+(() => {
+  if (!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) return;
+  document.documentElement.classList.add('apple-font');
+  document.querySelectorAll('link[href*="pretendard"]').forEach(l => { l.onload = null; l.remove(); });
+})();
+
 // ── 화면 모드(라이트/다크/기기 설정): 화면이 그려지기 전에 먼저 적용해서 흰 화면이 번쩍이지 않게 해요 ──
 (() => {
   let t = 'light';
