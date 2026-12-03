@@ -5679,3 +5679,10 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
   html body.cb-on .cb-grid span { font-size: 12.5px !important; font-weight: 400 !important; line-height: 1.32; letter-spacing: -.02em; }
   html body.cb-on .cb-seen { font-size: 9.5px; padding: 1px 5px; }
 }
+
+/* 2026-12-03 홈 글자 메뉴: 아래 독바와 겹치는 계산기·부동산·캘린더 빼고, 무신사 「클래식 슈즈위크」처럼 시즌 메뉴만 색으로 */
+@media (max-width: 760px) {
+  .hm-tabs { gap: 24px; }
+  .hm-tabs a.hm-ev { color: #C7A6F0; }
+  .hm-tabs a.hm-ev.on { color: #fff; }
+}
