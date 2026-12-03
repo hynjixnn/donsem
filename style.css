@@ -5686,3 +5686,23 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
   .hm-tabs a.hm-ev { color: #C7A6F0; }
   .hm-tabs a.hm-ev.on { color: #fff; }
 }
+
+/* 2026-12-03 무신사식 세부 메뉴 (휴대폰): 메뉴 줄이 있는 화면(홈·연말정산·퀴즈·매거진·부동산·캘린더)은
+   내리면 로고·검색 줄만 위로 올라가고 메뉴 줄은 화면 맨 위에 붙어 있어요. 맨 위까지 올리면 로고·검색 줄이 다시 보여요.
+   메뉴를 눌러 다른 칸으로 가도 위 메뉴 줄은 그대로 있고 아래 내용만 바뀌어요 */
+@media (max-width: 760px) {
+  body:has(.hm-tabs, .pt-tabs) .topbar { position: relative; transform: none !important; }
+  .hm-tabs, .pt-tabs { position: sticky !important; top: 0 !important; z-index: 11; transform: none !important; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .hm-tabs { view-transition-name: hm-tabs; }
+  ::view-transition-group(hm-tabs), ::view-transition-old(hm-tabs), ::view-transition-new(hm-tabs) { animation: none; }
+  ::view-transition-old(hm-tabs) { display: none; }
+}
+@media (max-width: 760px) and (display-mode: standalone) {
+  .hm-tabs, .pt-tabs { top: env(safe-area-inset-top) !important; box-shadow: 0 calc(-1 * env(safe-area-inset-top)) 0 #111; }
+}
+/* 2026-12-03 홈 자주 쓰는 메뉴 10개(연말정산·주휴수당 뺌): 휴대폰 5칸×2줄, PC 10칸 한 줄로 딱 맞게 */
+.hq-quick { grid-template-columns: repeat(5, 1fr); }
+@media (min-width: 900px) { .hq-quick { grid-template-columns: repeat(10, 1fr); } }
+@media (max-width: 760px) { html body .hq-quick { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(5, 1fr); grid-auto-columns: auto; overflow: visible; } }
