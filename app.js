@@ -850,20 +850,55 @@ function timeValue() {
       ...(price ? [['이 물건을 사려면', `${hm(price / per)} 일해야 해요`], ['하루 8시간 기준', `약 ${(price / per / 8).toFixed(1)}일`], ['커피 한 잔(4,500원)은', `${hm(4500 / per)} 노동`]] : [])]) +
     (real < MIN_WAGE_2026 ? `<p style="font-size:13px;color:var(--muted);margin:10px 0 0">출퇴근 시간까지 넣으면 올해 최저시급(${won(MIN_WAGE_2026)})보다 낮아요.</p>` : '');
 }
+// 가구주 나이별 평균 (만 원) — 「2025년 가계금융복지조사」 표 2-6·3-2: 저축액(예금·적금·주식 등), 전·월세 보증금, 실물자산, 부채
+const AR_MIX = { y39: { sav: 6309, dep: 6648, real: 18541, debt: 9548 }, y40: { sav: 10786, dep: 5615, real: 46313, debt: 14325 },
+  y50: { sav: 13173, dep: 3333, real: 49698, debt: 11044 }, y60: { sav: 9475, dep: 1761, real: 48860, debt: 6504 } };
+const AR_CAT = [['sav', '금융자산', '예금·적금·주식', '이'], ['dep', '보증금', '전·월세 보증금', '이'], ['real', '실물자산', '집·땅·자동차', '이'], ['debt', '부채', '대출·카드값', '가']];
+let arInit = false, arTab = 'sav';
+function arType(p, net, t) { // 뱅크샐러드 「내 자산 유형」처럼 한 줄 성격
+  const asset = p.sav + p.dep + p.real;
+  if (asset <= 0 && p.debt <= 0) return ['happy', '이제 막 시작하는 새싹', '첫 목돈을 모으는 중이에요'];
+  if (p.debt <= 0) return ['piggy', '빚지고는 못 사는 성격', '부채가 하나도 없어요'];
+  if (net < 0) return ['hourglass', '빚부터 줄이는 중', '부채가 자산보다 많아요'];
+  if (t <= 10) return ['crown', '상위 10% 자산가', '우리나라 가구 10곳 중 1곳 안에 들어요'];
+  if (p.debt / asset >= 0.5) return ['chart', '레버리지 승부사', '빚이 자산의 절반을 넘어요'];
+  if (p.real / asset >= 0.7) return ['house', '내 집이 곧 내 자산', '자산 대부분이 집·땅이에요'];
+  if (p.dep / asset >= 0.5) return ['key', '보증금 든든형', '자산의 절반 넘게 보증금이에요'];
+  if (p.sav / asset >= 0.6) return ['coin', '현금 부자형', '바로 꺼내 쓸 수 있는 돈이 많아요'];
+  return ['happy', '골고루 챙기는 살림꾼', '자산이 여러 곳에 고르게 나뉘어 있어요'];
+}
 function assetRank() {
-  const net = val('ar_net'), age = NET_AGE[seg('ar_age')] || NET_AGE.y39, out = document.getElementById('ar_out');
-  if (!net && net !== 0) { out.innerHTML = '순자산을 넣어 주세요.'; return; }
+  const out = document.getElementById('ar_out'), netIn = document.querySelector('input[data-k="ar_net"]'), parted = !!document.querySelector('input[data-k="ar_sav"]');
+  const setIn = (k, v) => { const el = document.querySelector(`input[data-k="${k}"]`); if (el) el.value = Math.round(v).toLocaleString('ko-KR'); };
+  if (parted && !arInit) { arInit = true; const q = new URLSearchParams(location.search); if (q.has('ar_net') && !q.has('ar_sav')) { setIn('ar_sav', num(q.get('ar_net'))); ['ar_dep', 'ar_real', 'ar_debt'].forEach(k => setIn(k, 0)); } } // 예전 공유 주소(순자산 한 칸)도 그대로 열려요
+  const p = parted ? { sav: val('ar_sav'), dep: val('ar_dep'), real: val('ar_real'), debt: val('ar_debt') } : null;
+  const net = p ? p.sav + p.dep + p.real - p.debt : val('ar_net'), ageK = NET_AGE[seg('ar_age')] ? seg('ar_age') : 'y39', age = NET_AGE[ageK];
+  if (p && netIn) netIn.value = Math.max(0, net).toLocaleString('ko-KR');
+  if (!p && !net && net !== 0) { out.innerHTML = '순자산을 넣어 주세요.'; return; }
   const t = assetTop(net), man = v => korean(Math.abs(v) * 10000) || '0원';
   const cmp = (base, label) => [`${label} ${man(base)}보다`, Math.abs(net / 10000 - base) < 1 ? '거의 같아요' : `${man(net / 10000 - base)} ${net / 10000 >= base ? '많아요' : '적어요'}`];
   const next = NET_RANK.find(([v, top]) => v * 10000 > net && top < t - 0.05 && v % 10000 === 0); // 바로 위 단계 (1억·2억·3억처럼 딱 떨어지는 금액)
-  // 뱅크샐러드처럼 피라미드 위에 내 자리를 점선으로
   const yPos = Math.max(6, Math.min(94, t)); // 위에서부터 %
-  out.innerHTML = `<div>우리나라 가구 중</div><div class="big">상위 ${topText(t)}</div>
+  let html = `<div>우리나라 가구 중</div><div class="big">상위 ${topText(t)}</div>
     <div class="ar-pyr" aria-hidden="true"><svg viewBox="0 0 200 120"><polygon points="100,4 196,116 4,116" class="ar-tri"/><polygon points="100,4 ${100 + 96 * yPos / 100},${4 + 112 * yPos / 100} ${100 - 96 * yPos / 100},${4 + 112 * yPos / 100}" class="ar-top"/><line x1="0" x2="200" y1="${4 + 112 * yPos / 100}" y2="${4 + 112 * yPos / 100}" class="ar-line"/></svg><span style="top:${((4 + 112 * yPos / 100) / 1.2).toFixed(1)}%">나</span></div>` +
-    rows([['순자산 (자산 − 부채)', won(net)], cmp(NET_MEDIAN, '가운데(중위) 가구'), cmp(NET_AVG, '평균 가구'), cmp(age[1], `가구주 ${age[0]} 평균`),
-      ...(next ? [[`상위 ${topText(next[1])}까지`, `${man(next[0] - net / 10000)} 더 모으면 돼요`]] : [])]) +
-    `<p style="font-size:13px;color:var(--muted);margin:10px 0 0">가구 기준이에요. 혼자 살면 내 순자산, 가족과 함께라면 가구 전체 순자산을 넣어야 정확해요.${t < 10 ? ' 상위 10% 안쪽은 공식 경계가 없어서 어림한 값이에요.' : ''}</p>`;
+    rows([['순자산 (자산 − 부채)', (net < 0 ? '-' : '') + won(Math.abs(net))], cmp(NET_MEDIAN, '가운데(중위) 가구'), cmp(NET_AVG, '평균 가구'), cmp(age[1], `가구주 ${age[0]} 평균`),
+      ...(next ? [[`상위 ${topText(next[1])}까지`, `${man(next[0] - net / 10000)} 더 모으면 돼요`]] : [])]);
+  if (p) {
+    const [ic, name, line] = arType(p, net, t), g = AR_MIX[ageK], c = AR_CAT.find(x => x[0] === arTab) || AR_CAT[0], mine = p[c[0]] / 10000, avg = g[c[0]];
+    const diff = avg ? Math.round((mine - avg) / avg * 100) : 0, scale = Math.max(mine, avg, 1) * 1.15;
+    const say = Math.abs(diff) < 3 ? '와 거의 같아요' : `보다 ${Math.abs(diff).toLocaleString('ko-KR')}% ${diff > 0 ? '많아요' : '적어요'}`;
+    html += `<div class="ar-type"><small>내 자산 유형</small><img src="/img/semi/${ic}.png" alt="" width="120" height="120"><b>${name}</b><span>${line}</span></div>
+      <div class="ar-cmp"><h3>${c[1]}${c[3]} 내가 속한 그룹${say}</h3><p class="ar-sub">가구주 ${age[0]} 가구 평균과 비교했어요</p>
+      <div class="ar-ctabs" role="tablist">${AR_CAT.map(([k, l]) => `<button type="button" role="tab" data-arc="${k}" aria-selected="${k === c[0]}"${k === c[0] ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
+      <div class="ar-track" aria-hidden="true"><i class="ar-me" style="width:${(mine / scale * 100).toFixed(1)}%"></i><em class="ar-avg" style="left:${(avg / scale * 100).toFixed(1)}%"><span>평균</span></em></div>
+      <ul class="ar-leg"><li><i class="me"></i>내 ${c[2]}<b>${man(mine)}</b></li><li><i></i>가구주 ${age[0]} 평균<b>${man(avg)}</b></li></ul></div>`;
+    const LAD = [[10, 110020], [20, 69380], [30, 46180], [40, 33050], [50, 23860], [60, 16472], [70, 10296], [80, 5108], [90, 1210]];
+    const meRow = LAD.findIndex(([k]) => t <= k), top = Math.sqrt(LAD[0][1]);
+    html += `<div class="ar-lad"><h3>전체 가구 순자산 순위</h3><p class="ar-sub">상위 몇 %부터 얼마인지 (국가 통계 경계값)</p><ul>${LAD.map(([k, v], i) => `<li${i === meRow ? ' class="me"' : ''}><span>상위 ${k}%</span><i style="width:${Math.max(3, Math.sqrt(v) / top * 100).toFixed(1)}%"></i><b>${man(v)}${i === meRow ? ' (내 자리)' : ''}</b></li>`).join('')}</ul></div>`;
+  }
+  out.innerHTML = html + `<p style="font-size:13px;color:var(--muted);margin:10px 0 0">가구 기준이에요. 혼자 살면 내 자산, 가족과 함께라면 가구 전체 자산을 넣어야 정확해요.${t < 10 ? ' 상위 10% 안쪽은 공식 경계가 없어서 어림한 값이에요.' : ''}</p>`;
 }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-arc]'); if (!b) return; arTab = b.dataset.arc; assetRank(); });
 function salaryRank() {
   const year = (seg('sr_mode') === 'month' ? val('sr_amt') * 12 : val('sr_amt')) / 10000, out = document.getElementById('sr_out');
   if (!year) { out.innerHTML = '연봉이나 월급을 넣어 주세요.'; return; }
@@ -1777,7 +1812,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 (() => {
   const path = location.pathname;
   const MONEY = ['/budget/', '/fixed/', '/assets/', '/goals/', '/money-calendar/'], MY = ['/my/', '/about/', '/privacy/', '/collection/', '/benefits/'];
-  const HOME = ['/', '/quiz/', '/year-end/', '/money-type/', '/no-spend/']; // 퀴즈·돈BTI·무지출은 홈에서 들어가는 곳이라 '홈'이 켜져요 (예전엔 '계산기'가 켜졌어요)
+  const HOME = ['/', '/quiz/', '/year-end/', '/asset-rank/', '/salary-rank/', '/money-type/', '/no-spend/']; // 퀴즈·돈BTI·무지출은 홈에서 들어가는 곳이라 '홈'이 켜져요 (예전엔 '계산기'가 켜졌어요)
   const ESTATE = ['/real-estate/', '/redev/', '/acquisition-tax/', '/brokerage-fee/', '/jeonse-check/', '/subscription-score/'];
   const SHOP = ['/shop/', '/shop/deals/','/shop/budget-template/', '/shop/year-end-kit/', '/shop/starter-kit/', '/shop/pay/', '/terms/', '/refund/'];
   const active = path.startsWith('/guide/') ? 'guide' : HOME.includes(path) ? 'home' : MONEY.includes(path) ? 'money' : MY.includes(path) ? 'my' : (ESTATE.includes(path) || /^\/(redev|apt|commute)\//.test(path)) ? 'estate' : SHOP.includes(path) ? 'shop' : 'calc';
@@ -4859,11 +4894,13 @@ const GUIDE_FOR = {
   try { a = JSON.parse(localStorage.getItem('donsem:assets')); } catch (e) { a = null; }
   if (!a || !Array.isArray(a.items) || !a.items.length) return;
   const net = a.items.reduce((s, x) => s + (x.kind === 'debt' ? -1 : 1) * (Number(x.amt) || 0), 0);
-  const inp = document.querySelector('input[data-k="ar_net"]'), note = document.getElementById('ar-from');
-  if (!inp) return;
-  inp.value = Math.max(0, net).toLocaleString('ko-KR'); // 부채가 더 많으면 0원으로 넣어요 (우리나라 가구의 약 3%예요)
-  inp.dispatchEvent(new Event('input', { bubbles: true }));
-  if (note) { note.hidden = false; note.innerHTML = net < 0 ? '내 자산에서 부채가 자산보다 많아서 0원으로 넣었어요. 부채가 더 많은 가구는 약 3%예요.' : '캘린더 <a href="/budget/#assets">내 자산</a>에 적은 순자산을 넣었어요.'; }
+  const note = document.getElementById('ar-from'), sum = { sav: 0, dep: 0, real: 0, debt: 0 };
+  a.items.forEach(x => { const v = Number(x.amt) || 0, c = String(x.cat || '') + String(x.name || ''); sum[x.kind === 'debt' ? 'debt' : /보증금|전세|월세/.test(c) ? 'dep' : /부동산|집|아파트|주택|토지|땅|자동차|차량/.test(c) ? 'real' : 'sav'] += v; });
+  const put = (k, v) => { const el = document.querySelector(`input[data-k="${k}"]`); if (el) el.value = Math.round(v).toLocaleString('ko-KR'); };
+  if (!document.querySelector('input[data-k="ar_sav"]')) return;
+  put('ar_sav', sum.sav); put('ar_dep', sum.dep); put('ar_real', sum.real); put('ar_debt', sum.debt);
+  document.querySelector('input[data-k="ar_sav"]').dispatchEvent(new Event('input', { bubbles: true }));
+  if (note) { note.hidden = false; note.innerHTML = '캘린더 <a href="/budget/#assets">내 자산</a>에 적은 자산·부채를 넣었어요.'; }
 })();
 
 
@@ -5198,7 +5235,7 @@ const GUIDE_FOR = {
     ['캘린더에 쓴 돈을 적어 보세요', '가계부 기록은 이 기기에만 저장되고, 서버로 보내지 않아요.', '/how/3.jpg'],
     ['부동산 정보도 한곳에서 보세요', '부동산 메뉴에서 아파트 실거래가와 서울 재건축·재개발 구역을 볼 수 있어요.', '/how/4.jpg'],
     ['매거진에서 돈 이야기를 읽어 보세요', '홈의 「매거진」 아이콘이나 「돈셈 매거진」에서 연말정산·월급·집·저축 기사를 사진으로 골라 읽어요. 위 메뉴로 「이번 달」 마감과 「용어」 사전도 볼 수 있어요.', '/how/mag.jpg'],
-    ['DONSAM 로고를 누르면 홈으로 가요', '어느 화면에 있어도 왼쪽 위 로고만 누르면 홈으로 돌아와요. 홈 검색창 아래 「추천·연말정산·퀴즈」 메뉴를 누르면 위는 그대로 두고 아래 내용만 바뀌어요. 계산기·부동산·캘린더는 맨 아래 메뉴에서 열어요. 이 안내는 모든 화면 위쪽 「사용방법」을 누르면 다시 볼 수 있어요.', '/how/5.jpg', 1],
+    ['DONSAM 로고를 누르면 홈으로 가요', '어느 화면에 있어도 왼쪽 위 로고만 누르면 홈으로 돌아와요. 홈 검색창 아래 「추천·연말정산·내 자산 순위·연봉 순위·퀴즈」 메뉴를 누르면 위는 그대로 두고 아래 내용만 바뀌어요. 계산기·부동산·캘린더는 맨 아래 메뉴에서 열어요. 이 안내는 모든 화면 위쪽 「사용방법」을 누르면 다시 볼 수 있어요.', '/how/5.jpg', 1],
     ['궁금하면 셈이에게 물어보세요', '오른쪽 위 보라색 셈이를 누르면 세금·금융 상식과 이번 달 쓴 돈까지 찾아 알려 드려요.', '/how/6.jpg'],
     ['₩ 버튼에서 오늘의 미션을 해 보세요', '오른쪽 위 ₩ 동그라미를 누르면 오늘의 돈 미션 5개(출석·퀴즈·가계부·셈이·계산기)로 셈 포인트를 모으고, 놓치면 손해인 혜택도 한눈에 봐요.', '/how/8.jpg'],
     ['마이는 아래 메뉴 맨 오른쪽에 있어요', '아래 메뉴 다섯 번째 「마이」에서 맨 위 셈이를 누르면 셈이가 한 일·예약해 둔 알림·함께한 추억을 볼 수 있어요. 셈이 사용량, 화면 모드·대화창 꾸미기·백업 같은 설정도 한곳에서 바꿔요.', '/how/7.jpg'],
@@ -5351,7 +5388,8 @@ const GUIDE_FOR = {
     e.preventDefault(); show(a.dataset.t, true);
     history.replaceState(null, '', a.getAttribute('href'));
   });
-  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); const own = id && links.find(a => a.getAttribute('href') === '#' + id && !document.getElementById(id)); if (own) { show(own.dataset.t); return true; } const el = id && document.getElementById(id); const t = tabOf(el); if (t) { show(t); if (links[0].dataset.t !== t || id !== links[0].getAttribute('href').slice(1)) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); return true; } return false; };
+  // 메뉴 주소(#re-redev 등)로 들어오면 그 메뉴를 맨 위부터 보여 줘요
+  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); const own = id && links.find(a => a.getAttribute('href') === '#' + id); if (own) { show(own.dataset.t); if (document.getElementById(id)) requestAnimationFrame(() => window.scrollTo(0, 0)); return true; } const el = id && document.getElementById(id); const t = tabOf(el); if (t) { show(t); if (links[0].dataset.t !== t || id !== links[0].getAttribute('href').slice(1)) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); return true; } return false; };
   window.addEventListener('hashchange', fromHash);
   if (!fromHash()) show(links[0].dataset.t); // 아래 탭에서 들어오면 늘 첫 주제부터
   // 홈에서 나중에 생기는 칸도 지금 고른 주제에 맞춰 보이거나 숨겨요
