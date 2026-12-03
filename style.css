@@ -5658,3 +5658,24 @@ html body #my-likes-card { display: none !important; }
   .pd-head b { font-size: 28px; }
 }
 @media (min-width: 761px) { .mm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* === 2026-12-03 모든 계산기: 무신사 카테고리처럼 — 위 소개 창 없애기 · 상단바 고정 · 오른쪽만 움직이기 · 아이콘·글자 무신사 크기 === */
+body.cb-on:not(.cb-search) #calc-list { display: none !important; }
+@media (max-width: 760px) {
+  html.bars-min body.cb-on:not(.cb-search) .topbar { transform: none !important; }
+  body.cb-on:not(.cb-search) > .wrap { padding-top: 0 !important; }
+  html body.cb-on section.cb { margin: 0 -8px !important; border-top: 0 !important; grid-template-columns: 88px 1fr !important; background: linear-gradient(to right, var(--card) 88px, var(--bg) 88px) !important; }
+  html body.cb-on .cb-side { position: sticky !important; top: var(--topbar-h, 104px) !important; height: calc(100dvh - var(--topbar-h, 104px)); min-height: 0 !important; max-height: none !important; overflow-y: auto; overscroll-behavior: contain; }
+  html body.cb-on .cb-side button { padding: 10px 12px !important; font-size: 13.5px !important; }
+  html body.cb-on .cb-main { padding: 0 10px 0 12px !important; }
+  html body.cb-on .cb-sec { padding: 16px 0 22px !important; }
+  html body.cb-on .cb-sec h2 { font-size: 15.5px !important; gap: 4px; margin: 0 0 14px !important; }
+  html body.cb-on .cb-sec h2::before { width: 26px; height: 26px; margin: -4px 0 -4px -2px; }
+  html body.cb-on .cb-sec h2::after { font-size: 19px; }
+  html body.cb-on .cb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 16px 4px !important; }
+  html body.cb-on .cb-grid a { gap: 6px; }
+  html body.cb-on .cb-grid .cb-ico { width: 40px !important; height: 40px !important; }
+  html body.cb-on .cb-grid a > span { max-width: 100%; overflow-wrap: break-word; }
+  html body.cb-on .cb-grid span { font-size: 12.5px !important; font-weight: 400 !important; line-height: 1.32; letter-spacing: -.02em; }
+  html body.cb-on .cb-seen { font-size: 9.5px; padding: 1px 5px; }
+}
