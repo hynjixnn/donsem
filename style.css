@@ -5743,3 +5743,5 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 
 /* 12-03 홈 메뉴 줄이 있는 화면(내 자산 순위·연봉 순위)은 휴대폰에서 계산기 글자 목록을 숨겨요 — 메뉴 줄 바로 아래 내용이 오게 */
 @media (max-width: 760px) { body:has(.hm-tabs) .wrap > nav { display: none; } }
+/* 12-03 홈 칩 8개: PC는 4개씩 두 줄로 가지런히 */
+@media (min-width: 761px) { .hq-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 220px)); justify-content: center; } .hq-chips a { justify-content: flex-start; } }

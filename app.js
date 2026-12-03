@@ -1812,7 +1812,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 (() => {
   const path = location.pathname;
   const MONEY = ['/budget/', '/fixed/', '/assets/', '/goals/', '/money-calendar/'], MY = ['/my/', '/about/', '/privacy/', '/collection/', '/benefits/'];
-  const HOME = ['/', '/quiz/', '/year-end/', '/asset-rank/', '/salary-rank/', '/money-type/', '/no-spend/']; // 퀴즈·돈BTI·무지출은 홈에서 들어가는 곳이라 '홈'이 켜져요 (예전엔 '계산기'가 켜졌어요)
+  const HOME = ['/', '/quiz/', '/year-end/', '/asset-rank/', '/hidden-money/', '/money-type/', '/no-spend/']; // 퀴즈·돈BTI·무지출은 홈에서 들어가는 곳이라 '홈'이 켜져요 (예전엔 '계산기'가 켜졌어요)
   const ESTATE = ['/real-estate/', '/redev/', '/acquisition-tax/', '/brokerage-fee/', '/jeonse-check/', '/subscription-score/'];
   const SHOP = ['/shop/', '/shop/deals/','/shop/budget-template/', '/shop/year-end-kit/', '/shop/starter-kit/', '/shop/pay/', '/terms/', '/refund/'];
   const active = path.startsWith('/guide/') ? 'guide' : HOME.includes(path) ? 'home' : MONEY.includes(path) ? 'money' : MY.includes(path) ? 'my' : (ESTATE.includes(path) || /^\/(redev|apt|commute)\//.test(path)) ? 'estate' : SHOP.includes(path) ? 'shop' : 'calc';
@@ -5235,7 +5235,7 @@ const GUIDE_FOR = {
     ['캘린더에 쓴 돈을 적어 보세요', '가계부 기록은 이 기기에만 저장되고, 서버로 보내지 않아요.', '/how/3.jpg'],
     ['부동산 정보도 한곳에서 보세요', '부동산 메뉴에서 아파트 실거래가와 서울 재건축·재개발 구역을 볼 수 있어요.', '/how/4.jpg'],
     ['매거진에서 돈 이야기를 읽어 보세요', '홈의 「매거진」 아이콘이나 「돈셈 매거진」에서 연말정산·월급·집·저축 기사를 사진으로 골라 읽어요. 위 메뉴로 「이번 달」 마감과 「용어」 사전도 볼 수 있어요.', '/how/mag.jpg'],
-    ['DONSAM 로고를 누르면 홈으로 가요', '어느 화면에 있어도 왼쪽 위 로고만 누르면 홈으로 돌아와요. 홈 검색창 아래 「추천·연말정산·내 자산 순위·연봉 순위·퀴즈」 메뉴를 누르면 위는 그대로 두고 아래 내용만 바뀌어요. 계산기·부동산·캘린더는 맨 아래 메뉴에서 열어요. 이 안내는 모든 화면 위쪽 「사용방법」을 누르면 다시 볼 수 있어요.', '/how/5.jpg', 1],
+    ['DONSAM 로고를 누르면 홈으로 가요', '어느 화면에 있어도 왼쪽 위 로고만 누르면 홈으로 돌아와요. 홈 검색창 아래 「추천·연말정산·내 자산 순위·숨은 돈 찾기·퀴즈」 메뉴를 누르면 위는 그대로 두고 아래 내용만 바뀌어요. 계산기·부동산·캘린더는 맨 아래 메뉴에서 열어요. 이 안내는 모든 화면 위쪽 「사용방법」을 누르면 다시 볼 수 있어요.', '/how/5.jpg', 1],
     ['궁금하면 셈이에게 물어보세요', '오른쪽 위 보라색 셈이를 누르면 세금·금융 상식과 이번 달 쓴 돈까지 찾아 알려 드려요.', '/how/6.jpg'],
     ['₩ 버튼에서 오늘의 미션을 해 보세요', '오른쪽 위 ₩ 동그라미를 누르면 오늘의 돈 미션 5개(출석·퀴즈·가계부·셈이·계산기)로 셈 포인트를 모으고, 놓치면 손해인 혜택도 한눈에 봐요.', '/how/8.jpg'],
     ['마이는 아래 메뉴 맨 오른쪽에 있어요', '아래 메뉴 다섯 번째 「마이」에서 맨 위 셈이를 누르면 셈이가 한 일·예약해 둔 알림·함께한 추억을 볼 수 있어요. 셈이 사용량, 화면 모드·대화창 꾸미기·백업 같은 설정도 한곳에서 바꿔요.', '/how/7.jpg'],
@@ -5771,6 +5771,7 @@ function mountDateAlerts(box) {
 // ── 11-30 시안 1 (삼쩜삼 참고): 홈 맨 위 「올해 돌려받을 돈은?」 4단계 ──
 // 연봉 → 카드 → 공제 → 결과를 한 단계씩. 입력값은 이 기기(localStorage)에만 저장하고, 결과는 연말정산 계산기와 같은 식으로 계산해요
 (() => {
+  return; // 12-03 사용자 요청: 홈 메뉴 줄에 연말정산·숨은 돈 찾기가 있어서 홈의 「올해 돌려받을 돈은?」 카드는 안 보여요
   if (!(location.pathname === '/' || location.pathname === '/index.html')) return;
   const hero = document.querySelector('section.hero'); if (!hero || document.querySelector('.ye-wiz')) return;
   const KEY = 'donsem:ye-wiz', STEPS = ['연봉', '카드', '공제', '결과'];
