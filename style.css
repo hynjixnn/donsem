@@ -5744,4 +5744,6 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 /* 12-03 홈 메뉴 줄이 있는 화면(내 자산 순위·연봉 순위)은 휴대폰에서 계산기 글자 목록을 숨겨요 — 메뉴 줄 바로 아래 내용이 오게 */
 @media (max-width: 760px) { body:has(.hm-tabs) .wrap > nav { display: none; } }
 /* 12-03 홈 칩 8개: PC는 4개씩 두 줄로 가지런히 */
-@media (min-width: 761px) { .hq-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 220px)); justify-content: center; } .hq-chips a { justify-content: flex-start; } }
+@media (min-width: 761px) { .hq-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 180px)); justify-content: center; } .hq-chips a { justify-content: flex-start; } }
+/* 12-03 칩 6개: 휴대폰은 3칸×2줄로 한 화면에 다 보여요(옆으로 밀지 않음) */
+@media (max-width: 760px) { .hq-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 4px 0 0; padding: 0; width: 100%; } .hq-chips a { height: 40px; min-width: 0; padding: 0 6px; gap: 4px; font-size: 12.5px; letter-spacing: -0.04em; justify-content: center; white-space: nowrap; } .hq-chips img { width: 20px; height: 20px; flex: none; } }
