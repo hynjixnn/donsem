@@ -5964,9 +5964,9 @@ document.addEventListener('toggle', e => {
 (function () {
   function glue(root) {
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
-    while ((n = w.nextNode())) if (/\d,\d{3}/.test(n.nodeValue) && !n.parentNode.closest('.nw-num,script,style,input,textarea')) list.push(n);
+    while ((n = w.nextNode())) if (/\d[,.]\d|\(\S/.test(n.nodeValue) && !n.parentNode.closest('.nw-num,script,style,input,textarea')) list.push(n);
     list.forEach(function (t) {
-      var frag = document.createDocumentFragment(), s = t.nodeValue, re = /[\d.]*\d(?:,\d{3})+(?:\.\d+)?[^\s,.)]*/g, last = 0, m;
+      var frag = document.createDocumentFragment(), s = t.nodeValue, re = /\(?\d[\d,]*[.,]\d[\d,.]*[^\s,]*|\([^\s()]+/g, last = 0, m;
       while ((m = re.exec(s))) {
         if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
         var sp = document.createElement('span'); sp.className = 'nw-num'; sp.style.whiteSpace = 'nowrap'; sp.textContent = m[0];
@@ -5976,6 +5976,6 @@ document.addEventListener('toggle', e => {
       t.parentNode.replaceChild(frag, t);
     });
   }
-  function run() { document.querySelectorAll('p.sub, .redev-lead, main p').forEach(glue); }
+  function run() { document.querySelectorAll('p.sub, .redev-lead, main p, main li').forEach(glue); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
