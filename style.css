@@ -5747,3 +5747,21 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 @media (min-width: 761px) { .hq-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 180px)); justify-content: center; } .hq-chips a { justify-content: flex-start; } }
 /* 12-03 칩 6개: 휴대폰은 3칸×2줄로 한 화면에 다 보여요(옆으로 밀지 않음) */
 @media (max-width: 760px) { .hq-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; margin: 4px 0 0; padding: 0; width: 100%; } .hq-chips a { height: 40px; min-width: 0; padding: 0 6px; gap: 4px; font-size: 12.5px; letter-spacing: -0.04em; justify-content: center; white-space: nowrap; } .hq-chips img { width: 20px; height: 20px; flex: none; } }
+
+/* 12-06 기록 창(.qa)이 닫힌 뒤 화면 밖에 남아 있으면 아이폰 사파리가 그 색(회색 덮개·보라 저장 버튼)으로 위·아래 막대를 칠해요 → 닫힘 애니메이션이 끝나면 완전히 숨겨요 */
+.qa:not(.show) { visibility: hidden; transition: visibility 0s .36s; }
+.qa.show { visibility: visible; transition: visibility 0s; }
+/* 같은 이유: 홈 맨 위에서 투명해진 + 버튼, 닫힌 메뉴 덮개도 다 사라진 뒤 숨겨요 */
+@media (max-width: 760px) {
+  html.near-top body.home .fab-add { visibility: hidden; transition: transform .55s cubic-bezier(.32, .72, 0, 1), opacity .3s ease, visibility 0s .3s; }
+}
+.gnav-layer:not(.show) .gnav-dim { visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+/* 12-06 부동산: 지도 설명 바로 아래 「내 관심 부동산」 제목이 붙어 보여서 띄워요 */
+.re-form + .re-h { margin-top: 28px; }
+/* 12-06 아래 결과 막대: 이름이 「…」로 잘리던 것 → 이름은 위 줄, 금액은 아래 줄로 나눠 전부 보여요 */
+@media (max-width: 640px) {
+  .dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 1px; }
+  .dock-label { grid-column: 1; grid-row: 1; max-width: none; min-width: 0; }
+  .dock-value { grid-column: 1; grid-row: 2; }
+  .dock-go { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+}

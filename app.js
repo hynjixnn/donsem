@@ -1653,7 +1653,7 @@ function updateDock() {
     new IntersectionObserver(([e]) => { resultVisible = e.isIntersecting; dock.classList.toggle('show', !resultVisible && !!res.querySelector('.big')); }).observe(res);
   }
   const head = res.querySelector('div'), big = res.querySelector('.big');
-  dock.querySelector('.dock-label').textContent = head ? head.textContent.trim() : '';
+  dock.querySelector('.dock-label').textContent = head ? head.textContent.trim().replace(/\s*\([^)]*\)\s*$/, '') : ''; // 괄호 설명은 빼요 (휴대폰에서 잘림)
   dock.querySelector('.dock-value').textContent = big ? big.textContent.trim() : '';
   dock.classList.toggle('show', !resultVisible && !!big);
 }
@@ -5959,3 +5959,23 @@ document.addEventListener('toggle', e => {
     if (r.top + Math.min(r.height, 260) > bottom) scrollBy({ top: r.top - 120, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 }, true);
+
+/* 12-06 아이폰 사파리는 「2,592」 같은 숫자를 쉼표에서 줄바꿈해요 → 숫자를 한 덩어리로 묶어요 (설명 문단만) */
+(function () {
+  function glue(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+    while ((n = w.nextNode())) if (/\d,\d{3}/.test(n.nodeValue) && !n.parentNode.closest('.nw-num,script,style,input,textarea')) list.push(n);
+    list.forEach(function (t) {
+      var frag = document.createDocumentFragment(), s = t.nodeValue, re = /[\d.]*\d(?:,\d{3})+(?:\.\d+)?[^\s,.)]*/g, last = 0, m;
+      while ((m = re.exec(s))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+        var sp = document.createElement('span'); sp.className = 'nw-num'; sp.style.whiteSpace = 'nowrap'; sp.textContent = m[0];
+        frag.appendChild(sp); last = re.lastIndex;
+      }
+      if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  function run() { document.querySelectorAll('p.sub, .redev-lead, main p').forEach(glue); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
