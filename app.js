@@ -5976,6 +5976,6 @@ document.addEventListener('toggle', e => {
       t.parentNode.replaceChild(frag, t);
     });
   }
-  function run() { document.querySelectorAll('p.sub, .redev-lead, main p, main li').forEach(glue); }
+  function run() { document.querySelectorAll('p, li').forEach(glue); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
