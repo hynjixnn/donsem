@@ -5171,7 +5171,7 @@ const GUIDE_FOR = {
 // ── 연말정산 시즌: 모아보기 페이지, 홈 배너, 관련 페이지 연결 ──
 (() => {
   const n = new Date(), mon = n.getMonth(), path = location.pathname, $ = id => document.getElementById(id);
-  const endY = mon === 0 || mon === 1 ? n.getFullYear() - 1 : n.getFullYear(), end = new Date(endY, 11, 31, 23, 59, 59), days = Math.ceil((end - n) / 864e5);
+  const endY = mon === 0 || mon === 1 ? n.getFullYear() - 1 : n.getFullYear(), days = Math.round((new Date(endY, 11, 31) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); // 12-07 날짜끼리 빼요 (남은 시간 올림이라 하루 더 붙던 것 고침)
   const ddayText = days > 0 ? `D-${days}` : days === 0 ? 'D-DAY' : '마감';
   if ($('ye-dday')) {
     $('ye-dday').textContent = ddayText;
