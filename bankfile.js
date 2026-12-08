@@ -136,7 +136,7 @@
     items = res.list.map(x => {
       const dup = have.has(`${x.date}|${x.type}|${x.amt}`), card = !dup && res.isBank && x.type === 'out' && /카드대금|카드결제|결제대금|카드값|카드출금/.test(x.memo.replace(/\s/g, ''));
       if (dup) dupN++; if (card) cardN++;
-      return { ...x, cat: window.donsemGuessCat ? window.donsemGuessCat(x.memo, x.type) : '기타', on: !dup && !card, tag: dup ? '이미 있어요' : card ? '카드값 · 겹침 주의' : '' };
+      return { ...x, cat: (x.cat && a.cats[x.type].includes(x.cat)) ? x.cat : window.donsemGuessCat ? window.donsemGuessCat(x.memo, x.type) : '기타', on: !dup && !card, tag: dup ? '이미 있어요' : card ? '카드값 · 겹침 주의' : '' };
     }).sort((p, q) => q.date.localeCompare(p.date));
     payId = ''; withIn = true; showList = false;
     const pays = a.pays(), hasIn = items.some(x => x.type === 'in'), dates = items.map(x => x.date).sort();
@@ -158,23 +158,117 @@
       <div class="bf-foot"><button type="button" class="btn fill wide" id="bf-save"></button><p>분류는 자동으로 붙였어요. 넣은 뒤에도 고치거나 되돌릴 수 있어요.</p></div></div>`);
     drawList(); drawSum();
   }
-  // 안내 창: 세 걸음만 보여 주고 큰 버튼 하나
+  // ── 캡처 사진 읽기: 카드·은행 앱 내역 화면을 캡처해서 고르면 AI가 읽어요 (사진은 저장하지 않아요) ──
+  const AI = 'https://donsem-counter.hjjung330.workers.dev', CK = 'donsem:ai-ok';
+  const agreed = () => { try { return localStorage.getItem(CK) === '1'; } catch (e) { return false; } };
+  const passTok = () => { for (const k of ['donsem:pro-pass', 'donsem:semi-pass', 'donsem:redevplus-pass']) { try { const t = (JSON.parse(localStorage.getItem(k)) || {}).token; if (t) return t; } catch (e) { /* 괜찮아요 */ } } return ''; };
+  const shrink = file => new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1568 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.85).split(',')[1]); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u; });
+  const busy = t => show(`<div class="pe-dim"></div><div class="pe-panel bf-gp" role="dialog" aria-modal="true" aria-label="읽는 중"><div class="pe-body bf-busy"><img src="/img/semi-searching.png" width="72" height="72" alt=""><b id="bf-busy-t">${esc(t)}</b><span>한 장에 10초쯤 걸려요. 창을 닫지 말아 주세요.</span></div></div>`);
+  const fail = (title, text, pro) => show(`<div class="pe-dim" data-bfx></div><div class="pe-panel bf-gp" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="pe-top"><button type="button" class="pe-ib" data-bfx aria-label="닫기">✕</button><b>내역 한 번에 넣기</b><span class="pe-ib" aria-hidden="true"></span></div>
+      <div class="pe-body bf-fail"><b>${esc(title)}</b><p>${esc(text)}</p>${pro ? '<a class="btn line wide" href="/budget/#pro">이용권 보기</a>' : ''}<button type="button" class="btn fill wide" data-bfback>다른 방법으로 넣기</button></div></div>`);
+  window.donsemBankShots = async files => {
+    files = [...files].filter(f => /^image\//.test(f.type) || /\.(png|jpe?g|heic|webp)$/i.test(f.name)).slice(0, 5);
+    if (!files.length) return;
+    const got = []; let err = '', code = 0;
+    for (let i = 0; i < files.length; i++) {
+      busy(`셈이가 캡처를 읽고 있어요 (${i + 1}/${files.length})`);
+      try {
+        const img = await shrink(files[i]);
+        const r = await fetch(AI + '/ai/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ img, type: 'image/jpeg', t: passTok() }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { err = j.message || '사진을 읽지 못했어요.'; code = r.status; if (r.status === 429 || r.status === 403 || r.status === 503) break; continue; }
+        (j.items || []).forEach(x => got.push(x));
+      } catch (e) { err = '사진을 읽지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'; }
+    }
+    const seen = new Set(), list = got.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') && x.amt > 0 && (x.type === 'in' || x.type === 'out')).filter(x => { const k = `${x.date}|${x.type}|${x.amt}|${x.shop}`; if (seen.has(k)) return false; seen.add(k); return true; }).map(x => ({ date: x.date, type: x.type, amt: Math.round(x.amt), memo: String(x.shop || '').slice(0, 40), cat: x.cat }));
+    if (!list.length) { const lim = /무료|이용권/.test(err) || code === 429; return fail(lim ? '이번 달 무료 사진 읽기를 다 썼어요' : '거래를 찾지 못했어요', err || '금액과 날짜가 잘 보이게 내역 화면을 다시 캡처해 주세요.', lim); }
+    open({ list, canceled: 0, isBank: true }, `캡처 ${files.length}장`);
+    if (err && window.toast) window.toast(err);
+  };
+
+  // ── 결제 문자 붙여넣기: 기기 안에서만 읽어요 (무료·제한 없음) ──
+  function parseSms(text) {
+    const now = new Date(), y = now.getFullYear(), todayS = `${y}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const lines = String(text || '').replace(/\r/g, '').split('\n').map(l => l.trim());
+    const AMT = /(-?[\d,]{3,}|\d+)\s*원/, HEAD = /승인|취소|출금|입금|결제|사용/;
+    const hasAmt = l => AMT.test(l.replace(/(누적|잔액|잔여|한도|가능)[^\n]*/g, ''));
+    const groups = []; let cur = [];
+    const push = () => { if (cur.length) groups.push(cur); cur = []; };
+    lines.forEach(l => {
+      if (!l) return push();
+      if (/\[Web발신\]|\[국외발신\]|\[국제발신\]/.test(l)) push();
+      else if (HEAD.test(l) && cur.some(hasAmt)) push();
+      cur.push(l);
+    });
+    push();
+    const out = []; let canceled = 0;
+    groups.forEach(g => {
+      const raw = g.join(' \n '), body = raw.replace(/(누적|잔액|잔여|한도|가능)[^\n]*/g, ' ');
+      const m = body.match(AMT); if (!m) return;
+      const amt = Math.abs(num(m[1])); if (!(amt > 0)) return;
+      let date = todayS;
+      const d = body.match(/(?:(\d{4})[./-])?(\d{1,2})[/.월-]\s?(\d{1,2})일?(?=\D|$)/);
+      if (d) { let yy = d[1] ? +d[1] : y; const mm = +d[2], dd = +d[3]; let c = okDate(yy, mm, dd); if (c && !d[1] && c > todayS) c = okDate(yy - 1, mm, dd); if (c) date = c; }
+      const memo = body.replace(/\[[^\]]*\]/g, ' ').replace(AMT, ' ').replace(/(?:\d{4}[./-])?\d{1,2}[/.월-]\s?\d{1,2}일?/, ' ').replace(/\d{1,2}:\d{2}(:\d{2})?/g, ' ')
+        .replace(/[가-힣]\*+[가-힣]*님?|[가-힣]{2,4}님/g, ' ').replace(/\(?\d\*\d\*\)?|\(\d{3,4}\)|\d{4}(?=승인|취소)/g, ' ')
+        .replace(/[가-힣A-Za-z]*(카드|뱅크|은행|페이)(?=\s|승인|취소|출금|입금|$|\()/g, ' ').replace(/해외|체크|신용|승인|취소|출금|입금|결제|사용|일시불|\d+개월|할부|거절/g, ' ')
+        .replace(/[\n()]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (/취소/.test(raw)) { canceled++; const i = out.findIndex(x => x.type === 'out' && x.amt === amt); if (i >= 0) out.splice(i, 1); return; }
+      if (/거절/.test(raw)) return;
+      out.push({ date, type: /입금/.test(raw) && !/출금|승인/.test(raw) ? 'in' : 'out', amt, memo });
+    });
+    return out.length ? { list: out, canceled, isBank: true } : null;
+  }
+  window.donsemSmsParse = parseSms; // 검사용
+  function pasteSheet(note) {
+    show(`<div class="pe-dim" data-bfx></div><div class="pe-panel bf-gp" role="dialog" aria-modal="true" aria-label="결제 문자 붙여넣기">
+      <div class="pe-top"><button type="button" class="pe-ib" data-bfback aria-label="뒤로">‹</button><b>결제 문자 붙여넣기</b><button type="button" class="pe-ib" data-bfx aria-label="닫기">✕</button></div>
+      <div class="pe-body">
+        <p class="bf-lead">${note ? esc(note) : '카드 결제 문자나 알림을 복사해서 아래에 붙여 넣어 주세요. 여러 개를 한꺼번에 붙여도 돼요.'}</p>
+        <textarea id="bf-sms" class="bf-ta" rows="6" placeholder="예) 신한카드 승인 12,500원 12/08 12:30 스타벅스"></textarea>
+        <button type="button" class="btn fill wide" id="bf-sms-go">읽기</button>
+        <p class="bf-safe">🔒 붙여 넣은 글은 이 기기 안에서만 읽어요. 서버로 보내지 않아요.</p>
+      </div></div>`);
+  }
+  async function pasteNow() {
+    let t = '';
+    try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch (e) { t = ''; }
+    const res = t && parseSms(t);
+    if (res) return open(res, '붙여 넣은 문자');
+    pasteSheet(t ? '복사해 둔 글에서 결제 내용을 찾지 못했어요. 결제 문자를 복사해서 아래에 붙여 넣어 주세요.' : '');
+  }
+  // 안내 창: 휴대폰에서 바로 되는 두 가지를 먼저, 파일은 맨 아래 작게
+  const IMG_ACC = 'image/*';
   function guide() {
-    show(`<div class="pe-dim" data-bfx></div><div class="pe-panel bf-gp" role="dialog" aria-modal="true" aria-label="은행·카드 내역 한 번에 넣기">
+    const ok = agreed();
+    show(`<div class="pe-dim" data-bfx></div><div class="pe-panel bf-gp" role="dialog" aria-modal="true" aria-label="카드·은행 내역 한 번에 넣기">
       <div class="pe-top"><button type="button" class="pe-ib" data-bfx aria-label="닫기">✕</button><b>내역 한 번에 넣기</b><span class="pe-ib" aria-hidden="true"></span></div>
       <div class="pe-body">
-        <ol class="bf-steps">
-          <li><i>1</i><div><b>내역 파일 받기</b><span>은행·카드 앱의 「거래내역」에서 엑셀로 저장해요. 메일로 받은 파일도 돼요.</span></div></li>
-          <li><i>2</i><div><b>파일 고르기</b><span>아래 버튼을 눌러 그 파일을 골라요. 여러 개를 한 번에 골라도 돼요.</span></div></li>
-          <li><i>3</i><div><b>확인하고 넣기</b><span>분류는 셈이가 알아서 붙여요. 버튼 한 번이면 끝나요.</span></div></li>
-        </ol>
-        <label class="btn fill wide file-btn bf-pick">파일 고르기<input type="file" id="bf-gfile" multiple accept=".xls,.xlsx,.csv,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
-        <p class="bf-safe">🔒 파일은 이 기기 안에서만 읽어요. 서버로 보내지 않아요.</p>
+        ${ok ? `<label class="bf-way main file-btn"><span class="bf-wi" aria-hidden="true">📸</span><span class="bf-wt"><b>캡처 사진으로 넣기 <em>추천</em></b><small>카드·은행·토스 앱의 내역 화면을 캡처해서 고르면 끝나요</small></span><i>›</i><input type="file" id="bf-shot" multiple accept="${IMG_ACC}"></label>`
+          : `<button type="button" class="bf-way main" data-bfagree><span class="bf-wi" aria-hidden="true">📸</span><span class="bf-wt"><b>캡처 사진으로 넣기 <em>추천</em></b><small>카드·은행·토스 앱의 내역 화면을 캡처해서 고르면 끝나요</small></span><i>›</i></button>`}
+        <button type="button" class="bf-way" data-bfpaste><span class="bf-wi" aria-hidden="true">💬</span><span class="bf-wt"><b>결제 문자 붙여넣기</b><small>카드 결제 문자를 복사한 뒤 누르면 바로 읽어요</small></span><i>›</i></button>
+        <label class="bf-filelink file-btn">엑셀·CSV 파일이 있다면 여기로 <input type="file" id="bf-gfile" multiple accept=".xls,.xlsx,.csv,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+      </div></div>`);
+  }
+  function agreeSheet() {
+    show(`<div class="pe-dim" data-bfx></div><div class="pe-panel bf-gp" role="dialog" aria-modal="true" aria-label="캡처 사진으로 넣기">
+      <div class="pe-top"><button type="button" class="pe-ib" data-bfback aria-label="뒤로">‹</button><b>캡처 사진으로 넣기</b><button type="button" class="pe-ib" data-bfx aria-label="닫기">✕</button></div>
+      <div class="pe-body">
+        <p class="bf-lead">카드·은행·토스 앱에서 <b>내역 화면을 캡처</b>한 뒤, 그 사진만 고르면 셈이가 읽어서 가계부에 적어 드려요.</p>
+        <p class="bf-small">사진은 내용을 읽는 데만 쓰고 돈셈은 저장하지 않아요. 읽기는 미국 Anthropic의 AI(Claude)가 하며 사진이 그 서버로 보내져요. <a href="/privacy/#ai">자세히</a></p>
+        <label class="btn fill wide file-btn bf-pick">동의하고 사진 고르기<input type="file" id="bf-shot" data-agree multiple accept="${IMG_ACC}"></label>
       </div></div>`);
   }
   function onClick(e) {
-    const t = e.target.closest('[data-bfx],[data-bfpay],#bf-save,#bf-more'); if (!t) return;
+    const t = e.target.closest('[data-bfx],[data-bfpay],[data-bfagree],[data-bfpaste],[data-bfback],#bf-sms-go,#bf-save,#bf-more'); if (!t) return;
     if (t.dataset.bfx !== undefined) return close();
+    if (t.dataset.bfagree !== undefined) return agreeSheet();
+    if (t.dataset.bfback !== undefined) return guide();
+    if (t.dataset.bfpaste !== undefined) return pasteNow();
+    if (t.id === 'bf-sms-go') { const res = parseSms($('bf-sms').value); if (res) return open(res, '붙여 넣은 문자'); if (window.toast) window.toast('결제 금액을 찾지 못했어요. 문자를 통째로 붙여 넣어 주세요.'); return; }
     if (t.id === 'bf-more') { showList = !showList; drawList(); return; }
     if (t.dataset.bfpay !== undefined) { const on = payId !== t.dataset.bfpay; payId = on ? t.dataset.bfpay : ''; el.querySelectorAll('[data-bfpay]').forEach(b => b.classList.toggle('on', on && b === t)); return; }
     const p = picked(); if (!p.length) return;
@@ -189,6 +283,7 @@
   function onChange(e) {
     const t = e.target;
     if (t.id === 'bf-gfile') { const fs = [...t.files]; t.value = ''; if (fs.length) window.donsemBankFiles(fs); }
+    else if (t.id === 'bf-shot') { const fs = [...t.files]; if (t.dataset.agree !== undefined) { try { localStorage.setItem(CK, '1'); } catch (er) { /* 괜찮아요 */ } } t.value = ''; if (fs.length) window.donsemBankShots(fs); }
     else if (t.id === 'bf-within') { withIn = t.checked; drawList(); drawSum(); }
     else if (t.dataset.i !== undefined) { items[t.dataset.i].on = t.checked; t.closest('li').classList.toggle('off', !t.checked); drawSum(); }
     else if (t.dataset.c !== undefined) { items[t.dataset.c].cat = t.value; drawSum(); }
@@ -232,7 +327,7 @@
   // PC에서는 파일을 가계부 화면에 끌어다 놓아도 돼요
   const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
   document.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
-  document.addEventListener('drop', e => { if (!hasFiles(e) || e.target.closest('input[type=file]')) return; e.preventDefault(); const fs = [...e.dataTransfer.files].filter(f => /\.(xlsx?|csv|txt)$/i.test(f.name)); if (fs.length) window.donsemBankFiles(fs); });
+  document.addEventListener('drop', e => { if (!hasFiles(e) || e.target.closest('input[type=file]')) return; e.preventDefault(); const fs = [...e.dataTransfer.files].filter(f => /\.(xlsx?|csv|txt)$/i.test(f.name)); if (fs.length) window.donsemBankFiles(fs); else { const im = [...e.dataTransfer.files].filter(f => /^image\//.test(f.type)); if (im.length) { if (agreed()) window.donsemBankShots(im); else agreeSheet(); } } });
   if ($('bf-open')) $('bf-open').addEventListener('click', guide);
   drawUndo();
 })();
