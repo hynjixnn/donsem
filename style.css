@@ -214,6 +214,18 @@ footer a { color: var(--muted) !important; }
 .sum b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .sum b.minus { color: #d70015; }
 .budget-box { margin-top: 12px; }
+/* 이번 주 생활비 (12-08): 요일별 막대 7개 + 하루 평균 점선 */
+.wk-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.wk-box[hidden] { display: none; }
+.wk-bars { position: relative; display: flex; align-items: flex-end; gap: 8px; height: 104px; margin: 14px 2px 0; padding-bottom: 22px; box-sizing: border-box; }
+.wk-bars::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(22px + (100% - 22px) * var(--avg, .5)); border-top: 1px dashed var(--muted); opacity: .55; }
+.wk-b { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.wk-b i { display: block; width: 100%; max-width: 30px; min-height: 3px; border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--blue) 38%, transparent); }
+.wk-b.today i { background: var(--blue); }
+.wk-b.over i { background: #e5342b; }
+.wk-b.future i { background: var(--line); }
+.wk-b small { position: absolute; left: 0; right: 0; bottom: -20px; text-align: center; font-size: 11px; color: var(--muted); }
+.wk-b.today small { color: var(--text); font-weight: 700; }
 .budget-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 15px; }
 .bar { height: 10px; border-radius: 980px; background: var(--seg-bg); overflow: hidden; margin-top: 8px; }
 .bar i { display: block; height: 100%; border-radius: 980px; background: var(--blue); transition: width .3s ease; }
