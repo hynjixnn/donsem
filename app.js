@@ -11,6 +11,9 @@ const gaEvent = (name, p) => { try { gtag('event', name, Object.assign({ page: l
   [['preconnect', 'https://fonts.googleapis.com'], ['preconnect', 'https://fonts.gstatic.com']].forEach(([r, u]) => { const l = document.createElement('link'); l.rel = r; l.href = u; if (u.includes('gstatic')) l.crossOrigin = ''; h.append(l); });
   const l = document.createElement('link'); l.id = 'f-brand'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Saira+Stencil+One&display=swap'; h.append(l); })();
 const MAX_REC = 1e11; // 가계부·고정지출·자산·목표에 넣을 수 있는 가장 큰 금액 (1,000억 원) — 실수로 0을 많이 눌러도 화면이 망가지지 않게
+// 결제수단별 한 달 한도 (12-08): donsem:budget.pays = [{ id, name, limit }], 기록에는 pay: id. 고정지출은 세지 않아요
+const payList = b => (b && Array.isArray(b.pays) ? b.pays.filter(p => p && p.id && p.name).slice(0, 8).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 12), limit: Math.max(0, Math.round(Number(p.limit)) || 0) })) : []);
+const payUsed = (b, id, ym) => (b && Array.isArray(b.entries) ? b.entries : []).filter(e => e.type === 'out' && e.pay === id && String(e.date).startsWith(ym)).reduce((a, e) => a + e.amt, 0);
 const won = n => (Number.isFinite(n) ? Math.round(n).toLocaleString('ko-KR') + '원' : '계산할 수 없을 만큼 큰 금액'); // 숫자를 너무 크게 넣어도 '∞원'이 아니라 말로 알려 줘요
 const minus = n => (Math.round(n) ? '-' : '') + won(n); // 빼는 돈이 0원이면 '-0원' 대신 '0원'
 const num = s => parseFloat(String(s).replace(/[^0-9.]/g, '')) || 0;
@@ -1992,7 +1995,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
     const b = JSON.parse(localStorage.getItem('donsem:budget'));
     if (b && Array.isArray(b.entries) && subSync(b.entries)) localStorage.setItem('donsem:budget', JSON.stringify(b));
   } catch (e) { /* 괜찮아요 */ }
-  let mode = 'quick', type = 'out', cat = CATS.out[0], dDate = '', sheet = null, ov = {}, items = [], sub = '', subFor = null, calY = 0, calM = 0, subCat = '식비';
+  let mode = 'quick', type = 'out', cat = CATS.out[0], dDate = '', sheet = null, ov = {}, items = [], sub = '', subFor = null, calY = 0, calM = 0, subCat = '식비', payCur = '';
   // 자주 쓰는 기록: 최근 90일 동안 같은 분류·금액·메모로 두 번 넘게 적은 지출 → 누르면 빠른 입력에 한 줄 더해져요
   function favList() {
     let b; try { b = JSON.parse(localStorage.getItem('donsem:budget')); } catch (e) { b = null; }
@@ -2108,6 +2111,15 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
     }
     closeSub();
   }
+  // 결제수단을 등록한 사람에게만 고르는 칸이 보여요. 마지막에 고른 것을 기억해요
+  function drawPay(first) {
+    let b; try { b = JSON.parse(localStorage.getItem('donsem:budget')); } catch (e) { b = null; }
+    const ps = payList(b), box = sheet.querySelector('.qa-pay');
+    if (first) payCur = b && ps.some(p => p.id === b.payLast) ? b.payLast : '';
+    box.hidden = !ps.length; if (!ps.length) { payCur = ''; return; }
+    const es = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    box.innerHTML = '<span>결제수단</span><div class="chips">' + ps.map(p => `<button type="button" data-pay="${es(p.id)}" class="${p.id === payCur ? 'on' : ''}">${es(p.name)}</button>`).join('') + `<button type="button" data-pay="" class="${payCur ? '' : 'on'}">선택 안 함</button></div>`;
+  }
   let qaDate = ''; // 달력에서 '이날 쓴 돈 적기'를 누르면 그 날짜로 적어요 (없으면 오늘)
   function open(day) {
     qaDate = typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
@@ -2119,6 +2131,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
           <div class="qa-grip"></div>
           <div class="qa-head"><b id="qa-title">바로 기록하기</b><button type="button" class="qa-x" data-close="1" aria-label="닫기">×</button></div>
           <div class="qa-tabs" data-on="quick"><i></i><button type="button" data-mode="quick" class="on">빠른 입력</button><button type="button" data-mode="direct">직접 입력</button></div>
+          <div class="qa-pay" hidden></div>
           <div class="qa-quick">
             <div class="qa-hero"><img class="semi semi-bob" src="/icons/semi-blink.svg" width="92" height="92" alt="" aria-hidden="true"><b>말하듯이 적으면 셈이가 정리해요</b><span>내용과 금액만 적으면 자동으로 분류돼요</span></div>
             <div class="qa-tbox"><textarea class="qa-text" rows="1" maxlength="400" placeholder="예: 애플뮤직 8,900 커피 4,500" aria-label="빠른 입력: 이름과 금액" autocomplete="off" enterkeyhint="enter"></textarea></div>
@@ -2140,6 +2153,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
         </div>
         <div class="qa-sub" hidden><div class="qa-sub-dim" data-subx="1"></div><div class="qa-sub-in" role="dialog" aria-modal="true"></div></div>`;
       document.body.append(sheet);
+      sheet.querySelector('.qa-pay').addEventListener('click', e => { const b = e.target.closest('[data-pay]'); if (!b) return; e.stopPropagation(); payCur = b.dataset.pay; drawPay(); });
       const amt = sheet.querySelector('.qa-amt input'), ta = sheet.querySelector('.qa-text');
       amt.addEventListener('input', () => {
         const d = amt.value.replace(/[^0-9]/g, '');
@@ -2193,7 +2207,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
     }
     dDate = qaDate; ov = {};
     sheet.querySelector('.qa-text').value = '';
-    drawFav(); setMode('quick');
+    drawFav(); setMode('quick'); drawPay(true);
     sheet.querySelector('#qa-title').textContent = qaDate && qaDate !== today() ? `${Number(qaDate.slice(5, 7))}월 ${Number(qaDate.slice(8))}일에 기록하기` : '바로 기록하기';
     sheet.classList.add('show');
     document.documentElement.classList.add('qa-open');
@@ -2230,6 +2244,9 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
     try { b = JSON.parse(localStorage.getItem('donsem:budget')); } catch (e) { b = null; }
     if (!b || !Array.isArray(b.entries)) b = { entries: [], budget: (b && b.budget) || 0 };
     const before = budgetStreak(b.entries);
+    const payOn = payList(b).find(p => p.id === payCur), ymNow = today().slice(0, 7), payBefore = payOn ? payUsed(b, payOn.id, ymNow) : 0;
+    if (payOn) rows.forEach(r => { if (r.type === 'out') r.pay = payOn.id; });
+    if (payList(b).length) b.payLast = payOn ? payOn.id : '';
     const fx = loadFixed(), subs = [], g0 = goneList(), g1 = g0.filter(n => !rows.some(r => r.cat === '구독' && norm(r.memo) === n));
     if (g1.length !== g0.length) { try { localStorage.setItem(GONE, JSON.stringify(g1)); } catch (e) { /* 괜찮아요 */ } } // 지웠던 구독을 다시 적으면 다시 고정지출로
     rows.forEach((r, i) => { const l = linkSub(r, b.entries, fx); if (l) subs.push(l); b.entries.push(Object.assign({ id: (l && l.id) || Date.now().toString(36) + i + Math.random().toString(36).slice(2, 6) }, r)); });
@@ -2240,7 +2257,9 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
     close();
     const cnt = mode === 'quick' ? items.length : 1;
     const subMsg = subs.length ? (subs[0].made ? `구독이라 고정지출에도 넣었어요. 다음 달부터 매달 ${subs[0].item.day}일에 미리 보여요 📅` : subs[0].moved ? `「${subs[0].item.name}」 결제일을 매달 ${subs[0].item.day}일로 맞췄어요 📅` : `고정지출 「${subs[0].item.name}」(매달 ${subs[0].item.day}일)의 이번 달 결제로 적었어요.`) : '';
-    toast(subMsg || streakCheer(before, b.entries) || (cnt > 1 ? `${cnt}건을 가계부에 기록했어요.` : `${one.memo && mode === 'quick' ? one.memo.replace(/ 할부 1\/\d+$/, '') : one.cat} ${won(mode === 'quick' && items[0].inst ? items[0].amt : one.amt)}을 가계부에 기록했어요.`));
+    let payMsg = ''; // 이번 기록으로 한도의 80%·100%를 처음 넘었을 때만 알려요
+    if (payOn && payOn.limit > 0) { const u = payUsed(b, payOn.id, ymNow), r0 = payBefore / payOn.limit, r1 = u / payOn.limit; if (r1 >= 1 && r0 < 1) payMsg = `🚨 ${payOn.name} 한 달 한도를 ${won(u - payOn.limit)} 넘었어요.`; else if (r1 >= 0.8 && r0 < 0.8) payMsg = `⚠️ ${payOn.name} 한도의 ${Math.floor(r1 * 100)}%를 썼어요. ${won(payOn.limit - u)} 남았어요.`; }
+    toast(payMsg || subMsg || streakCheer(before, b.entries) || (cnt > 1 ? `${cnt}건을 가계부에 기록했어요.` : `${one.memo && mode === 'quick' ? one.memo.replace(/ 할부 1\/\d+$/, '') : one.cat} ${won(mode === 'quick' && items[0].inst ? items[0].amt : one.amt)}을 가계부에 기록했어요.`));
     markDailyFull();
     if (typeof window.drawToday === 'function') window.drawToday();
     if (path === '/budget/') { try { if (firstDay !== today()) sessionStorage.setItem('donsem:selday', firstDay); } catch (e) { /* 괜찮아요 */ } if (subs.length) setTimeout(() => location.reload(), 1200); else window.dispatchEvent(new Event('donsem:data')); } // 12-02: 화면 전체를 새로 불러오지 않고 달력만 다시 그려요 (고정지출이 바뀌는 구독만 새로 불러와요) // 가계부를 보고 있었다면 바로 반영
@@ -4942,6 +4961,12 @@ const GUIDE_FOR = {
       const leftDays = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() - n.getDate() + 1;
       if (r >= 0.8) out.push({ id: `bud-${today.slice(0, 7)}-${r >= 1 ? 100 : 80}`, ico: r >= 1 ? '🚨' : '⚠️', bg: '#FFE9E9', t: '이번 달 예산', r: '지금', u: 0, m: r >= 1 ? `🚨 예산 ${won(used - b.budget)} 초과! 이대로면 다음 달 카드값 폭탄이에요` : `⚠️ 예산 ${Math.floor(r * 100)}% 소진! 남은 ${won(b.budget - used)}으로 ${leftDays}일을 버텨야 해요`, go: '/budget/' });
     }
+    // ④-2 결제수단별 한 달 한도: 80%·100%를 넘으면
+    payList(b).forEach(p => {
+      if (!(p.limit > 0)) return;
+      const u = payUsed(b, p.id, today.slice(0, 7)), r = u / p.limit;
+      if (r >= 0.8) out.push({ id: `pay-${today.slice(0, 7)}-${p.id}-${r >= 1 ? 100 : 80}`, ico: '💳', bg: '#FFE9E9', t: '결제수단 한도', r: '지금', u: 0, m: r >= 1 ? `🚨 ${p.name} 한도 ${won(u - p.limit)} 초과! 이번 달은 여기서 멈춰야 해요` : `⚠️ ${p.name} 한도 ${Math.floor(r * 100)}% 소진! 남은 돈은 ${won(p.limit - u)}뿐이에요`, go: '/budget/#budget' });
+    });
     // ⑤ 연속 기록
     if (typeof budgetStreak === 'function' && entries.length) {
       const s = budgetStreak(entries);

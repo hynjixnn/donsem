@@ -214,6 +214,24 @@ footer a { color: var(--muted) !important; }
 .sum b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .sum b.minus { color: #d70015; }
 .budget-box { margin-top: 12px; }
+/* 결제수단별 한 달 한도 (12-08) */
+.pl-row { margin-top: 16px; }
+.pl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 15px; }
+.pl-top b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pl-top b.over { color: #e5342b; }
+.pl-sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pl-ed { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.pl-ed .field { flex: 1 1 0; min-width: 0; margin: 0; }
+.pl-ed .field input { font-size: 16px; min-width: 0; width: 100%; }
+.pl-del { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--seg-bg); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+#b-pays > .link { display: inline-block; margin-top: 12px; }
+.qa-pay { display: flex; align-items: center; gap: 10px; margin: 12px 2px 10px; }
+.qa-pay[hidden] { display: none; }
+.qa-pay > span { flex: none; font-size: 13px; color: var(--muted); }
+.qa-pay .chips { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 2px; scrollbar-width: none; }
+.qa-pay .chips::-webkit-scrollbar { display: none; }
+.qa-pay .chips button, .pe-payl .chips button { flex: none; font-size: 13px; padding: 6px 12px; white-space: nowrap; }
+.pe-payl .chips { flex: 1; min-width: 0; gap: 6px; padding: 6px 0; }
 /* 이번 주 생활비 (12-08): 요일별 막대 7개 + 하루 평균 점선 */
 .wk-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .wk-box[hidden] { display: none; }
