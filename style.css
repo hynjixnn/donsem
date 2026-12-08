@@ -5807,3 +5807,32 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 .ed-note ul { margin: 0; padding-left: 20px; }
 .ed-note li { margin: 6px 0; }
 @media (max-width: 760px) { .ed-note { margin: 32px 0 8px; padding: 16px 16px; } }
+
+/* 은행·카드 내역 파일 올리기 */
+.bf-pick { color: #fff; }
+.bf-how { margin-top: 14px; font-size: 14px; color: var(--muted); }
+.bf-how summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.bf-how p { margin: 8px 0 0; line-height: 1.6; }
+.bf-undo { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.bf .pe-body { padding-bottom: 12px; }
+.bf-file { margin: 6px 0 2px; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-sum { margin: 0 0 8px; font-size: 16px; }
+.bf-note { margin: 6px 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.bf-opt { display: block; margin: 12px 0; font-size: 14px; }
+.bf-opt > span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; }
+.bf-in { display: flex; align-items: center; gap: 8px; }
+.bf-in input, .bf-ck input { width: 20px; height: 20px; accent-color: var(--blue); }
+.bf-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.bf-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+.bf-list li.off .bf-mid, .bf-list li.off strong { opacity: .4; }
+.bf-ck { flex: none; display: grid; place-items: center; width: 28px; height: 44px; margin: 0; }
+.bf-mid { flex: 1; min-width: 0; }
+.bf-mid b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-mid span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.bf-mid select { font: inherit; font-size: 13px; color: var(--blue); border: 0; padding: 0 18px 0 0; margin: 0; width: auto; height: 24px; min-height: 0; max-width: 120px; background-color: transparent; background-position: right 0 center; }
+.bf-mid em { display: block; font-style: normal; color: #c2410c; }
+.bf-list strong { flex: none; font-size: 15px; font-variant-numeric: tabular-nums; }
+.bf-list strong.in { color: var(--blue); }
+.bf-foot { flex: none; padding: 10px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+.bf-foot .btn.wide { margin-top: 0; border: 0; }
+.bf-foot .btn:disabled { opacity: .45; }

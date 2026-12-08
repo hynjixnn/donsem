@@ -1075,6 +1075,13 @@
       data.entries.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, e.type === 'in' ? '수입' : '지출', q(e.cat), e.amt, q(e.memo || ''), e.imp ? 'O' : '', q(payName(e.pay))].join(',')));
     download(`돈셈-가계부-${stamp()}.csv`, '﻿' + lines.join('\n'), 'text/csv'); // 엑셀에서 한글이 깨지지 않게 BOM을 붙여요
   });
+  // 은행·카드 내역 파일 올리기 (/bankfile.js 가 읽고, 여기서는 넣고 빼기만 해요)
+  window.donsemBudgetApi = {
+    cats: CATS, entries: () => data.entries, pays: () => data.pays,
+    add(list) { data.entries = data.entries.concat(list); save(); render(); },
+    remove(ids) { const s = new Set(ids); data.entries = data.entries.filter(x => !s.has(x.id)); save(); render(); },
+  };
+  if ($('b-bank')) $('b-bank').addEventListener('change', e => { const file = e.target.files[0]; e.target.value = ''; if (file && window.donsemBankFile) window.donsemBankFile(file); });
   $('b-import').addEventListener('change', async e => {
     const file = e.target.files[0];
     e.target.value = '';

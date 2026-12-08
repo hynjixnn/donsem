@@ -1892,6 +1892,8 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
   const learned = () => { try { return JSON.parse(localStorage.getItem(LEARN)) || {}; } catch (e) { return {}; } };
   const brandOf = name => { const n = norm(name); if (!n) return null; const mine = myBrands().map(myBrandObj).filter(b => n.includes(norm(b.name))).sort((a, b) => b.name.length - a.name.length)[0]; if (mine) return mine; const hit = BKEYS.find(([k]) => n.includes(norm(k))); return hit ? hit[1] : null; };
   const wordCat = (name, map) => { const n = norm(name); for (const [c, ws] of Object.entries(map)) if (ws.split(' ').some(w => n.includes(norm(w)))) return c; return ''; };
+  // 가게 이름으로 분류 맞추기 (내역 파일 올리기에서 써요): 내가 바꿔 둔 분류 → 브랜드 → 흔한 말 순서
+  window.donsemGuessCat = (name, type) => { const L = learned(), brand = brandOf(name), l = L[norm(name)] || (brand && L['b:' + brand.name]); if (l && l[0] === type && CATS[type].includes(l[1])) return l[1]; if (type === 'in') return wordCat(name, IN_WORDS) || '기타'; const c = (brand && brand.cat) || wordCat(name, WORDS) || '기타'; return CATS.out.includes(c) ? c : '기타'; };
   // 금액 글자 정리: 3만5천 → 35000, 1.5만 → 15000, 12,000 → 12000
   const fixNums = s => s.replace(/(\d),(?=\d{3})/g, '$1')
     .replace(/(\d+(?:\.\d+)?)\s*만\s*(\d+)\s*천/g, (m, a, b) => String(Math.round(a * 1e4 + b * 1e3)))
