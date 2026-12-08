@@ -5665,7 +5665,7 @@ function mountDateAlerts(box) {
     { s: 3, t: '돈셈 마스터', c: '#f2708f', bg: '#fbe3ea', semi: '/img/semi-laptop.png', n: [['retirement', '노후자금', '/retirement/'], ['fortune', '🔥 7일 연속', '/benefits/', () => best() >= 7], ['piggy-big', '셈 포인트 300P', '/benefits/', () => pts() >= 300], ['clover', '리그 승급하기', '/league/', () => ((rd('donsem:lg-last') || {}).tier || 0) >= 1]] },
   ];
   const SEC = { 1: ['돈 계산 기초', '생활 속 돈 계산을 하나씩 해 보며 돈셈 계산기와 친해져요.'], 2: ['돈 관리 습관', '출석·캘린더·셈이·자산 기능으로 매일 돈을 챙기는 습관을 만들어요.'], 3: ['돈 고수', '투자·절세·내 집 마련까지, 한 단계 깊은 돈 계산에 도전해요.'] };
-  const icon = id => I[id] || `/icons/${id}.webp`;
+  const icon = id => I[id] || `/icons/${ICON_FILE[id] || id + ".webp"}`;
   // 유닛마다 다른 셈이 (듀오링고 길 옆 캐릭터처럼)
   const SEMI = ['coin', 'wallet', 'piggy', 'search', 'house', 'flower', 'briefcase', 'bag', 'sleep', 'hourglass', 'bell', 'calendar', 'phone', 'crown', 'megaphone', 'rocket', 'umbrella', 'key', 'diamond', 'trophy'];
   const data = () => U.map(u => Object.assign({}, u, { d: u.n.map(x => { try { return !!(x[3] ? x[3]() : used(x[2])); } catch (e) { return false; } }) }));
