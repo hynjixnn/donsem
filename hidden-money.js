@@ -68,19 +68,21 @@
   }
   const readMoney = id => { const el = document.getElementById(id); return el ? num(el.value) : 0; };
   box.addEventListener('input', e => { if (e.target.matches('input[inputmode="numeric"]')) { const d = e.target.value.replace(/[^0-9]/g, '').slice(0, 12); e.target.value = d ? Number(d).toLocaleString('ko-KR') : ''; } });
+  // 단계가 바뀔 때마다 질문을 화면 맨 위로 올려요 (휴대폰에서 「이전·다음」 버튼이 아래 메뉴에 가려지지 않게)
+  const up = () => box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   box.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.work) { st.work = b.dataset.work; st.step = 2; return draw(); }
+    if (b.dataset.work) { st.work = b.dataset.work; st.step = 2; draw(); return up(); }
     if (b.dataset.have) { const k = b.dataset.have; st.have = st.have.includes(k) ? st.have.filter(x => x !== k) : st.have.concat(k); return draw(); }
-    if (b.hasAttribute('data-back')) { st.step = Math.max(1, st.step - 1); return draw(); }
-    if (b.hasAttribute('data-restart')) { Object.assign(st, { step: 1, work: '', have: [] }); return draw(); }
+    if (b.hasAttribute('data-back')) { st.step = Math.max(1, st.step - 1); draw(); return up(); }
+    if (b.hasAttribute('data-restart')) { Object.assign(st, { step: 1, work: '', have: [] }); draw(); return up(); }
     if (b.dataset.next) {
       if (st.step === 2) { st.pay = readMoney('hm-pay'); if (!st.pay && st.work !== 'none') return toast('1년 소득을 넣어 주세요.'); }
       if (st.step === 4) { st.rent = readMoney('hm-rent') || st.rent; st.med = readMoney('hm-med'); st.irpIn = Math.min(9000000, readMoney('hm-irp')); }
       st.step = Number(b.dataset.next);
       draw();
-      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      up();
     }
   });
   box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { const n = box.querySelector('[data-next]'); if (n) n.click(); } });

@@ -72,6 +72,8 @@
       ${stats(s)}
       ${mode === 'today' ? '<p class="qz-next">내일 0시에 새 문제가 열려요.</p>' : ''}`;
     if (fresh) res.classList.add('pop');
+    // 휴대폰: 답을 누르면 정답·해설이 아래 메뉴에 가려지지 않게 화면을 살짝 올려요
+    if (fresh && window.matchMedia && matchMedia('(max-width: 760px)').matches) setTimeout(() => { const v = res.querySelector('.qz-verdict'); if (v) window.scrollTo({ top: window.scrollY + v.getBoundingClientRect().top - Math.round(window.innerHeight * 0.32), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 250);
     res.querySelector('[data-act="share"]').addEventListener('click', share);
     res.querySelector('[data-act="more"]').addEventListener('click', more);
     crowd(res.querySelector('.qz-crowd'), choice, answer);
