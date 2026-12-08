@@ -5836,3 +5836,20 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 .bf-foot { flex: none; padding: 10px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
 .bf-foot .btn.wide { margin-top: 0; border: 0; }
 .bf-foot .btn:disabled { opacity: .45; }
+.bf-open { margin: 14px 0 4px; border-style: solid; background: var(--accent-soft); }
+.bf-h { margin: 14px 0 4px; font-size: 24px; letter-spacing: -.02em; }
+.bf-sum b { font-weight: 700; }
+.bf-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.bf-cats span { font-size: 13px; padding: 5px 10px; border-radius: 980px; background: var(--card); color: var(--text); }
+.bf-more { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 14px 0 0; padding: 14px 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--line) 50%, transparent); background: none; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+.bf-more i { font-style: normal; color: var(--muted); font-size: 18px; }
+.bf-list[hidden] { display: none; }
+.bf-foot p { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.bf-steps { list-style: none; margin: 14px 0 6px; padding: 0; }
+.bf-steps li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; }
+.bf-steps i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--blue); font-style: normal; font-weight: 700; font-size: 14px; }
+.bf-steps b { display: block; font-size: 16px; }
+.bf-steps span { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.bf-safe { margin: 12px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+.bf .bf-pick.wide { display: flex; align-items: center; justify-content: center; margin-top: 12px; border: 0; }
+@media (max-width: 640px) { .bf-gp { top: auto; max-height: 92vh; } }

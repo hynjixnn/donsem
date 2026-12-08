@@ -104,18 +104,26 @@
     return { list, canceled, isBank };
   }
 
-  // ── 미리 보기 창 ──
-  let el = null, items = [], payId = '', withIn = true;
+  // ── 미리 보기 창: 찾은 건수와 큰 버튼 하나만 먼저 보여 주고, 하나씩 고치기는 접어 둬요 ──
+  let el = null, items = [], payId = '', withIn = true, showList = false, skipNote = '';
+  const sheet = () => { if (!el) { el = document.createElement('div'); el.className = 'pe bf'; el.hidden = true; document.body.append(el); el.addEventListener('click', onClick); el.addEventListener('change', onChange); } return el; };
+  const show = html => { sheet().innerHTML = html; el.hidden = false; document.documentElement.classList.add('qa-open'); requestAnimationFrame(() => el.classList.add('show')); };
   const close = () => { if (!el) return; el.classList.remove('show'); document.documentElement.classList.remove('qa-open'); setTimeout(() => { el.hidden = true; }, 220); };
   const picked = () => items.filter(x => x.on && (withIn || x.type === 'out'));
   function drawSum() {
     const p = picked(), o = p.filter(x => x.type === 'out'), n = p.filter(x => x.type === 'in');
-    $('bf-sum').innerHTML = `<b>지출 ${o.length}건</b> ${won(o.reduce((s, x) => s + x.amt, 0))}${n.length ? ` · <b>수입 ${n.length}건</b> ${won(n.reduce((s, x) => s + x.amt, 0))}` : ''}`;
+    $('bf-h').textContent = `${p.length}건을 넣을게요`;
+    $('bf-sum').innerHTML = `지출 ${o.length}건 <b>${won(o.reduce((s, x) => s + x.amt, 0))}</b>${n.length ? ` · 수입 ${n.length}건 <b>${won(n.reduce((s, x) => s + x.amt, 0))}</b>` : ''}`;
+    const by = {}; o.forEach(x => { by[x.cat] = (by[x.cat] || 0) + x.amt; });
+    $('bf-cats').innerHTML = Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([c, v]) => `<span>${esc(c)} ${won(v)}</span>`).join('');
     $('bf-save').textContent = p.length ? `${p.length}건 가계부에 넣기` : '넣을 기록을 골라 주세요';
     $('bf-save').disabled = !p.length;
   }
   function drawList() {
     const cats = api().cats;
+    $('bf-list').hidden = !showList;
+    $('bf-more').innerHTML = showList ? '접기 <i>⌃</i>' : '하나씩 확인하고 고치기 <i>›</i>';
+    if (!showList) { $('bf-list').innerHTML = ''; return; }
     $('bf-list').innerHTML = items.map((x, i) => (!withIn && x.type === 'in') ? '' : `<li class="${x.on ? '' : 'off'}">
       <label class="bf-ck"><input type="checkbox" data-i="${i}"${x.on ? ' checked' : ''} aria-label="이 기록 넣기"></label>
       <div class="bf-mid"><b>${esc(x.memo || (x.type === 'in' ? '입금' : '지출'))}</b>
@@ -124,45 +132,66 @@
   }
   function open(res, name) {
     const a = api(), have = new Set(a.entries().map(e => `${e.date}|${e.type}|${e.amt}`));
+    let dupN = 0, cardN = 0;
     items = res.list.map(x => {
-      const dup = have.has(`${x.date}|${x.type}|${x.amt}`), card = res.isBank && x.type === 'out' && /카드대금|카드결제|결제대금|카드값|카드출금/.test(x.memo.replace(/\s/g, ''));
+      const dup = have.has(`${x.date}|${x.type}|${x.amt}`), card = !dup && res.isBank && x.type === 'out' && /카드대금|카드결제|결제대금|카드값|카드출금/.test(x.memo.replace(/\s/g, ''));
+      if (dup) dupN++; if (card) cardN++;
       return { ...x, cat: window.donsemGuessCat ? window.donsemGuessCat(x.memo, x.type) : '기타', on: !dup && !card, tag: dup ? '이미 있어요' : card ? '카드값 · 겹침 주의' : '' };
     }).sort((p, q) => q.date.localeCompare(p.date));
-    payId = ''; withIn = true;
+    payId = ''; withIn = true; showList = false;
     const pays = a.pays(), hasIn = items.some(x => x.type === 'in'), dates = items.map(x => x.date).sort();
-    if (!el) { el = document.createElement('div'); el.className = 'pe bf'; el.hidden = true; document.body.append(el); el.addEventListener('click', onClick); el.addEventListener('change', onChange); }
-    el.innerHTML = `<div class="pe-dim" data-bfx></div><div class="pe-panel" role="dialog" aria-modal="true" aria-label="내역 파일 미리 보기">
-      <div class="pe-top"><button type="button" class="pe-ib" data-bfx aria-label="닫기">✕</button><b>내역 파일 미리 보기</b><span class="pe-ib" aria-hidden="true"></span></div>
+    const skipped = [res.canceled ? `취소된 결제 ${res.canceled}건` : '', dupN ? `이미 적어 둔 ${dupN}건` : '', cardN ? `카드값 ${cardN}건` : ''].filter(Boolean);
+    skipNote = skipped.length ? `${skipped.join(', ')}은 빼 뒀어요.` : '';
+    show(`<div class="pe-dim" data-bfx></div><div class="pe-panel" role="dialog" aria-modal="true" aria-label="내역 파일 확인">
+      <div class="pe-top"><button type="button" class="pe-ib" data-bfx aria-label="닫기">✕</button><b>내역 확인</b><span class="pe-ib" aria-hidden="true"></span></div>
       <div class="pe-body">
-        <p class="bf-file">${esc(name)} · ${dates[0].slice(5).replace('-', '.')}~${dates[dates.length - 1].slice(5).replace('-', '.')}</p>
+        <h3 class="bf-h" id="bf-h"></h3>
         <p class="bf-sum" id="bf-sum"></p>
-        ${res.canceled ? `<p class="bf-note">취소된 결제 ${res.canceled}건은 뺐어요.</p>` : ''}
-        ${pays.length ? `<div class="bf-opt"><span>이 파일의 결제수단</span><div class="chips" id="bf-pays">${pays.map(p => `<button type="button" data-bfpay="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button type="button" data-bfpay="" class="on">선택 안 함</button></div></div>` : ''}
+        <p class="bf-file">${esc(name)} · ${dates[0].slice(5).replace('-', '.')}~${dates[dates.length - 1].slice(5).replace('-', '.')}</p>
+        <div class="bf-cats" id="bf-cats"></div>
+        ${skipNote ? `<p class="bf-note">✓ ${skipNote}</p>` : ''}
+        ${pays.length ? `<div class="bf-opt"><span>어떤 카드·계좌 내역인가요? (안 골라도 돼요)</span><div class="chips" id="bf-pays">${pays.map(p => `<button type="button" data-bfpay="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div></div>` : ''}
         ${hasIn ? '<label class="bf-opt bf-in"><input type="checkbox" id="bf-within" checked> 수입(입금)도 같이 넣기</label>' : ''}
-        <p class="bf-note">분류는 자동으로 붙였어요. 틀린 건 눌러서 바꾸고, 빼고 싶은 건 체크를 풀어 주세요.</p>
-        <ul class="bf-list" id="bf-list"></ul>
+        <button type="button" class="bf-more" id="bf-more"></button>
+        <ul class="bf-list" id="bf-list" hidden></ul>
       </div>
-      <div class="bf-foot"><button type="button" class="btn fill wide" id="bf-save"></button></div></div>`;
+      <div class="bf-foot"><button type="button" class="btn fill wide" id="bf-save"></button><p>분류는 자동으로 붙였어요. 넣은 뒤에도 고치거나 되돌릴 수 있어요.</p></div></div>`);
     drawList(); drawSum();
-    el.hidden = false; document.documentElement.classList.add('qa-open'); requestAnimationFrame(() => el.classList.add('show'));
+  }
+  // 안내 창: 세 걸음만 보여 주고 큰 버튼 하나
+  function guide() {
+    show(`<div class="pe-dim" data-bfx></div><div class="pe-panel bf-gp" role="dialog" aria-modal="true" aria-label="은행·카드 내역 한 번에 넣기">
+      <div class="pe-top"><button type="button" class="pe-ib" data-bfx aria-label="닫기">✕</button><b>내역 한 번에 넣기</b><span class="pe-ib" aria-hidden="true"></span></div>
+      <div class="pe-body">
+        <ol class="bf-steps">
+          <li><i>1</i><div><b>내역 파일 받기</b><span>은행·카드 앱의 「거래내역」에서 엑셀로 저장해요. 메일로 받은 파일도 돼요.</span></div></li>
+          <li><i>2</i><div><b>파일 고르기</b><span>아래 버튼을 눌러 그 파일을 골라요. 여러 개를 한 번에 골라도 돼요.</span></div></li>
+          <li><i>3</i><div><b>확인하고 넣기</b><span>분류는 셈이가 알아서 붙여요. 버튼 한 번이면 끝나요.</span></div></li>
+        </ol>
+        <label class="btn fill wide file-btn bf-pick">파일 고르기<input type="file" id="bf-gfile" multiple accept=".xls,.xlsx,.csv,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+        <p class="bf-safe">🔒 파일은 이 기기 안에서만 읽어요. 서버로 보내지 않아요.</p>
+      </div></div>`);
   }
   function onClick(e) {
-    const t = e.target.closest('[data-bfx],[data-bfpay],#bf-save'); if (!t) return;
+    const t = e.target.closest('[data-bfx],[data-bfpay],#bf-save,#bf-more'); if (!t) return;
     if (t.dataset.bfx !== undefined) return close();
-    if (t.dataset.bfpay !== undefined) { payId = t.dataset.bfpay; el.querySelectorAll('[data-bfpay]').forEach(b => b.classList.toggle('on', b === t)); return; }
+    if (t.id === 'bf-more') { showList = !showList; drawList(); return; }
+    if (t.dataset.bfpay !== undefined) { const on = payId !== t.dataset.bfpay; payId = on ? t.dataset.bfpay : ''; el.querySelectorAll('[data-bfpay]').forEach(b => b.classList.toggle('on', on && b === t)); return; }
     const p = picked(); if (!p.length) return;
     const base = 'bf' + Date.now().toString(36);
     const list = p.map((x, i) => ({ id: base + i.toString(36), type: x.type, amt: x.amt, cat: x.cat, date: x.date, memo: x.memo, ...(payId && x.type === 'out' ? { pay: payId } : {}) }));
     api().add(list);
     try { localStorage.setItem(LAST, JSON.stringify({ ids: list.map(x => x.id), at: Date.now() })); } catch (err) { /* 괜찮아요 */ }
     close(); drawUndo();
+    const top = $('budget'); if (top) window.scrollTo({ top: Math.max(0, top.getBoundingClientRect().top + window.scrollY - 120), behavior: 'smooth' });
     if (window.toast) window.toast(`${list.length}건을 가계부에 넣었어요.`);
   }
   function onChange(e) {
     const t = e.target;
-    if (t.id === 'bf-within') { withIn = t.checked; drawList(); drawSum(); }
+    if (t.id === 'bf-gfile') { const fs = [...t.files]; t.value = ''; if (fs.length) window.donsemBankFiles(fs); }
+    else if (t.id === 'bf-within') { withIn = t.checked; drawList(); drawSum(); }
     else if (t.dataset.i !== undefined) { items[t.dataset.i].on = t.checked; t.closest('li').classList.toggle('off', !t.checked); drawSum(); }
-    else if (t.dataset.c !== undefined) items[t.dataset.c].cat = t.value;
+    else if (t.dataset.c !== undefined) { items[t.dataset.c].cat = t.value; drawSum(); }
   }
 
   // ── 되돌리기 ──
@@ -179,17 +208,31 @@
     });
   }
 
-  window.donsemBankFile = async file => {
+  // 파일 여러 개를 한 번에 읽어 합쳐요
+  window.donsemBankFiles = async files => {
     const say = m => { if (window.toast) window.toast(m); };
-    if (file.size > 15 * 1024 * 1024) return say('파일이 너무 커요. 기간을 줄여서 다시 받아 주세요.');
-    let rows;
-    try { rows = await readRows(file); }
-    catch (e) { return say(e && e.message === 'net' ? '엑셀 파일을 읽을 준비를 못 했어요. 인터넷 연결을 확인해 주세요.' : /password|encrypt/i.test(String(e && e.message)) ? '비밀번호가 걸린 파일이에요. 비밀번호 없이 다시 저장한 뒤 올려 주세요.' : '이 파일은 읽을 수 없어요. 엑셀(xls·xlsx)이나 CSV 파일인지 확인해 주세요.'); }
-    const res = parseRows(rows);
-    if (!res) return say('날짜와 금액 칸을 찾지 못했어요. 거래 내역 파일이 맞는지 확인해 주세요.');
-    if (!res.list.length) return say('넣을 수 있는 거래가 없어요.');
-    open(res, file.name);
+    const all = { list: [], canceled: 0, isBank: false }; let err = '', okN = 0;
+    for (const file of [...files].slice(0, 10)) {
+      if (file.size > 15 * 1024 * 1024) { err = '파일이 너무 커요. 기간을 줄여서 다시 받아 주세요.'; continue; }
+      let rows;
+      try { rows = await readRows(file); }
+      catch (e) { err = e && e.message === 'net' ? '엑셀 파일을 읽을 준비를 못 했어요. 인터넷 연결을 확인해 주세요.' : /password|encrypt/i.test(String(e && e.message)) ? '비밀번호가 걸린 파일이에요. 비밀번호 없이 다시 저장한 뒤 올려 주세요.' : '이 파일은 읽을 수 없어요. 엑셀(xls·xlsx)이나 CSV 파일인지 확인해 주세요.'; continue; }
+      const res = parseRows(rows);
+      if (!res) { err = '날짜와 금액 칸을 찾지 못했어요. 거래 내역 파일이 맞는지 확인해 주세요.'; continue; }
+      okN++; all.canceled += res.canceled; all.isBank = all.isBank || res.isBank;
+      const seen = new Set(all.list.map(x => `${x.date}|${x.type}|${x.amt}|${x.memo}`)); // 같은 파일을 두 번 골라도 한 번만
+      res.list.forEach(x => { const k = `${x.date}|${x.type}|${x.amt}|${x.memo}`; if (okN === 1 || !seen.has(k)) all.list.push(x); });
+    }
+    if (!all.list.length) return say(err || '넣을 수 있는 거래가 없어요.');
+    open(all, okN > 1 ? `파일 ${okN}개` : files[0].name);
   };
+  window.donsemBankFile = file => window.donsemBankFiles([file]);
+  window.donsemBankGuide = guide;
   window.donsemBankParse = parseRows; // 검사용
+  // PC에서는 파일을 가계부 화면에 끌어다 놓아도 돼요
+  const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+  document.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  document.addEventListener('drop', e => { if (!hasFiles(e) || e.target.closest('input[type=file]')) return; e.preventDefault(); const fs = [...e.dataTransfer.files].filter(f => /\.(xlsx?|csv|txt)$/i.test(f.name)); if (fs.length) window.donsemBankFiles(fs); });
+  if ($('bf-open')) $('bf-open').addEventListener('click', guide);
   drawUndo();
 })();

@@ -1081,7 +1081,7 @@
     add(list) { data.entries = data.entries.concat(list); save(); render(); },
     remove(ids) { const s = new Set(ids); data.entries = data.entries.filter(x => !s.has(x.id)); save(); render(); },
   };
-  if ($('b-bank')) $('b-bank').addEventListener('change', e => { const file = e.target.files[0]; e.target.value = ''; if (file && window.donsemBankFile) window.donsemBankFile(file); });
+  if ($('b-bank')) $('b-bank').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length && window.donsemBankFiles) window.donsemBankFiles(fs); });
   $('b-import').addEventListener('change', async e => {
     const file = e.target.files[0];
     e.target.value = '';

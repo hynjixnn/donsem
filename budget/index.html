@@ -108,6 +108,7 @@
       <div><span>지출</span><b id="b-out"></b></div>
       <div><span>남은 돈</span><b id="b-left"></b></div>
     </div>
+    <button type="button" class="pd-set bf-open" id="bf-open"><span aria-hidden="true">📄</span><span><b>은행·카드 내역 한 번에 넣기</b><small>내역 파일만 고르면 가계부가 알아서 채워져요</small></span><i>›</i></button>
     <div class="budget-box" id="b-budget"></div>
     <div class="budget-box wk-box" id="b-week"></div>
     <div class="budget-box wk-box" id="b-pays"></div>
@@ -281,7 +282,7 @@
   <section data-tab="book" class="card sub-card" id="bank-file">
     <h2>은행·카드 내역 파일 올리기</h2>
     <p class="sub small">은행·카드 앱에서 받은 거래 내역 파일(엑셀·CSV)을 올리면 가계부가 한 번에 채워져요. 파일은 이 기기 안에서만 읽고, 서버로 보내지 않아요.</p>
-    <div class="row-btns"><label class="btn fill file-btn bf-pick">내역 파일 고르기<input type="file" id="b-bank" accept=".xls,.xlsx,.csv,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>
+    <div class="row-btns"><label class="btn fill file-btn bf-pick">내역 파일 고르기<input type="file" id="b-bank" multiple accept=".xls,.xlsx,.csv,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>
     <div id="bf-undo"></div>
     <details class="bf-how"><summary>내역 파일은 어디서 받나요?</summary>
       <p>은행 앱·홈페이지의 「거래내역 조회」, 카드사의 「이용내역」 화면에서 「엑셀로 저장」이나 「내보내기」를 누르면 받을 수 있어요. 메일로 받은 파일도 돼요.</p>
