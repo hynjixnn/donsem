@@ -5780,6 +5780,15 @@ function mountDateAlerts(box) {
   card.classList.add('has-semi'); h1.before(im);
 })();
 
+// ── 12-08 휴대폰: 예시 답 상자(.q-ans)를 결과 아래로 옮겨서, 숫자 넣는 칸이 첫 화면에 바로 보이게 해요 (PC는 그대로) ──
+(() => {
+  if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
+  const qa = document.querySelector('.card > .q-ans'); if (!qa) return;
+  const card = qa.parentElement, res = card.querySelector(':scope > .result');
+  if (!res || !card.querySelector('input, select')) return;
+  res.after(qa); qa.classList.add('q-ans-end');
+})();
+
 // ── 11-28 매거진 제목 옆 셈이: 위 메뉴(한눈에·이번 달·용어·연말정산·월급·모으기·집)마다 어울리는 셈이로 바뀌어요 ──
 (() => {
   if (location.pathname !== '/guide/') return;
