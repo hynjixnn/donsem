@@ -5909,3 +5909,6 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 .g-src em { font-style: normal; font-weight: 700; font-size: 16px; color: var(--blue); text-align: right; }
 .g-src p { margin: 3px 0 2px; font-size: 14px; line-height: 1.55; color: var(--muted) !important; }
 .g-src span { font-size: 12.5px; color: var(--muted); }
+
+/* 분석·Pro 탭에서는 휴대폰의 + 버튼이 큰 버튼을 가려서 숨겨요 (기록 추가는 캘린더·가계부 탭에서) */
+@media (max-width: 760px) { html[data-pt="anal"] .fab-add, html[data-pt="pro"] .fab-add { display: none !important; } }

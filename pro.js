@@ -70,7 +70,8 @@
   let tab = 'an';
   try { const t = sessionStorage.getItem('donsem:pro-tab'); if (TABS.some(x => x[0] === t)) tab = t; } catch (e) { /* 괜찮아요 */ }
   { const qp = new URLSearchParams(location.search).get('pro'); if (TABS.some(x => x[0] === qp)) { tab = qp; // 「Pro에서 이어서 보기」로 오면 그 탭 내용이 바로 보이게 내려 줘요
-    setTimeout(() => { const sg = $('pro-seg'); if (sg) sg.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 700); } }
+    let used = 0; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { used = 1; }, { passive: true, once: true }));
+    [700, 2800].forEach(ms => setTimeout(() => { const sg = $('pro-seg'); if (sg && !used && Math.abs(sg.getBoundingClientRect().top - 150) > 60) sg.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, ms)); } }
   const seg = $('pro-seg');
   seg.innerHTML = TABS.map(([k, l, p]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === tab}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg><span>${l}</span></button>`).join('');
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.k; try { sessionStorage.setItem('donsem:pro-tab', tab); } catch (er) { /* 괜찮아요 */ } draw(); });

@@ -5399,7 +5399,7 @@ const GUIDE_FOR = {
   fitTop(); window.addEventListener('resize', fitTop);
   const show = (t, scroll) => {
     if (!links.some(a => a.dataset.t === t)) t = links[0].dataset.t;
-    const changed = t !== cur; cur = t;
+    const changed = t !== cur; cur = t; document.documentElement.dataset.pt = t;
     tagHome(); document.querySelectorAll('[data-tab]').forEach(s => s.classList.toggle('pt-off', s.dataset.tab !== t));
     links.forEach(a => { const on = a.dataset.t === t; a.classList.toggle('on', on); a.setAttribute('aria-selected', String(on)); if (on) a.scrollIntoView({ block: 'nearest', inline: 'center' }); });
     if (changed) { window.dispatchEvent(new Event('resize')); document.dispatchEvent(new CustomEvent('donsem:tab', { detail: t })); }
@@ -5945,7 +5945,9 @@ function mountDateAlerts(box) {
   const fix = () => { const w = document.querySelector('body > .wrap'); if (!w) return; w.querySelectorAll('.pt-first').forEach(e => e.classList.remove('pt-first')); const v = [...w.children].find(e => e.offsetHeight > 0 && getComputedStyle(e).display !== 'none'); if (v) v.classList.add('pt-first'); };
   addEventListener('hashchange', () => setTimeout(fix, 30)); document.addEventListener('click', e => { if (e.target.closest('.pt-tabs a')) setTimeout(fix, 60); });
   setTimeout(fix, 200); setTimeout(fix, 1200);
-  if (location.hash && innerWidth <= 760) { setTimeout(() => scrollTo(0, 0), 250); setTimeout(() => scrollTo(0, 0), 900); }
+  if (location.hash && innerWidth <= 760 && !/[?&]pro=/.test(location.search)) { setTimeout(() => scrollTo(0, 0), 250); setTimeout(() => scrollTo(0, 0), 900); }
+  // 메뉴 주소(#fixed 등)로 들어왔는데 브라우저가 뒤늦게 화면을 내려 버리면, 손대기 전까지는 맨 위로 되돌려요
+  if (location.hash && innerWidth <= 760 && !/[?&]pro=/.test(location.search) && document.querySelector('.pt-tabs a[href="' + location.hash.replace(/"/g, '') + '"]')) { let used = 0; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { used = 1; }, { passive: true, once: true })); const up = () => { if (!used && scrollY > 0) scrollTo(0, 0); }; [1500, 2200, 3000, 4000].forEach(ms => setTimeout(up, ms)); addEventListener('load', () => [100, 800, 1800].forEach(ms => setTimeout(up, ms))); }
 })();
 
 // 아파트 단지 페이지: 「다른 단지와 비교」 차트는 필요할 때만 따로 불러와요 (/apt/cmp.js)
