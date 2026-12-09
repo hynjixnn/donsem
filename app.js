@@ -1679,7 +1679,7 @@ function updateDock() {
 
 // 12-09 아이폰에서 「1,060,000원」이 쉼표에서 줄이 꺾이던 것: 쉼표 숫자를 한 덩어리로 묶어요 (글자는 그대로)
 function keepNums(sel) {
-  document.querySelectorAll(sel || '.q-ans, .insight, .rows b').forEach(box => {
+  document.querySelectorAll(sel || '.q-ans, .insight, .rows b, .big small').forEach(box => {
     const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), list = [];
     while (w.nextNode()) if (/\d,\d{3}/.test(w.currentNode.nodeValue) && !w.currentNode.parentElement.classList.contains('kn')) list.push(w.currentNode);
     list.forEach(t => {

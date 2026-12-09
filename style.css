@@ -5968,6 +5968,6 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 #assets #a-items + details.mm-in[open] > summary { background: var(--field); color: var(--blue); }
 #assets:has(#a-items > .empty) .mm-note, #assets:has(#a-items > .empty) #a-items + details.mm-in ~ details.mm-in { display: none; }
 @media (max-width: 760px) { html[data-pt="assets"] .fab-add { display: none !important; } }
-.q-ans .kn, .insight .kn, .rows .kn { white-space: nowrap; }
+.q-ans .kn, .insight .kn, .rows .kn, .big .kn { white-space: nowrap; }
 .rows div > span:first-child { flex: 1 0 28%; }
 .rows b .kn { color: inherit; }
