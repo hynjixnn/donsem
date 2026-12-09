@@ -218,6 +218,28 @@ function wage() {
     amt.value = Math.round(next).toLocaleString('ko-KR');
   }, true);
 })();
+// 12-09 연봉 실수령액·연봉 상위 % 계산기도 연봉↔월급을 바꿔 누르면 금액을 같이 바꿔요 (연봉 4천만 원인 채로 월급을 누르면 월급 4천만 원으로 계산되던 것)
+[['m_mode', 'm_amt'], ['sr_mode', 'sr_amt']].forEach(([mk, ak]) => {
+  const box = document.querySelector(`.seg[data-k="${mk}"]`), amt = document.querySelector(`input[data-k="${ak}"]`);
+  if (!box || !amt) return;
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'), on = box.querySelector('.on');
+    if (!b || !on || b === on) return;
+    const A = num(amt.value);
+    if (A <= 0) return;
+    const sev = document.querySelector('.seg[data-k="m_sev"] .on'), per = mk === 'm_mode' && sev && sev.dataset.v === 'in' ? 13 : 12; // 퇴직금 포함 연봉은 13으로 나눠요
+    const next = on.dataset.v === 'year' && b.dataset.v === 'month' ? A / per : on.dataset.v === 'month' && b.dataset.v === 'year' ? A * per : A;
+    amt.value = Math.round(next).toLocaleString('ko-KR');
+  }, true);
+});
+// 12-09 예전 버그로 「연봉 10,320원」처럼 말이 안 되게 작은 값이 저장돼 있으면 시급으로 바로잡아요 (시급 4원이 계속 보이던 것)
+try {
+  const K = 'donsem:last:/wage/', s = localStorage.getItem(K);
+  if (s) {
+    const q = new URLSearchParams(s), m = q.get('w_mode'), a = Number(String(q.get('w_amt') || '').replace(/[^\d.]/g, ''));
+    if (a > 0 && ((m === 'year' && a < 1000000) || (m === 'month' && a < 100000) || (m === 'hour' && a < 1000))) { q.set('w_mode', 'hour'); if (a < 1000) q.set('w_amt', '10,320'); localStorage.setItem(K, q.toString()); }
+  }
+} catch (e) { /* 저장소를 못 쓰면 그냥 둬요 */ }
 
 // ── 해가 바뀌면 숫자도 저절로 바뀌어요: 2027년 1월 1일(한국 시간)부터 2027년 기준으로 계산해요 ──
 const Y27 = Date.now() >= Date.UTC(2026, 11, 31, 15); // 2027-01-01 00:00 KST
