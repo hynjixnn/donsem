@@ -203,6 +203,22 @@ function wage() {
     (w < 15 ? `<p style="font-size:12px;color:var(--muted);margin:10px 0 0">주 15시간 미만이라 주휴수당 없이 계산했어요.</p>` : '');
 }
 
+// 12-09 시급·월급·연봉을 바꿔 누르면 금액도 같은 값으로 바꿔요 (시급 10,320원 → 연봉을 누르면 10,320원이 연봉이 돼 「시급 4원」이 나오던 것)
+(() => {
+  const box = document.querySelector('.seg[data-k="w_mode"]'), amt = document.querySelector('input[data-k="w_amt"]');
+  if (!box || !amt) return;
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'), on = box.querySelector('.on');
+    if (!b || !on || b === on) return;
+    const A = num(amt.value), w = val('w_hours');
+    if (A <= 0 || w <= 0) return;
+    const hol = w >= 15 ? Math.min(w, 40) / 40 * 8 : 0, mh = Math.round((w + hol) * 365 / 7 / 12);
+    const hour = on.dataset.v === 'hour' ? A : on.dataset.v === 'month' ? A / mh : A / 12 / mh;
+    const next = b.dataset.v === 'hour' ? hour : b.dataset.v === 'month' ? hour * mh : hour * mh * 12;
+    amt.value = Math.round(next).toLocaleString('ko-KR');
+  }, true);
+})();
+
 // ── 해가 바뀌면 숫자도 저절로 바뀌어요: 2027년 1월 1일(한국 시간)부터 2027년 기준으로 계산해요 ──
 const Y27 = Date.now() >= Date.UTC(2026, 11, 31, 15); // 2027-01-01 00:00 KST
 const RULE_YEAR = Y27 ? 2027 : 2026;
@@ -1661,10 +1677,28 @@ function updateDock() {
   dock.classList.toggle('show', !resultVisible && !!big);
 }
 
+// 12-09 아이폰에서 「1,060,000원」이 쉼표에서 줄이 꺾이던 것: 쉼표 숫자를 한 덩어리로 묶어요 (글자는 그대로)
+function keepNums(sel) {
+  document.querySelectorAll(sel || '.q-ans, .insight, .rows b').forEach(box => {
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), list = [];
+    while (w.nextNode()) if (/\d,\d{3}/.test(w.currentNode.nodeValue) && !w.currentNode.parentElement.classList.contains('kn')) list.push(w.currentNode);
+    list.forEach(t => {
+      const f = document.createDocumentFragment();
+      t.nodeValue.split(/(\d{1,3}(?:,\d{3})+(?:\.\d+)?(?:원|%)?)/).forEach((p, i) => {
+        if (!p) return;
+        if (i % 2) { const s = document.createElement('span'); s.className = 'kn'; s.textContent = p; f.append(s); } else f.append(p);
+      });
+      t.replaceWith(f);
+    });
+  });
+}
+document.addEventListener('DOMContentLoaded', () => keepNums());
+
 function afterRun() {
   moneyInputs.forEach(el => { el.closest('.field').nextElementSibling.querySelector('.krw').textContent = korean(num(el.value)); });
   animateBig();
   updateDock();
+  keepNums();
   remember();
   if (window.updateNext) window.updateNext(); // 숫자를 바꾸면 추천 링크의 숫자도 같이
   if (window.updateSave) window.updateSave(); // 저장하기 버튼의 금액도 같이
