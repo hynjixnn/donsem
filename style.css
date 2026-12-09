@@ -5912,3 +5912,35 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 
 /* 분석·Pro 탭에서는 휴대폰의 + 버튼이 큰 버튼을 가려서 숨겨요 (기록 추가는 캘린더·가계부 탭에서) */
 @media (max-width: 760px) { html[data-pt="anal"] .fab-add, html[data-pt="pro"] .fab-add { display: none !important; } }
+
+/* 12-09 읽기 쉽게: 안 읽히던 글자, 너무 작은 글자·버튼 손보기 */
+.rc-page .rc-semi { background: var(--accent-soft); color: var(--text); align-items: flex-start; } /* 놓친 연말정산 안내 상자: 어두운 바탕에 어두운 글자라 안 읽혔어요 */
+.qs button { opacity: 1; }
+.qs button:nth-of-type(1) { --qc: #8F6CC6; } .qs button:nth-of-type(2) { --qc: #8358BE; } .qs button:nth-of-type(3) { --qc: #7A4BB5; }
+.ts-ph { color: #737378; }
+/* 누르는 곳 넓히기: 모양은 그대로 두고 손가락이 닿는 넓이만 키워요 */
+.info, .hm-h > a, .tc-go, .hg-head > a, .loss-me-btn, .wk-link, .wk-nav button, .bn-more, .mc-c > a, .vd-go { position: relative; }
+.info::after, .hm-h > a::after, .tc-go::after, .hg-head > a::after, .loss-me-btn::after, .wk-link::after, .wk-nav button::after, .bn-more::after, .mc-c > a::after, .vd-go::after { content: ''; position: absolute; inset: -11px -8px; }
+.info::after { inset: -13px; }
+.how-pill::before { content: ''; position: absolute; inset: -9px -4px; }
+@media (max-width: 760px) {
+  .tabbar .tab-label { font-size: 11.5px; }
+  .carry { font-size: 12px; }
+  .pt-ad { font-size: 12px; }
+  .card label small { font-size: 12.5px; }
+  .cal-amt .cal-out, .cal-amt .cal-in { font-size: 10.5px; }
+  .wk-d small { font-size: 11px; }
+  .rc-yrs button small, .rc-yrs button em { font-size: 11px; }
+  .hq-tag { font-size: 10px; }
+  .cb-seen { font-size: 10.5px; }
+  .stk-b { font-size: 10.5px; }
+  .pro-seg button span { font-size: 12px; }
+  .imp-f button { min-height: 32px; }
+  .cal-loss .loss-row { min-height: 38px; }
+  .cal-loss .loss-all { min-height: 36px; }
+}
+.rc-yrs button.last small { color: #b5620e; } .rc-yrs button em { background: #c2690f; }
+.stk-b.on { background: #e8590c; }
+.pu-h small { opacity: 1; }
+.pth-stat small { font-size: 12px; }
+.ns-stats span { display: block; line-height: 1.35; word-break: keep-all; }
