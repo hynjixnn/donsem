@@ -5971,3 +5971,20 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 .q-ans .kn, .insight .kn, .rows .kn, .big .kn { white-space: nowrap; }
 .rows div > span:first-child { flex: 1 0 28%; }
 .rows b .kn { color: inherit; }
+
+/* 12-09 사용방법: 사이페이처럼 화면 사진 옆에 어울리는 셈이 그림을 둬요 */
+.how-stage { flex: 1 1 0; min-height: 0; display: flex; justify-content: center; margin-top: 16px; }
+.how-dev { position: relative; height: 100%; max-width: 72%; }
+.how-dev.pic { aspect-ratio: 574 / 1226; }
+.how-dev.ins { width: min(250px, 72%); }
+.how-dev .how-phone { width: 100% !important; max-width: none !important; height: 100%; margin: 0 !important; aspect-ratio: auto !important; }
+.how-semi { position: absolute; z-index: 2; width: 64%; height: auto; pointer-events: none; filter: drop-shadow(0 8px 14px rgba(60, 30, 110, .22)); animation: howSemi .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.how-semi.r { right: -24%; bottom: 6%; } .how-semi.rt { right: -24%; top: 3%; transform-origin: right top; }
+.how-semi.l { left: -24%; bottom: 28%; }
+.how-semi.l { transform-origin: left bottom; } .how-semi.r { transform-origin: right bottom; }
+@keyframes howSemi { from { opacity: 0; transform: scale(.6) translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .how-semi { animation: none; } }
+
+/* 12-09 새 버전으로 저절로 새로 고치는 동안 덮어 보여 줘요 (그 사이 누른 탭이 사라지던 것) */
+.sw-reload { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: swRl .2s ease both; }
+.sw-reload p { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); } @keyframes swRl { from { opacity: 0; } }

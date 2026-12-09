@@ -227,9 +227,11 @@ function wage() {
     if (!b || !on || b === on) return;
     const A = num(amt.value);
     if (A <= 0) return;
+    if (amt.dataset.was && amt.dataset.wasTo === String(A) && amt.dataset.wasMode === b.dataset.v) { amt.value = Number(amt.dataset.was).toLocaleString('ko-KR'); delete amt.dataset.was; return; } // 바꾸기 전 숫자로 그대로 돌아와요 (4,166,667×12 = 50,000,004 가 되지 않게)
     const sev = document.querySelector('.seg[data-k="m_sev"] .on'), per = mk === 'm_mode' && sev && sev.dataset.v === 'in' ? 13 : 12; // 퇴직금 포함 연봉은 13으로 나눠요
     const next = on.dataset.v === 'year' && b.dataset.v === 'month' ? A / per : on.dataset.v === 'month' && b.dataset.v === 'year' ? A * per : A;
     amt.value = Math.round(next).toLocaleString('ko-KR');
+    amt.dataset.was = String(A); amt.dataset.wasTo = String(Math.round(next)); amt.dataset.wasMode = on.dataset.v;
   }, true);
 });
 // 12-09 예전 버그로 「연봉 10,320원」처럼 말이 안 되게 작은 값이 저장돼 있으면 시급으로 바로잡아요 (시급 4원이 계속 보이던 것)
@@ -1795,7 +1797,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (swDone) return; swDone = true;
       const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-      if (Date.now() - t0 < 15000 && !typing && !touched) { location.reload(); return; } // 이미 누르거나 입력했으면 갑자기 새로 고치지 않고 아래 띠로 알려요 (12-02: 입력하다 화면이 새로 고쳐지던 문제)
+      if (Date.now() - t0 < 15000 && !typing && !touched) { const ov = document.createElement('div'); ov.className = 'sw-reload'; ov.innerHTML = '<p class="semi-wait">새 화면으로 바꾸고 있어요</p>'; document.body.append(ov); location.reload(); return; } // 12-09 새로 고치는 1~2초 동안 옛 화면을 누르면 탭이 사라져서(첫 탭이 안 먹던 것), 바꾸는 중이라고 덮어 보여 줘요 // 이미 누르거나 입력했으면 갑자기 새로 고치지 않고 아래 띠로 알려요 (12-02: 입력하다 화면이 새로 고쳐지던 문제)
       const bar = document.createElement('button'); bar.type = 'button'; bar.className = 'sw-new'; bar.textContent = '돈셈이 새로 바뀌었어요 · 눌러서 새로 보기';
       bar.addEventListener('click', () => location.reload()); document.body.append(bar);
     });
@@ -5310,31 +5312,32 @@ const GUIDE_FOR = {
 (() => {
   const bar = document.querySelector('.topbar-in'); if (!bar || !bar.querySelector('.brand')) return;
   const KEY = 'donsem:how-seen', app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  // 12-09 사이페이처럼: 장마다 어울리는 셈이 그림을 화면 옆에 두고, 설명은 한두 줄로 짧게 [제목, 설명, 사진, 빨간 동그라미, 셈이, 셈이 자리]
   const S = [
-    ['처음이라면 돈셈 소개부터 보세요', '돈셈 소개 페이지(doncalculator.com/intro/)에서 화면을 아래로 내리기만 하면 연봉 실수령액·캘린더·셈이·혜택을 한 번에 둘러볼 수 있어요.', '/how/intro.jpg'],
-    ['돈 관리 코스를 게임처럼 깨 보세요', '₩ 혜택·미션의 「돈 관리 코스」에서 섹션 3개·유닛 20개를 한 칸씩 깨면 돈셈 계산기와 기능을 자연스럽게 익혀요. 유닛을 다 깨면 보물 상자에서 30P를 받아요.', '/how/path.jpg'],
-    ['궁금한 계산을 골라 주세요', '아래 「계산기」를 누르고 왼쪽에서 돈 관리·저축·대출·월급 같은 분류를 고르면, 오른쪽에 그림으로 계산기가 모여 있어요. 내려도 위 검색창은 그대로 있어요.', '/how/1.jpg'],
-    ['숫자만 넣으면 바로 계산돼요', '가입도 설치도 필요 없어요. 금액을 바꾸면 결과도 함께 바뀌어요.', '/how/2.jpg'],
-    ['가계부에 쓴 돈을 적어 보세요', '한 달 예산·이번 주 생활비·카드별 한도가 얼마 남았는지 바로 보여요. 기록은 이 기기에만 저장되고, 서버로 보내지 않아요.', '/how/3.jpg'],
-    ['부동산 정보도 한곳에서 보세요', '부동산 메뉴에서 아파트 실거래가와 서울 재건축·재개발 구역을 볼 수 있어요.', '/how/4.jpg'],
-    ['매거진에서 돈 이야기를 읽어 보세요', '홈의 「매거진」 아이콘이나 「돈셈 매거진」에서 연말정산·월급·집·저축 기사를 사진으로 골라 읽어요. 위 메뉴로 「이번 달」 마감과 「용어」 사전도 볼 수 있어요.', '/how/mag.jpg'],
-    ['DONSAM 로고를 누르면 홈으로 가요', '어느 화면에 있어도 왼쪽 위 로고만 누르면 홈으로 돌아와요. 홈 검색창 아래 「추천·연말정산·내 자산 순위·숨은 돈 찾기·퀴즈」 메뉴를 누르면 위는 그대로 두고 아래 내용만 바뀌어요. 계산기·부동산·캘린더는 맨 아래 메뉴에서 열어요. 이 안내는 모든 화면 위쪽 「사용방법」을 누르면 다시 볼 수 있어요.', '/how/5.jpg', 1],
-    ['궁금하면 셈이에게 물어보세요', '오른쪽 위 보라색 셈이를 누르면 세금·금융 상식과 이번 달 쓴 돈까지 찾아 알려 드려요.', '/how/6.jpg'],
-    ['₩ 버튼에서 오늘의 미션을 해 보세요', '오른쪽 위 ₩ 동그라미를 누르면 오늘의 돈 미션 5개(출석·퀴즈·가계부·셈이·계산기)로 셈 포인트를 모으고, 놓치면 손해인 혜택도 한눈에 봐요.', '/how/8.jpg'],
-    ['마이는 아래 메뉴 맨 오른쪽에 있어요', '아래 메뉴 다섯 번째 「마이」에서 맨 위 셈이를 누르면 셈이가 한 일·예약해 둔 알림·함께한 추억을 볼 수 있어요. 셈이 사용량, 화면 모드·대화창 꾸미기·백업 같은 설정도 한곳에서 바꿔요.', '/how/7.jpg'],
+    ['처음이라면 돈셈 소개부터 보세요', '소개 화면을 아래로 내리기만 하면 돈셈을 한 번에 둘러볼 수 있어요.', '/how/intro.jpg', 0, 'wave', 'r'],
+    ['돈 관리 코스를 게임처럼 깨 보세요', '한 칸씩 깨다 보면 돈셈 쓰는 법이 저절로 익숙해져요. 다 깨면 30P를 드려요.', '/how/path.jpg', 0, 'trophy', 'l'],
+    ['궁금한 계산을 골라 주세요', '아래 「계산기」를 누르고 분류를 고르면 계산기가 모여 있어요.', '/how/1.jpg', 0, 'calc', 'r'],
+    ['숫자만 넣으면 바로 계산돼요', '가입도 설치도 필요 없어요. 숫자를 바꾸면 결과도 바로 바뀌어요.', '/how/2.jpg', 0, 'pencil', 'l'],
+    ['가계부에 쓴 돈을 적어 보세요', '이번 달 예산이 얼마 남았는지 바로 보여요. 기록은 내 폰에만 저장돼요.', '/how/3.jpg', 0, 'wallet', 'r'],
+    ['부동산 정보도 한곳에서 보세요', '아파트 실거래가와 서울 재건축·재개발 구역을 볼 수 있어요.', '/how/4.jpg', 0, 'house', 'l'],
+    ['매거진에서 돈 이야기를 읽어 보세요', '연말정산·월급·집 이야기를 사진으로 골라 읽어요.', '/how/mag.jpg', 0, 'book', 'r'],
+    ['DONSAM 로고를 누르면 홈으로 가요', '어느 화면에서든 왼쪽 위 로고만 누르면 돼요. 이 안내는 위쪽 「사용방법」에서 다시 볼 수 있어요.', '/how/5.jpg', 1, 'happy', 'r'],
+    ['궁금하면 셈이에게 물어보세요', '오른쪽 위 셈이를 누르고 세금·돈 이야기를 편하게 물어보세요.', '/how/6.jpg', 0, 'search', 'l'],
+    ['₩ 버튼에서 오늘의 미션을 해 보세요', '오른쪽 위 ₩를 누르고 미션을 하면 셈 포인트가 쌓여요.', '/how/8.jpg', 0, 'coin', 'r'],
+    ['마이는 아래 메뉴 맨 오른쪽에 있어요', '셈이가 한 일과 알림, 화면 설정을 한곳에서 봐요.', '/how/7.jpg', 0, 'glasses', 'l'],
   ];
-  S.push([app ? '다른 폰에도 이렇게 넣을 수 있어요' : '홈 화면에 넣으면 앱처럼 쓸 수 있어요', '', 'install']); // 앱으로 연 사람에게도 보여 줘요 (가족·친구 폰에 넣어 줄 때)
+  S.push([app ? '다른 폰에도 이렇게 넣을 수 있어요' : '홈 화면에 넣으면 앱처럼 쓸 수 있어요', '', 'install', 0, 'phone', 'rt']); // 앱으로 연 사람에게도 보여 줘요 (가족·친구 폰에 넣어 줄 때)
   const ua = navigator.userAgent; let os = /android/i.test(ua) ? 'and' : /CriOS/.test(ua) ? 'iosc' : 'ios'; // 아이폰·안드로이드에 맞는 방법을 먼저 보여 줘요 (컴퓨터는 아이폰부터)
   const INS = {
-    ios: ['Safari 아래쪽 공유 버튼을 누르고 「홈 화면에 추가」 → 오른쪽 위 「추가」를 누르면 끝이에요. 공유 버튼이 안 보이면 주소창 옆 ⋯ 안에 있어요.',
+    ios: ['아래 공유 버튼 → 「홈 화면에 추가」 → 「추가」만 누르면 끝이에요.',
       `<div class="hi-page"><b>DONSAM</b><i></i><i></i><i class="s"></i></div>
       <div class="hi-sheet"><p class="hi-cap"><em>2</em>「홈 화면에 추가」 누르기</p><ul><li>복사</li><li>즐겨찾기 추가</li><li class="on">홈 화면에 추가<span>＋</span></li><li>읽기 목록에 추가</li></ul><p class="hi-cap"><em>3</em>오른쪽 위 「추가」 누르면 끝</p></div>
       <div class="hi-bar"><span>‹</span><span>›</span><span class="on" aria-label="공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><em>1</em></span><span>▢</span><span>⧉</span></div>`],
-    iosc: ['주소창 오른쪽 공유 버튼을 누르고 「홈 화면에 추가」 → 오른쪽 위 「추가」를 누르면 끝이에요.',
+    iosc: ['주소창 옆 공유 버튼 → 「홈 화면에 추가」 → 「추가」만 누르면 끝이에요.',
       `<div class="hi-top"><span class="url">doncalculator.com</span><span class="on" aria-label="공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg><em>1</em></span></div>
       <div class="hi-page low"><b>DONSAM</b><i></i><i class="s"></i></div>
       <div class="hi-sheet low"><p class="hi-cap"><em>2</em>「홈 화면에 추가」 누르기</p><ul><li>링크 복사</li><li>읽기 목록에 추가</li><li class="on">홈 화면에 추가<span>＋</span></li></ul><p class="hi-cap"><em>3</em>오른쪽 위 「추가」 누르면 끝</p></div>`],
-    and: ['크롬 오른쪽 위 ⋮ 메뉴를 누르고 「홈 화면에 추가」(또는 「앱 설치」)를 누른 뒤 「설치」를 누르면 끝이에요.',
+    and: ['오른쪽 위 ⋮ → 「홈 화면에 추가」 → 「설치」만 누르면 끝이에요.',
       `<div class="hi-top"><span class="url">doncalculator.com</span><span class="on">⋮<em>1</em></span></div>
       <div class="hi-menu"><ul><li>새 탭</li><li>방문 기록</li><li>북마크</li><li class="on">홈 화면에 추가<em>2</em></li><li>설정</li></ul></div>
       <div class="hi-page low"><b>DONSAM</b><i></i><i></i><i class="s"></i></div><p class="hi-cap bottom"><em>3</em>「설치」 누르면 끝</p>`],
@@ -5345,11 +5348,13 @@ const GUIDE_FOR = {
   place(); addEventListener('resize', place);
   let box = null, at = 0, x0 = null;
   const draw = () => {
-    const [h, p, img, ring] = S[at], last = at === S.length - 1;
+    const [h, p, img, ring, semi, side] = S[at], last = at === S.length - 1;
     box.querySelector('.how-dots').innerHTML = S.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('');
     box.querySelector('.how-dots').setAttribute('aria-label', `${S.length}장 중 ${at + 1}번째`);
-    box.querySelector('h2').textContent = h; box.querySelector('.how-p').textContent = img === 'install' ? (app ? '지금은 이미 홈 화면 앱으로 쓰고 있어요. 가족이나 친구 폰에는 이렇게 넣어 주세요. ' : '') + INS[os][0] : p;
+    box.querySelector('h2').textContent = h; box.querySelector('.how-p').textContent = img === 'install' ? INS[os][0] : p;
     const osb = box.querySelector('.how-os'); osb.hidden = img !== 'install'; osb.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.os === os));
+    const dev = box.querySelector('.how-dev'); dev.className = 'how-dev ' + (img === 'install' ? 'ins' : 'pic'); dev.querySelectorAll('.how-semi').forEach(x => x.remove());
+    if (semi) dev.insertAdjacentHTML('beforeend', `<img class="how-semi ${side}" src="/img/semi/${semi}.png" alt="" aria-hidden="true" width="180" height="180">`);
     box.querySelector('.how-phone').innerHTML = img === 'install' ? `<div class="how-ins ${os}">${INS[os][1]}</div>` : img ? `<img src="${img}" alt="${h} 화면 예시">${ring ? '<i class="how-ring" aria-hidden="true"></i>' : ''}` : '<div class="how-home"><img src="/icon-192.png" alt=""><span>돈셈</span></div>';
     const prev = box.querySelector('[data-how="prev"]'); prev.hidden = !at;
     box.querySelector('[data-how="next"]').textContent = last ? '시작하기' : '다음';
@@ -5358,7 +5363,7 @@ const GUIDE_FOR = {
   const open = push => {
     if (!box) {
       box = document.createElement('div'); box.className = 'how-modal'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '돈셈 사용방법');
-      box.innerHTML = '<div class="how-panel"><header><button type="button" data-how="x" aria-label="닫기">×</button><b>돈셈 사용방법</b></header><div class="how-dots"></div><h2></h2><p class="how-p"></p><div class="how-os" hidden><button type="button" data-os="ios">아이폰 Safari</button><button type="button" data-os="iosc">아이폰 크롬</button><button type="button" data-os="and">안드로이드</button></div><div class="how-phone"></div><div class="how-nav"><button type="button" class="btn line" data-how="prev">이전</button><button type="button" class="btn fill" data-how="next">다음</button></div></div>';
+      box.innerHTML = '<div class="how-panel"><header><button type="button" data-how="x" aria-label="닫기">×</button><b>돈셈 사용방법</b></header><div class="how-dots"></div><h2></h2><p class="how-p"></p><div class="how-os" hidden><button type="button" data-os="ios">아이폰 Safari</button><button type="button" data-os="iosc">아이폰 크롬</button><button type="button" data-os="and">안드로이드</button></div><div class="how-stage"><div class="how-dev"><div class="how-phone"></div></div></div><div class="how-nav"><button type="button" class="btn line" data-how="prev">이전</button><button type="button" class="btn fill" data-how="next">다음</button></div></div>';
       document.body.append(box);
       box.addEventListener('click', e => { if (e.target === box) return close(); const o = e.target.closest('[data-os]'); if (o) { os = o.dataset.os; return draw(); } const b = e.target.closest('[data-how]'); if (!b) return; const k = b.dataset.how; if (k === 'x') close(); else go(k === 'next' ? 1 : -1); });
       box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
