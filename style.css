@@ -5964,3 +5964,7 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 
 /* 12-09 부동산: 구를 누르면 실거래 목록이 보이게 내려갈 때, 지도 아래쪽은 남겨요 */
 #re-deals { scroll-margin-top: 340px; }
+#assets #a-items + details.mm-in > summary { text-align: center; padding: 15px 16px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 700; font-size: 16px; }
+#assets #a-items + details.mm-in[open] > summary { background: var(--field); color: var(--blue); }
+#assets:has(#a-items > .empty) .mm-note, #assets:has(#a-items > .empty) #a-items + details.mm-in ~ details.mm-in { display: none; }
+@media (max-width: 760px) { html[data-pt="assets"] .fab-add { display: none !important; } }
