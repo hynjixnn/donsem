@@ -5992,3 +5992,7 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 /* 12-09 새 버전으로 저절로 새로 고치는 동안 덮어 보여 줘요 (그 사이 누른 탭이 사라지던 것) */
 .sw-reload { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: swRl .2s ease both; }
 .sw-reload p { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); } @keyframes swRl { from { opacity: 0; } }
+/* 12-09 리그에 연결되지 않을 때 공구 든 셈이 */
+.lg-wait::before { content: ''; display: block; width: 96px; height: 96px; margin: 0 auto 6px; background: url(/img/semi/wrench.png) center / contain no-repeat; }
+.ye-check-h { display: flex; align-items: center; gap: 8px; }
+.ye-check-h img { flex: none; width: 56px; height: 56px; margin: -10px 0 -10px -6px; }
