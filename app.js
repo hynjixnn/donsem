@@ -5062,7 +5062,7 @@ const GUIDE_FOR = {
     });
     // ⑦ 내 일정 알림
     if (typeof planAlarmsDue === 'function') planAlarmsDue().forEach(a => out.push({ id: a.id, ico: '📅', bg: '#EEE6FA', t: '내 일정', m: `⏰ ${a.when}${a.p.allDay === false && a.p.st ? ` ${a.p.st}` : ''} 「${a.p.t}」 잊지 마세요!`, sub: a.p.place ? `📍 ${a.p.place}` : '', go: '/budget/', r: a.when, hot: a.when === '오늘', u: a.when === '오늘' ? 0 : 1 }));
-    if (!out.length) out.push({ id: 'hello', ico: '👋', t: '돈셈 알림', m: entries.length ? '지금은 새 알림이 없어요. 결제 예정, 월급날, 예산을 넘을 때 여기서 알려 드려요.' : '가계부에 첫 기록을 남겨 보세요. 주간 지출과 결제 예정 알림을 여기서 보여 드려요.', go: '/budget/' });
+    if (!out.length) out.push({ id: 'hello', ico: '<img src="/img/semi/letter.png" alt="" width="42" height="42">', bg: 'transparent', t: '돈셈 알림', m: entries.length ? '지금은 새 알림이 없어요. 결제 예정, 월급날, 예산을 넘을 때 여기서 알려 드려요.' : '가계부에 첫 기록을 남겨 보세요. 주간 지출과 결제 예정 알림을 여기서 보여 드려요.', go: '/budget/' });
     return out.map((x, i) => [x, i]).sort((a, c) => (a[0].u ?? 5) - (c[0].u ?? 5) || a[1] - c[1]).map(a => a[0]); // 급한 것부터
   }
   const seen = () => new Set(read('donsem:noti-seen') || []);
@@ -5353,7 +5353,7 @@ const GUIDE_FOR = {
     box.querySelector('.how-dots').setAttribute('aria-label', `${S.length}장 중 ${at + 1}번째`);
     box.querySelector('h2').textContent = h; box.querySelector('.how-p').textContent = img === 'install' ? INS[os][0] : p;
     const osb = box.querySelector('.how-os'); osb.hidden = img !== 'install'; osb.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.os === os));
-    const dev = box.querySelector('.how-dev'); dev.className = 'how-dev ' + (img === 'install' ? 'ins' : 'pic'); dev.querySelectorAll('.how-semi').forEach(x => x.remove());
+    const dev = box.querySelector('.how-dev'); dev.className = 'how-dev ' + (img === 'install' ? 'ins' : 'pic'); box.querySelectorAll('.how-semi').forEach(x => x.remove());
     if (semi) dev.insertAdjacentHTML('beforeend', `<img class="how-semi ${side}" src="/img/semi/${semi}.png" alt="" aria-hidden="true" width="180" height="180">`);
     box.querySelector('.how-phone').innerHTML = img === 'install' ? `<div class="how-ins ${os}">${INS[os][1]}</div>` : img ? `<img src="${img}" alt="${h} 화면 예시">${ring ? '<i class="how-ring" aria-hidden="true"></i>' : ''}` : '<div class="how-home"><img src="/icon-192.png" alt=""><span>돈셈</span></div>';
     const prev = box.querySelector('[data-how="prev"]'); prev.hidden = !at;
@@ -5825,13 +5825,13 @@ function mountDateAlerts(box) {
 })();
 
 
-// ── 11-27 계산기마다 주제에 맞는 셈이 (카드 오른쪽 위) ──
+// ── 11-27 계산기마다 주제에 맞는 셈이 (카드 오른쪽 위) · 12-09 새 그림 20장 중 더 잘 맞는 11곳 바꿈 ──
 (() => {
   const M = { salary: 'wave', wage: 'briefcase', 'salary-rank': 'medal', 'holiday-pay': 'gift', 'year-end-tax': 'gift', 'year-end': 'scroll', 'income-tax': 'scroll', vat: 'calc', 'corporate-tax': 'briefcase', percent: 'calc', date: 'calendar', pyeong: 'calc', 'unit-price': 'calc', 'time-value': 'clock',
-    loan: 'coin', 'loan-limit': 'key', prepayment: 'hourglass', refinance: 'glasses', 'car-loan': 'key', 'jeonse-check': 'glasses', 'should-i': 'scale', 'financial-income-tax': 'scale',
-    savings: 'flower', deposit: 'flower', inflation: 'flower', goal: 'rocket', compound: 'chart', invest: 'chart', 'avg-price': 'chart', 'loss-recovery': 'chart', 'etf-fee': 'chart', dividend: 'pouch', 'overseas-stock-tax': 'chart', 'asset-rank': 'crown',
-    isa: 'umbrella', pension: 'umbrella', retirement: 'cushion', unemployment: 'umbrella', severance: 'briefcase', rent: 'house', 'acquisition-tax': 'house', 'brokerage-fee': 'house', 'subscription-score': 'trophy',
-    'hidden-money': 'search', 'lump-sum': 'diamond', discount: 'bag', 'used-price': 'bag', delivery: 'bag', 'fan-budget': 'card', fuel: 'coffee', 'dutch-pay': 'wallet',
+    loan: 'coin', 'loan-limit': 'key', prepayment: 'hourglass', refinance: 'glasses', 'car-loan': 'car', 'jeonse-check': 'shield', 'should-i': 'question', 'financial-income-tax': 'scale',
+    savings: 'flower', deposit: 'safe', inflation: 'flower', goal: 'flag', compound: 'chart', invest: 'chart', 'avg-price': 'chart', 'loss-recovery': 'chart', 'etf-fee': 'chart', dividend: 'moneytree', 'overseas-stock-tax': 'globe', 'asset-rank': 'crown',
+    isa: 'umbrella', pension: 'umbrella', retirement: 'cushion', unemployment: 'umbrella', severance: 'briefcase', rent: 'house', 'acquisition-tax': 'house', 'brokerage-fee': 'stamp', 'subscription-score': 'trophy',
+    'hidden-money': 'magnet', 'lump-sum': 'diamond', discount: 'coupon', 'used-price': 'bag', delivery: 'bag', 'fan-budget': 'card', fuel: 'car', 'dutch-pay': 'wallet',
     quiz: 'grad', 'money-calendar': 'calendar', 'no-spend': 'wallet', collection: 'medal', 'money-type': 'clover', redev: 'key', calculators: 'calc' };
   const parts = location.pathname.split('/').filter(Boolean), n = parts.length === 1 && M[parts[0]];
   if (!n) return;
