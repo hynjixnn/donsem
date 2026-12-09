@@ -5996,3 +5996,5 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 .lg-wait::before { content: ''; display: block; width: 96px; height: 96px; margin: 0 auto 6px; background: url(/img/semi/wrench.png) center / contain no-repeat; }
 .ye-check-h { display: flex; align-items: center; gap: 8px; }
 .ye-check-h img { flex: none; width: 56px; height: 56px; margin: -10px 0 -10px -6px; }
+/* 12-09 문의·개인정보 화면 제목 위 셈이 */
+.pg-semi { display: block; width: 88px; height: 88px; margin: -4px 0 2px -6px; }

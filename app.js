@@ -5825,12 +5825,12 @@ function mountDateAlerts(box) {
 })();
 
 
-// ── 11-27 계산기마다 주제에 맞는 셈이 (카드 오른쪽 위) · 12-09 새 그림 20장 중 더 잘 맞는 17곳 바꿈 ──
+// ── 11-27 계산기마다 주제에 맞는 셈이 (카드 오른쪽 위) · 12-09 새 그림 20장 중 더 잘 맞는 17곳 + 3차 8곳 바꿈 ──
 (() => {
-  const M = { salary: 'wave', wage: 'briefcase', 'salary-rank': 'medal', 'holiday-pay': 'gift', 'year-end-tax': 'gift', 'year-end': 'checklist', 'income-tax': 'scroll', vat: 'calc', 'corporate-tax': 'briefcase', percent: 'calc', date: 'calendar', pyeong: 'calc', 'unit-price': 'calc', 'time-value': 'clock',
-    loan: 'coin', 'loan-limit': 'key', prepayment: 'hourglass', refinance: 'compass', 'car-loan': 'car', 'jeonse-check': 'shield', 'should-i': 'question', 'financial-income-tax': 'scale',
-    savings: 'flower', deposit: 'safe', inflation: 'flower', goal: 'flag', compound: 'chart', invest: 'chart', 'avg-price': 'chart', 'loss-recovery': 'chart', 'etf-fee': 'chart', dividend: 'moneytree', 'overseas-stock-tax': 'globe', 'asset-rank': 'crown',
-    isa: 'umbrella', pension: 'umbrella', retirement: 'cushion', unemployment: 'umbrella', severance: 'briefcase', rent: 'house', 'acquisition-tax': 'house', 'brokerage-fee': 'stamp', 'subscription-score': 'trophy',
+  const M = { salary: 'wave', wage: 'stopwatch', 'salary-rank': 'medal', 'holiday-pay': 'gift', 'year-end-tax': 'gift', 'year-end': 'checklist', 'income-tax': 'scroll', vat: 'calc', 'corporate-tax': 'briefcase', percent: 'calc', date: 'calendar', pyeong: 'calc', 'unit-price': 'cart', 'time-value': 'clock',
+    loan: 'bank', 'loan-limit': 'key', prepayment: 'hourglass', refinance: 'compass', 'car-loan': 'car', 'jeonse-check': 'shield', 'should-i': 'question', 'financial-income-tax': 'scale',
+    savings: 'jar', deposit: 'safe', inflation: 'flower', goal: 'flag', compound: 'chart', invest: 'chart', 'avg-price': 'chart', 'loss-recovery': 'ladder', 'etf-fee': 'pie', dividend: 'moneytree', 'overseas-stock-tax': 'globe', 'asset-rank': 'crown',
+    isa: 'umbrella', pension: 'umbrella', retirement: 'cushion', unemployment: 'umbrella', severance: 'badge', rent: 'house', 'acquisition-tax': 'house', 'brokerage-fee': 'stamp', 'subscription-score': 'tickets',
     'hidden-money': 'magnet', 'lump-sum': 'diamond', discount: 'coupon', 'used-price': 'bag', delivery: 'bag', 'fan-budget': 'heart', fuel: 'car', 'dutch-pay': 'wallet',
     quiz: 'grad', 'money-calendar': 'calendar', 'no-spend': 'purse', collection: 'medal', 'money-type': 'puzzle', redev: 'pin', calculators: 'calc' };
   const parts = location.pathname.split('/').filter(Boolean), n = parts.length === 1 && M[parts[0]];
