@@ -738,7 +738,7 @@
   }
   // 토스 가계부처럼: 칸 아래에 그날 수입(보라)·지출(회색) 금액. 일정이 많으면 첫 번째만 보이고 「+n개」로 줄여요
   const calWon = n => n < 1e6 ? n.toLocaleString('ko-KR') : short(n);
-  const calTags = a => a.length > 3 ? a.slice(0, 2).join('') + `<span class="cal-more">+${a.length - 2}개</span>` : a.join(''); // 칸이 길어져서 3개까지 보여요
+  const calTags = a => a.length > 4 ? a.slice(0, 3).join('') + `<span class="cal-more">+${a.length - 3}개</span>` : a.join(''); // 12-10 칸 테두리를 없애 넓어져서 4개까지 보여요
   // ── 일정 고치기 (네이버 캘린더처럼): 종일·시간, 반복, 장소, 설명, 파일, 알림, 색, 완료, D-day ──
   const PL_REP = { none: '안 함', day: '매일', week: '매주', month: '매달', year: '매년' };
   const PALARM = typeof PL_ALARM !== 'undefined' ? PL_ALARM : { none: '없음' };

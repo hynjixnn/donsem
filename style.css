@@ -5998,3 +5998,25 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 .ye-check-h img { flex: none; width: 56px; height: 56px; margin: -10px 0 -10px -6px; }
 /* 12-09 문의·개인정보 화면 제목 위 셈이 */
 .pg-semi { display: block; width: 88px; height: 88px; margin: -4px 0 2px -6px; }
+/* ── 12-10 캘린더: 애니스케줄처럼 날짜 칸 상자·간격 없이 넓게, 칸 안 일정은 꽉 차게 ── */
+.cal { --cg: 0px; }
+.cal-week, .cal-grid { column-gap: 0; }
+.cal-grid { row-gap: 2px; }
+.cal-grid .cal-day { background: transparent; padding: 4px 0 5px; border-radius: 10px; gap: 2px; }
+.cal-grid .cal-day.hot { background: rgba(255, 59, 48, calc(var(--heat) * .5)); }
+.cal-grid .cal-day.sel { box-shadow: none; background: var(--accent-soft); }
+.cal[data-th]:not([data-th="basic"]) .cal-grid .cal-day.sel { box-shadow: none; }
+.cal-grid .cal-plan, .cal-grid .cal-mc, .cal-grid .cal-fx, .cal-grid .cal-pay { align-self: stretch; margin: 0 2px; padding: 1px 4px; font-size: 10.5px; line-height: 1.4; border-radius: 4px; }
+.cal-grid .cal-plan:not(.en) { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.cal-grid .cal-plan:not(.st) { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.cal-grid .cal-plan.long { width: calc(var(--span) * 100% - 2px); border-radius: 4px 0 0 4px; }
+.cal-grid .cal-plan.long.en { width: calc(var(--span) * 100% - 4px); border-radius: 4px; }
+.cal-grid .cal-fx { border: 0; background: rgba(120, 120, 128, .12); color: var(--muted); }
+.cal-grid .cal-fx.paid { background: rgba(120, 120, 128, .2); color: var(--text); }
+.cal-grid .cal-more { padding-left: 4px; font-size: 10px; }
+@media (max-width: 640px) {
+  .cal-grid .cal-day { min-height: 92px; padding: 3px 0 4px; }
+  .cal-grid .cal-plan, .cal-grid .cal-mc, .cal-grid .cal-fx, .cal-grid .cal-pay { margin: 0 1.5px; padding: 1px 2px; font-size: 10px; letter-spacing: -.3px; }
+  .cal-grid .cal-plan.long { width: calc(var(--span) * 100% - 1.5px); }
+  .cal-grid .cal-plan.long.en { width: calc(var(--span) * 100% - 3px); }
+}
