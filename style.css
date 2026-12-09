@@ -5944,3 +5944,23 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 .pu-h small { opacity: 1; }
 .pth-stat small { font-size: 12px; }
 .ns-stats span { display: block; line-height: 1.35; word-break: keep-all; }
+
+/* 12-09 달력 날짜 창: 돈 일정이 무슨 날인지 한두 줄 설명 */
+.ds-row.mc { align-items: flex-start; }
+.ds-row.mc .ds-lab { padding-top: 2px; }
+.ds-row.mc .ds-bar { align-self: stretch; height: auto; }
+.ds-row.mc .ds-txt b { white-space: normal; overflow: visible; word-break: keep-all; line-height: 1.35; }
+.ds-row.mc .ds-txt small { white-space: normal; overflow: visible; margin-top: 4px; }
+.ds-why { display: block; font-size: 14px; line-height: 1.5; color: var(--text); opacity: .82; word-break: keep-all; }
+.ds-link { display: block; margin-top: 6px; font-size: 13.5px; font-weight: 700; color: var(--blue); }
+.ds-row.mc .ds-go { display: none; }
+@media (max-width: 760px) { .day-sheet.pop .ds-btns { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); margin-bottom: 0; padding: 10px 0 calc(18px + env(safe-area-inset-bottom)); margin-bottom: calc(-18px - env(safe-area-inset-bottom)); background: var(--card); } }
+
+/* 12-09 고정지출: 「추가하기」를 가장 눈에 띄는 큰 버튼으로, 아무것도 없을 땐 필요 없는 줄 숨기기 */
+#fixed #f-items + details.mm-in > summary { text-align: center; padding: 15px 16px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 700; font-size: 16px; }
+#fixed #f-items + details.mm-in[open] > summary { background: var(--field); color: var(--blue); }
+#fixed:has(#f-items > .empty) .mm-note, #fixed:has(#f-items > .empty) #f-items + details.mm-in ~ details.mm-in { display: none; }
+@media (max-width: 760px) { html[data-pt="fixed"] .fab-add { display: none !important; } }
+
+/* 12-09 부동산: 구를 누르면 실거래 목록이 보이게 내려갈 때, 지도 아래쪽은 남겨요 */
+#re-deals { scroll-margin-top: 340px; }

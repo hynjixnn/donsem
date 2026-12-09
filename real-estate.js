@@ -486,6 +486,7 @@
     box.innerHTML = `<p class="re-empty semi-wait">${gu} 실거래가를 불러오고 있어요</p>`;
     dealData.trade = await loadDeals('trade');
     drawDeals();
+    if (dealGu === gu && !full && innerWidth <= 760) box.scrollIntoView({ behavior: 'smooth', block: 'start' }); // 휴대폰: 결과가 지도 아래 안 보이는 곳에 나와서, 목록이 보이게 내려 줘요 (지도 아래쪽 절반은 남겨요)
     if (dealGu === gu) drawBubbles(gu, dealData.trade);
   }
 
