@@ -6169,11 +6169,3 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
 /* 연말정산: 내 숫자 없이 보내는 공유 안내 */
 .share .share-priv { flex: 1 0 100%; margin: 2px 0 0; font-size: 13px; color: var(--muted, #6b7280); text-align: center; }
 
-/* 12-10 홈 첫 화면 좁히기: 자주 쓰는 메뉴 5개만 한 줄 (연말정산·연봉·캘린더·부동산·모든 계산기) */
-.hq-quick.hq-five { grid-template-columns: repeat(5, 1fr); max-width: 720px; }
-@media (max-width: 760px) {
-  .hq-quick.hq-five { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(5, 1fr); overflow: visible; margin: 14px 0 0; padding: 0; width: 100%; }
-  .hq-quick.hq-five b { font-size: 12px; }
-  .hq-chips { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (min-width: 761px) { .hq-chips { grid-template-columns: repeat(3, minmax(0, 200px)); } }
