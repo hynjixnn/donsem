@@ -6166,3 +6166,5 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
   .pv-cd.c5 { transform: translateX(122px) translateY(16px) rotate(12deg); }
   .pv-cd.c1 figcaption, .pv-cd.c5 figcaption { font-size: 0; }
 }
+/* 연말정산: 내 숫자 없이 보내는 공유 안내 */
+.share .share-priv { flex: 1 0 100%; margin: 2px 0 0; font-size: 13px; color: var(--muted, #6b7280); text-align: center; }

@@ -1747,11 +1747,21 @@ if (result) {
   }
   const bar = document.createElement('div');
   bar.className = 'share';
-  bar.innerHTML = '<button type="button" class="btn fill" data-act="share">결과 공유하기</button><button type="button" class="btn line" data-act="copy">링크 복사</button><button type="button" class="btn line" data-act="xlsx">엑셀로 저장</button>';
+  // 연말정산은 연봉·환급액이 개인정보라서, 내 숫자 없이 빈 계산기만 보내요
+  const privShare = location.pathname.startsWith('/year-end-tax/');
+  bar.innerHTML = privShare
+    ? '<button type="button" class="btn fill" data-act="share">친구에게 계산기 보내기</button><button type="button" class="btn line" data-act="copy">링크 복사</button><button type="button" class="btn line" data-act="xlsx">엑셀로 저장</button><p class="share-priv">내 연봉·환급액은 보내지 않아요. 빈 계산기 링크만 가요.</p>'
+    : '<button type="button" class="btn fill" data-act="share">결과 공유하기</button><button type="button" class="btn line" data-act="copy">링크 복사</button><button type="button" class="btn line" data-act="xlsx">엑셀로 저장</button>';
   result.after(bar);
   bar.addEventListener('click', async e => {
     const act = e.target.dataset && e.target.dataset.act;
     if (!act) return;
+    if (privShare && act !== 'xlsx') {
+      const u = location.origin + '/year-end-tax/', t = '연말정산 환급금 미리 계산해 봐. 12월 31일 전에 하면 더 돌려받는 것도 알려 줌';
+      if (act === 'share' && navigator.share) { try { await navigator.share({ title: '연말정산 계산기 - 돈셈', text: t, url: u }); } catch (err) { /* 닫음 */ } }
+      else copyLink(u, e.target);
+      return;
+    }
     const url = `${location.origin}${location.pathname}?${readState()}`;
     const head = result.querySelector('div') ? result.querySelector('div').textContent.trim() : '';
     const big = result.querySelector('.big') ? result.querySelector('.big').textContent.trim() : '';
