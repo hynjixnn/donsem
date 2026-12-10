@@ -6147,3 +6147,22 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
   .pv-f { grid-template-columns: 1fr 1.15fr; align-items: center; gap: 28px; }
   .pv-f:nth-child(even) .pv-ftx { order: 2; }
 }
+/* 12-10 Pro 맨 위 카드: 셈이 그림 대신 실제 돈셈 화면 */
+.pv-cd { width: 118px; height: 168px; left: -59px; padding: 0; gap: 0; justify-content: flex-start; overflow: hidden; background: #fff; border: 3px solid #2A2236; }
+.pv-cd img { width: 100%; height: auto; flex: 1; min-height: 0; object-fit: cover; object-position: top; }
+.pv-cd figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 4px 7px; background: linear-gradient(180deg, rgba(20,12,32,0), rgba(20,12,32,.92) 55%); color: #fff; text-align: center; }
+.pv-cd.c3 { background: #fff; border-color: #B69AD8; }
+.pv-hero { height: 250px; }
+@media (max-width: 760px) {
+  .pv-cd { width: 96px; height: 138px; left: -48px; border-width: 2px; border-radius: 16px; }
+  .pv-cd img { width: 100%; height: auto; }
+  .pv-cd figcaption { font-size: 10.5px; padding: 14px 2px 6px; }
+  .pv-hero { height: 205px; }
+}
+@media (max-width: 760px) {
+  .pv-cd.c1 { transform: translateX(-122px) translateY(16px) rotate(-12deg); }
+  .pv-cd.c2 { transform: translateX(-66px) translateY(2px) rotate(-6deg); }
+  .pv-cd.c4 { transform: translateX(66px) translateY(2px) rotate(6deg); }
+  .pv-cd.c5 { transform: translateX(122px) translateY(16px) rotate(12deg); }
+  .pv-cd.c1 figcaption, .pv-cd.c5 figcaption { font-size: 0; }
+}
