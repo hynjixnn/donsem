@@ -6169,3 +6169,8 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
 /* 연말정산: 내 숫자 없이 보내는 공유 안내 */
 .share .share-priv { flex: 1 0 100%; margin: 2px 0 0; font-size: 13px; color: var(--muted, #6b7280); text-align: center; }
 
+
+/* 12-10 홈 자주 쓰는 메뉴 8개 (캘린더·고정지출 추가): 휴대폰은 4개씩 두 줄, 넘기지 않아도 다 보여요 */
+.hq-img svg.hq-cal { width: 78%; height: 78%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .08)); }
+@media (max-width: 760px) { .hq-quick.hq-8 { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(4, 1fr); overflow: visible; } }
+@media (min-width: 761px) { .hq-quick.hq-8 { grid-template-columns: repeat(8, 1fr); } }
