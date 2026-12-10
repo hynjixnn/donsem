@@ -46,14 +46,14 @@
     }
     if (badge) badge.textContent = left > 0 ? `PRO · 무료 체험 D-${left}` : 'PRO';
     { const ft = document.querySelector('#pro .pro-foot'); if (ft) { ft.hidden = left <= 0; const fp = ft.querySelector('p'); if (fp && left > 0) fp.textContent = `지금은 무료 체험 중이에요 (2027년 1월 31일까지). 써 보고 마음에 들면 눌러 주세요. 더 좋게 만드는 데 큰 힘이 돼요.`; } }
-    el.innerHTML = `<div class="pp-buy"><div><b>Pro 1년 19,900원</b><span>${left > 0 ? `무료 체험은 2027년 1월 31일까지 <span style="white-space:nowrap;display:inline">(D-${left})</span> · 지금 사도 1년은 결제한 날부터` : '무료 체험이 끝났어요. 이용권이 있으면 모든 Pro 기능이 열려요'}</span></div><a class="btn fill" href="/shop/pay/?p=pro1y" id="pp-go">이용권 사기</a></div>` +
+    el.innerHTML = `<div class="pp-buy"><div><b>돈셈 Pro</b><span>${left > 0 ? `캘린더 Pro는 2027년 1월 31일까지 무료 체험 <span style="white-space:nowrap;display:inline">(D-${left})</span> · 돈셈 Pro 하나로 모든 유료 기능이 열려요` : '무료 체험이 끝났어요. 돈셈 Pro 하나로 모든 유료 기능이 열려요'}</span></div><a class="btn fill" href="/pro/" id="pp-go">돈셈 Pro 보기</a></div>` +
       `<details class="pp-restore"><summary>이미 샀어요 · 이용권 불러오기</summary><div class="pro-in2"><label>주문번호<input id="pp-oid" placeholder="DS로 시작해요" autocomplete="off"></label><label>결제할 때 적은 이메일<input id="pp-mail" type="email" autocomplete="email"></label></div><button type="button" class="btn line wide" id="pp-find">불러오기</button></details>`;
     $('pp-go').addEventListener('click', () => ping('buy'));
     $('pp-find').addEventListener('click', () => {
       const orderId = $('pp-oid').value.trim(), email = $('pp-mail').value.trim();
       if (!orderId || !email) return say('주문번호와 이메일을 적어 주세요.');
       fetch(API + '/pay/find', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId, email }) }).then(r => r.json().then(j => (r.ok ? j : Promise.reject(j))))
-        .then(j => { if (j.product !== 'pro1y') return say('Pro 이용권 주문이 아니에요.'); wr(PASS_K, { token: j.token, orderId: j.orderId, live: j.live, t: j.created }); return passCheck().then(() => { say(passOk() ? 'Pro 이용권을 불러왔어요 ✨' : '환불했거나 기간이 끝난 이용권이에요.'); drawPass(); if (drawn) draw(); }); })
+        .then(j => { if (!['pro1y', 'pro1m', 'pro12m', 'prolife'].includes(j.product)) return say('Pro 이용권 주문이 아니에요.'); wr(PASS_K, { token: j.token, orderId: j.orderId, live: j.live, t: j.created }); if (j.product !== 'pro1y') wr('donsem:redevplus-pass', { token: j.token, orderId: j.orderId, live: j.live, t: j.created }); return passCheck().then(() => { say(passOk() ? 'Pro 이용권을 불러왔어요 ✨' : '환불했거나 기간이 끝난 이용권이에요.'); drawPass(); if (drawn) draw(); }); })
         .catch(j => say((j && j.message) || '찾지 못했어요. 잠시 뒤 다시 해 주세요.'));
     });
   }

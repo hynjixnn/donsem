@@ -61,9 +61,9 @@
   async function draw() {
     if (!ok()) {
       root.innerHTML = `<div class="rdp-up"><span class="rdr-badge">조합원 플러스</span><h2>내 구역, 이제 챙겨 드릴게요</h2>
-        <ul class="rdp-list"><li><b>📰 매주 내 구역 소식</b><span>총회·시공사·인가·이주 소식을 모아 드려요</span></li><li><b>🔔 휴대폰 알림</b><span>총회 7일 전·하루 전, 새 소식이 생기면 바로</span></li><li><b>🧮 숫자가 바뀌면 다시 계산</b><span>비례율·분양가가 바뀌면 내 분담금이 얼마 달라지는지</span></li><li><b>📑 맞춤 리포트 포함</b><span>아래 리포트(9,900원)도 같이 열려요</span></li></ul>
-        <a class="btn fill wide" href="/shop/pay/?p=redevplus1y">1년 29,000원 · 한 달 약 2,400원</a>
-        <small class="rdp-fine">한 번 결제 · 자동 갱신 없음 · 7일 안 전액 환불</small>
+        <ul class="rdp-list"><li><b>📰 매주 내 구역 소식</b><span>총회·시공사·인가·이주 소식을 모아 드려요</span></li><li><b>🔔 휴대폰 알림</b><span>총회 7일 전·하루 전, 새 소식이 생기면 바로</span></li><li><b>🧮 숫자가 바뀌면 다시 계산</b><span>비례율·분양가가 바뀌면 내 분담금이 얼마 달라지는지</span></li><li><b>📑 맞춤 리포트 포함</b><span>아래 맞춤 리포트도 같이 열려요</span></li></ul>
+        <a class="btn fill wide" href="/pro/">돈셈 Pro로 열기</a>
+        <small class="rdp-fine">돈셈 Pro 하나로 모든 유료 기능 · 1개월 3,900원부터 · 자동 갱신 없음</small>
         <button type="button" class="btn line" id="rdp-load">다른 기기에서 산 이용권 불러오기</button></div>`;
       return;
     }
@@ -86,8 +86,8 @@
       const email = (prompt('결제할 때 쓴 이메일을 넣어 주세요') || '').trim(); if (!email) return;
       post('/pay/find', { orderId, email }).then(j => {
         if (!j.ok) return say(j.message || '주문을 찾지 못했어요.');
-        if (j.product !== 'redevplus1y') return say('조합원 플러스 주문이 아니에요.');
-        wr(PASS, { token: j.token, orderId: j.orderId, live: j.live, t: j.created });
+        if (!['redevplus1y', 'pro1m', 'pro12m', 'prolife'].includes(j.product)) return say('조합원 플러스나 돈셈 Pro 주문이 아니에요.');
+        wr(PASS, { token: j.token, orderId: j.orderId, live: j.live, t: j.created }); if (j.product !== 'redevplus1y') wr('donsem:pro-pass', { token: j.token, orderId: j.orderId, live: j.live, t: j.created });
         return check().then(() => { say(ok() ? '조합원 플러스를 불러왔어요 ✨' : '환불했거나 기간이 끝난 이용권이에요.'); draw(); document.dispatchEvent(new CustomEvent('rdc:calc')); });
       }).catch(() => say('잠시 뒤 다시 해 주세요.'));
     }

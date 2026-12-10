@@ -3718,9 +3718,13 @@ semiTks();
     if (!j.ok) return;
     const pct = Math.min(100, Math.round(j.used / j.lim * 100)); left = j.tk || 0;
     $('uz-pct').textContent = `${pct}% 사용`; $('uz-fill').style.width = Math.max(pct, 3) + '%'; $('uz-tkn').textContent = left;
-    $('uz-use').hidden = !left; $('uz-msg').textContent = left ? `티켓이 ${left}장 있어요. 한도를 다 썼을 때 쓰면 바로 0%로 돌아가요.` : '한도를 다 썼을 때 티켓을 쓰면 기다리지 않고 바로 다시 셈이에게 맡길 수 있어요.';
+    $('uz-use').hidden = !left; $('uz-msg').textContent = left ? `티켓이 ${left}장 있어요. 한도를 다 썼을 때 쓰면 바로 0%로 돌아가요.` : '더 쓰고 싶으면 돈셈 Pro로 하루 150번까지 셈이에게 맡길 수 있어요.'; if (!left) { const sp = $('uz-tk').querySelector('span'); if (sp) sp.textContent = '셈이 더 쓰기'; const ic = $('uz-tk').querySelector('.uz-tkic'); if (ic) ic.hidden = true; $('uz-tkn').textContent = j.paid ? 'Pro' : ''; }
   }).catch(() => {});
   $('uz-tk').addEventListener('click', () => { $('uz-shop').hidden = !$('uz-shop').hidden; });
+  // 12-10 마이 맨 위 「돈셈 Pro」: 이용 중이면 기간을 보여 줘요 (돈셈 Pro는 같은 열쇠를 Pro·플러스 두 자리에 저장해요)
+  { const mp = $('my-pro'); if (mp) { try { const a = JSON.parse(localStorage.getItem('donsem:pro-pass')) || {}, b = JSON.parse(localStorage.getItem('donsem:redevplus-pass')) || {};
+    if (a.token && a.token === b.token && !(a.exp && a.exp < Date.now())) { const d = a.exp ? new Date(a.exp) : null; mp.classList.add('on'); $('mp-btn').textContent = '이용 중'; $('mp-sub').textContent = d && d.getFullYear() > 2100 ? '평생 이용권 · 모든 유료 기능이 열려 있어요' : d ? `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.까지 · 모든 유료 기능이 열려 있어요` : '모든 유료 기능이 열려 있어요'; }
+  } catch (e) { /* 그대로 */ } } }
   $('uz-use').addEventListener('click', () => fetch(COUNTER_URL + '/ai/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body({}) }).then(r => r.json()).then(j => { toast(j.ok ? '한도를 초기화했어요. 다시 셈이에게 맡겨 보세요!' : (j.message || '잠시 뒤 다시 해 주세요.')); load(); }).catch(() => toast('잠시 뒤 다시 해 주세요.')));
   load();
 })();
