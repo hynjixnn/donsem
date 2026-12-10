@@ -6172,4 +6172,4 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
 
 
 /* 12-10 홈 네모칸 6개: 휴대폰도 가로 순서로 (윗줄 연봉 실수령액·매거진·돈 달력) */
-@media (max-width: 760px) { .hq-chips { grid-auto-flow: row; grid-template-rows: none; margin-top: 14px; } }
+@media (max-width: 760px) { .hq-chips { grid-auto-flow: row; grid-template-rows: none; margin-top: 14px; } .hq-chips a { justify-content: flex-start; padding-left: 10px; } }
