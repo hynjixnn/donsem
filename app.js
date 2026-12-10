@@ -3083,7 +3083,7 @@ async function saveXlsx(name, url) {
       <p class="qh-hint">풀면 오늘의 금전운이 열리고 돈나무가 자라요 🌱</p>`}`;
   const daily = document.getElementById('daily'), first = document.querySelector('.wrap > .group');
   if (daily) daily.append(sec); else if (first) first.before(sec);
-  if (document.querySelector('.showcase')) return; // 첫 화면 큰 칸에 돈BTI가 있으면 배너는 생략
+  if (document.querySelector('.showcase') || daily) return; // 홈에는 돈BTI 배너를 넣지 않아요 (12-11 「지금 많이 해요」 칸 없앰)
   // 돈BTI 테스트 배너 (해 본 사람은 내 결과 캐릭터를 보여 줘요)
   let my = null;
   try { my = localStorage.getItem('donsem:money-type'); } catch (e) { my = null; }
