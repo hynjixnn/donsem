@@ -6020,3 +6020,38 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
   .cal-grid .cal-plan.long { width: calc(var(--span) * 100% - 1.5px); }
   .cal-grid .cal-plan.long.en { width: calc(var(--span) * 100% - 3px); }
 }
+/* 12-10 캘린더 일정 글자: … 붙이지 않고 칸 끝까지 보이게 (넘치는 부분만 잘림) */
+.cal-grid .cal-plan, .cal-grid .cal-mc, .cal-grid .cal-fx, .cal-grid .cal-pay { text-overflow: clip; }
+/* ── 12-10 위 검색창에 바로 입력: 흰 칸 그대로 진짜 입력칸, 결과는 검색창 바로 밑에 펼쳐져요 ── */
+html .topbar .top-search .ts-box { position: relative; margin: 0; display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 14px 0 16px; border-radius: 6px; background: #ffffff; cursor: text; }
+.top-search .ts-in { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #111; font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.top-search .ts-in::-webkit-search-decoration, .top-search .ts-in::-webkit-search-cancel-button { -webkit-appearance: none; }
+.top-search .ts-ph { position: absolute; left: 16px; right: 48px; top: 50%; margin-top: -11px; line-height: 22px; font-size: 15px; pointer-events: none; }
+.top-search .ts-in:not(:placeholder-shown) ~ .ts-ph { display: none; }
+.top-search .ts-box:focus-within { box-shadow: 0 0 0 2px #B69AD8; }
+@media (max-width: 640px) { html .topbar .top-search .ts-box { height: 42px; } }
+html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !important; visibility: visible !important; pointer-events: auto !important; }
+.gnav-layer.inline { z-index: 12; }
+.gnav-layer.inline .gnav-dim { background: rgba(0, 0, 0, .32); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gnav-layer.inline .gnav-panel { top: 0; bottom: auto; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border: 0; border-radius: 0 0 20px 20px; transform: translateY(-6px); opacity: 0; }
+.gnav-layer.inline.show .gnav-panel { transform: none; opacity: 1; }
+.gnav-layer.inline .gnav-in { padding-top: 14px; padding-bottom: 18px; }
+/* 12-10 PC에도 홈 글자 메뉴(추천·연말정산·내 자산 순위·숨은 돈 찾기·퀴즈): 검색창 아래 검은 줄, 내려도 상단바 밑에 붙어 있어요 */
+@media (min-width: 761px) {
+  .hm-tabs { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; padding: 0 32px; background: #111; position: sticky; top: var(--topbar-h, 52px); z-index: 9; }
+  .hm-tabs::-webkit-scrollbar { display: none; }
+  .hm-tabs a { position: relative; flex: none; display: flex; align-items: center; height: 46px; color: rgba(255, 255, 255, .55); font-size: 15px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; text-decoration: none; }
+  .hm-tabs a:hover { color: #fff; }
+  .hm-tabs a.on { color: #fff; font-weight: 800; }
+  .hm-tabs a.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #fff; }
+  .hm-tabs a.hm-ev, .hm-tabs a.hm-ev.on { color: #C7A6F0; }
+  .hm-tabs a.hm-ev.on::after { background: #C7A6F0; }
+  body:has(.hm-tabs) .topbar { border-bottom: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hm-tabs { view-transition-name: hm-tabs; }
+  .top-search-sp { view-transition-name: ts-sp; }
+  ::view-transition-group(hm-tabs), ::view-transition-old(hm-tabs), ::view-transition-new(hm-tabs), ::view-transition-group(ts-sp), ::view-transition-old(ts-sp), ::view-transition-new(ts-sp) { animation: none; }
+  ::view-transition-old(hm-tabs), ::view-transition-old(ts-sp) { display: none; }
+}
+.gnav-layer.inline .gnav-in::before { display: none; }

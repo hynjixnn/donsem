@@ -2815,7 +2815,9 @@ const MENU = [
   const PH = ['12월 31일 지나면 못 받는 돈 5가지', '연봉 4천이면 실수령액은?', '연말정산 환급 미리 계산', '적금 이자 얼마나 받을까?', '전세를 월세로 바꾸면?', '퇴직금 얼마 받을까?', '대출 이자 계산'];
   const row = document.createElement('div');
   row.className = 'top-search';
-  row.innerHTML = `<button type="button" data-g="search" aria-label="계산기 검색" aria-expanded="false"><span class="ts-ph">${PH[0]}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>`;
+  // 12-10 위 검색창에 바로 글자를 쳐요 (예전엔 누르면 아래에서 검색창이 따로 올라왔어요). 결과는 검색창 바로 밑에 펼쳐져요
+  row.innerHTML = `<label class="ts-box"><input type="search" class="ts-in" placeholder=" " enterkeyhint="search" autocomplete="off" spellcheck="false" aria-label="계산기 검색" aria-controls="gnav-panel"><span class="ts-ph" aria-hidden="true">${PH[0]}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></label>`;
+  const topIn = row.querySelector('.ts-in');
   top.append(row);
   // 무신사처럼: 검색창 줄은 맨 위에서만 보이고, 내리면 사라졌다가 맨 위로 오면 다시 나와요.
   // 검색창은 메뉴바 아래에 '떠' 있고, 같은 높이의 검은 빈칸이 화면과 함께 올라가서 화면이 덜컹거리지 않아요
@@ -2836,11 +2838,12 @@ const MENU = [
 
   const recentQ = () => { try { const v = JSON.parse(store.get('donsem:searches')); return Array.isArray(v) ? v.filter(r => r && r.q).slice(0, 10) : []; } catch (e) { return []; } };
   const saveQ = v => { v = String(v).trim().slice(0, 30); if (!v) return; const d = new Date(), l = recentQ().filter(r => r.q !== v); l.unshift({ q: v, d: `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}.` }); store.set('donsem:searches', JSON.stringify(l.slice(0, 10))); };
+  let srchAC = null;
   function draw(g) {
     if (g === 'search') {
-      panel.innerHTML = `<div class="gnav-head"><b>계산기 검색</b><button type="button" class="gnav-x" aria-label="닫기">×</button></div>
-        <div class="field gnav-q"><input type="search" placeholder="예: 주휴, 대출, 퇴직금" autocomplete="off" aria-label="계산기 검색"></div><div class="gnav-list" aria-live="polite"></div>`;
-      const q = panel.querySelector('input'), list = panel.querySelector('.gnav-list');
+      panel.innerHTML = '<div class="gnav-list" aria-live="polite"></div>';
+      const q = topIn, list = panel.querySelector('.gnav-list');
+      if (srchAC) srchAC.abort(); srchAC = new AbortController(); const sig = { signal: srchAC.signal };
       const all = MENU.flatMap(([t, items]) => items.map(it => [...it, t]));
       // 초성 검색: 'ㅌㅈ'만 쳐도 '퇴직금'을 찾아요 (한글을 치는 중에 'ㅇ'만 보여도 바로 결과가 나와요)
       const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -2863,8 +2866,8 @@ const MENU = [
       const lap = document.createElement('div'); lap.className = 'srch-semi'; lap.setAttribute('aria-hidden', 'true');
       lap.innerHTML = '<img class="semi-lap" src="/img/semi-searching.png" width="44" height="44" alt=""><span>셈이가 찾아보고 있어요<i>.</i><i>.</i><i>.</i></span>';
       list.before(lap); let lapT = 0;
-      q.addEventListener('input', e => { e.stopPropagation(); if (q.value.trim()) { lap.classList.add('on'); clearTimeout(lapT); lapT = setTimeout(() => lap.classList.remove('on'), 700); } else lap.classList.remove('on'); find(); });
-      q.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = list.querySelector('a'); if (a) { saveQ(q.value); location.href = a.href; } } });
+      q.addEventListener('input', e => { e.stopPropagation(); if (open !== 'search') return; if (q.value.trim()) { lap.classList.add('on'); clearTimeout(lapT); lapT = setTimeout(() => lap.classList.remove('on'), 700); } else lap.classList.remove('on'); find(); }, sig);
+      q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const a = list.querySelector('a'); if (a) { saveQ(q.value); q.blur(); location.href = a.href; } } }, sig);
       // 최근 검색어: 고른 검색어만 날짜와 함께 10개까지 (네이버 쇼핑 검색처럼 하나씩 지우거나 전체삭제)
       list.addEventListener('click', e => {
         const rq = e.target.closest('[data-rq]'), rx = e.target.closest('[data-rx]'), all = e.target.closest('[data-rall]'), a = e.target.closest('a');
@@ -2874,7 +2877,7 @@ const MENU = [
         if (a && q.value.trim()) saveQ(q.value);
       });
       find();
-      setTimeout(() => q.focus({ preventScroll: true }), 30);
+      return;
     } else {
       const [t, items] = MENU[g];
       panel.innerHTML = `<div class="gnav-head"><b>${t}</b><button type="button" class="gnav-x" aria-label="닫기">×</button></div>
@@ -2888,16 +2891,24 @@ const MENU = [
     if (g !== null && String(g) === String(open)) return;
     open = g;
     document.querySelectorAll('[data-g]').forEach(b => { const on = g !== null && b.dataset.g === String(g); b.classList.toggle('open', on); b.setAttribute('aria-expanded', String(on)); });
-    if (g === null) { wrap.classList.remove('show', 'kb'); wrap.style.top = wrap.style.height = wrap.style.bottom = ''; document.documentElement.classList.remove('gnav-open'); return; }
+    if (g === null) { wrap.classList.remove('show', 'kb', 'inline'); wrap.style.top = wrap.style.height = wrap.style.bottom = ''; document.documentElement.classList.remove('gnav-open', 'ts-focus'); return; }
     draw(g);
+    wrap.classList.toggle('inline', g === 'search');
     wrap.classList.add('show');
     document.documentElement.classList.add('gnav-open');
-    fitKb();
+    if (g === 'search') { document.documentElement.classList.add('ts-focus'); fitInline(); } else fitKb();
   }
   // 휴대폰에서 검색창에 자판이 올라오면: 창을 '자판 위 보이는 부분'에 딱 맞추고, 검색창은 위에 · 결과는 그 아래에서 스크롤돼요
   // (예전엔 창이 자판 쪽으로 밀려 내려가서 결과가 안 보이고, 창 아래로 뒤 화면이 비쳤어요)
   const vv = window.visualViewport, phone = matchMedia('(max-width: 640px)');
+  // 위 검색창 결과: 검색창 바로 밑에서 시작해서, 자판 위 보이는 곳까지만 펼쳐져요
+  function fitInline() {
+    if (open !== 'search') return;
+    const b = Math.max(0, row.getBoundingClientRect().bottom), h = (vv ? vv.height + vv.offsetTop : innerHeight) - b;
+    wrap.style.top = b + 'px'; wrap.style.bottom = 'auto'; wrap.style.height = Math.max(160, h) + 'px';
+  }
   function fitKb() {
+    if (open === 'search') return fitInline();
     if (!vv || !phone.matches || open === null) return;
     const kb = vv.height < document.documentElement.clientHeight - 120;
     wrap.style.top = vv.offsetTop + 'px'; wrap.style.height = vv.height + 'px'; wrap.style.bottom = 'auto';
@@ -2905,11 +2916,15 @@ const MENU = [
   }
   if (vv) { vv.addEventListener('resize', fitKb); vv.addEventListener('scroll', fitKb); }
   const toggle = g => show(String(open) === String(g) ? null : g);
-  top.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) toggle(b.dataset.g === 'search' ? 'search' : +b.dataset.g); });
+  const goSearch = () => { document.documentElement.classList.add('ts-focus'); topIn.focus({ preventScroll: true }); if (open !== 'search') show('search'); };
+  const openS = () => { if (open !== 'search') show('search'); };
+  topIn.addEventListener('focus', openS); topIn.addEventListener('click', openS); topIn.addEventListener('input', openS);
+  addEventListener('resize', fitInline);
+  top.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { if (b.dataset.g === 'search') goSearch(); else toggle(+b.dataset.g); } });
   wrap.querySelector('.gnav-dim').addEventListener('click', () => show(null));
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && open !== null) { const g = open; show(null); const b = gnav.querySelector(`[data-g="${g}"]`) || sBtn; b.focus(); }
-    if (e.key === '/' && open === null && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); show('search'); }
+    if (e.key === 'Escape' && open !== null) { const g = open; show(null); if (g === 'search') { topIn.blur(); return; } const b = gnav.querySelector(`[data-g="${g}"]`) || sBtn; b.focus(); }
+    if (e.key === '/' && open === null && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); goSearch(); }
   });
 
   // 컴퓨터(마우스): 분류 위에 올리면 펼치고, 메뉴 밖으로 나가면 닫아요
