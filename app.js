@@ -4329,7 +4329,6 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     [[/(연말정산|환급).*(더|많이) ?(받|돌려)|환급.*(늘리|늘릴)|12월.*(연말정산|환급|할 일)|연말정산 (팁|꿀팁|준비)/, '/?dec=1', '12월에 하면 환급 늘어나는 것 보기'],
      [/경정청구|놓친 연말정산|못 받은 (공제|환급)|공제를? 못 받|지난(해| ?\d년).*(환급|공제)/, '/year-end-recover/', '놓친 연말정산 되찾기'],
      [/(예산|억)(으로|이면).*(아파트|집).*(살|사)|살 수 있는 (아파트|집)/, '/apt-budget/', '내 예산으로 살 수 있는 아파트'],
-     [/근무.*(캘린더|달력|급여)|알바.*(이번 달|월급|급여).*(얼마|계산)|교대 근무/, '/budget/#calendar', '근무 캘린더 열기'],
      [/(단지|아파트).*비교/, '/apt/', '단지별 실거래가·비교']].forEach(([re, h, l]) => { if ((h !== '/?dec=1' || !Y27) && re.test(qa) && !cards.links.some(([x]) => x === h)) cards.links.unshift([h, l]); });
     const seen = new Set(), links = cards.links.filter(([h]) => !seen.has(h) && seen.add(h)).slice(0, 3).map(([h, l]) => `<a class="ai-go" href="${esc(h)}">${esc(l)} ›</a>`).join(' ');
     return { face: 'happy', html: `<p>${esc(reply).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</p>${links}${j.paid || j.left == null ? '' : `<p class="ai-small">오늘 남은 무료 대화 ${j.left}번</p>`}`, cards: cards.map(h => `<div class="ai-a ai-did">${h}</div>`).join('') };
@@ -5343,7 +5342,6 @@ const GUIDE_FOR = {
   const KEY = 'donsem:how-seen', app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   // 12-09 사이페이처럼: 장마다 어울리는 셈이 그림을 화면 옆에 두고, 설명은 한두 줄로 짧게 [제목, 설명, 사진, 빨간 동그라미, 셈이, 셈이 자리]
   const S = [
-    ['처음이라면 돈셈 소개부터 보세요', '소개 화면을 아래로 내리기만 하면 돈셈을 한 번에 둘러볼 수 있어요.', '/how/intro.jpg', 0, 'wave', 'r'],
     ['돈 관리 코스를 게임처럼 깨 보세요', '한 칸씩 깨다 보면 돈셈 쓰는 법이 저절로 익숙해져요. 다 깨면 30P를 드려요.', '/how/path.jpg', 0, 'trophy', 'l'],
     ['궁금한 계산을 골라 주세요', '아래 「계산기」를 누르고 분류를 고르면 계산기가 모여 있어요.', '/how/1.jpg', 0, 'calc', 'r'],
     ['숫자만 넣으면 바로 계산돼요', '가입도 설치도 필요 없어요. 숫자를 바꾸면 결과도 바로 바뀌어요.', '/how/2.jpg', 0, 'pencil', 'l'],

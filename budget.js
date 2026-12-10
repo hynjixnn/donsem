@@ -502,7 +502,7 @@
       ${months.map((o, i) => `<span class="trend-col${i === 5 ? ' now' : ''}"><small>${o.v ? short(o.v) : ''}</small><i style="height:calc(${o.v / top} * (100% - 52px))"></i><span>${o.m}월</span></span>`).join('')}</div>${avg ? `<p class="trend-key">지난 ${past.length}달 평균 ${won(Math.round(avg))}</p>` : ''}`;
   }
 
-  // ── 달력 꾸미기: 테마와 날짜별 스티커 (donsem:deco, 이 기기에만 저장) ──
+  // ── 달력 꾸미기: 테마 (12-10 스티커 없앰) (donsem:deco, 이 기기에만 저장) ──
   // 테마: 기본은 색이 없고, 나머지는 보이는 색 이름 그대로 (예전 이름 berry·mint·butter·night는 저장값이라 그대로 둬요)
   const THEMES = [['basic', '기본'], ['berry', '연분홍'], ['peach', '연주황'], ['ivory', '아이보리'], ['butter', '노랑'], ['sage', '연초록'], ['mint', '민트'], ['sky', '연하늘'], ['night', '남색'], ['lilac', '라벤더'], ['gray', '회색']];
   const STICKERS = '🍎 🍓 🍰 ☕ 🧋 🍜 🍕 🍗 🛍️ 💄 👗 🎁 💸 💰 🐷 🧾 🚕 ✈️ 🎬 🎮 💖 ⭐ 🌸 🍀 😎 🥳 😭 💪'.split(' ');
@@ -518,29 +518,16 @@
   const saveDeco = () => { try { localStorage.setItem('donsem:deco', JSON.stringify(deco)); } catch (e) { /* 저장 안 돼도 화면은 바뀌어요 */ } };
   const dayLabel = k => `${Number(k.slice(5, 7))}월 ${Number(k.slice(8))}일`;
   function decoHTML() {
-    const mine = (selDay && selDay.startsWith(month) && deco.st[selDay]) || [];
     return `<div class="deco"><button type="button" class="deco-toggle${decoOpen ? ' on' : ''}" data-deco="toggle" aria-expanded="${decoOpen}">🎨 달력 꾸미기</button>${decoOpen ? `
       <p class="deco-h">테마</p><div class="deco-th">${THEMES.map(([k, n]) => `<button type="button" class="th-${k}${deco.th === k ? ' on' : ''}" data-pick="${k}"><i${k === 'basic' ? ' class="none"' : ''}></i>${n}</button>`).join('')}</div>
-      <p class="deco-h">스티커 <span>${selDay && selDay.startsWith(month) ? `${dayLabel(selDay)}에 붙여요 (최대 ${ST_MAX}개)` : '먼저 달력에서 날짜를 눌러 주세요'}</span></p>
-      ${mine.length ? `<div class="deco-mine">${mine.map((c, i) => `<button type="button" data-rm="${i}" aria-label="${c} 스티커 떼기">${c}<b>×</b></button>`).join('')}</div>` : ''}
-      <div class="deco-st">${STICKERS.map(c => `<button type="button" data-st="${c}" aria-label="${c} 스티커 붙이기">${c}</button>`).join('')}</div>` : ''}</div>`;
+` : ''}</div>`;
   }
   function onDeco(e) {
-    const b = e.target.closest('[data-deco],[data-pick],[data-st],[data-rm]');
+    // 12-10 스티커는 없앴어요 (테마만 남김). 예전에 붙인 스티커는 저장만 남고 보이지 않아요
+    const b = e.target.closest('[data-deco],[data-pick]');
     if (!b) return false;
     if (b.dataset.deco) decoOpen = !decoOpen;
-    else if (b.dataset.pick) { deco.th = b.dataset.pick; saveDeco(); }
-    else if (!selDay || !selDay.startsWith(month)) { toast('먼저 달력에서 날짜를 눌러 주세요.'); return true; }
-    else if (b.dataset.st) {
-      const l = deco.st[selDay] = deco.st[selDay] || [];
-      if (l.length >= ST_MAX) { toast(`하루에 스티커는 ${ST_MAX}개까지 붙일 수 있어요. 붙인 스티커를 누르면 뗄 수 있어요.`); return true; }
-      l.push(b.dataset.st); saveDeco();
-    } else {
-      const l = deco.st[selDay] || [];
-      l.splice(Number(b.dataset.rm), 1);
-      if (!l.length) delete deco.st[selDay];
-      saveDeco();
-    }
+    else { deco.th = b.dataset.pick; saveDeco(); }
     render();
     return true;
   }
@@ -931,7 +918,7 @@
         const span = st ? Math.min(Math.round((new Date((p.e || p.s) + 'T00:00:00') - dt) / 864e5), 6 - dow) + 1 : 1;
         return `<span class="cal-plan pc-${p.c}${p.done ? ' done' : ''}${st ? ' st' : ''}${en ? ' en' : ''}${span > 1 ? ' long' : ''}"${span > 1 ? ` style="--span:${span}"` : ''}>${st ? esc(p.t) : '&nbsp;'}</span>`; });
       cells += `<button type="button"${hv ? ` style="--heat:${hv.toFixed(2)}"` : ''} class="cal-day${hv ? ' hot' : ''}${own && nsDays.includes(key) ? ' ns' : ''}${own ? '' : ' out'}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}${key === iso(today) ? ' today' : ''}${key === selDay ? ' sel' : ''}" data-day="${key}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일${ps.length ? ' 일정 ' + ps.map(p => p.t).join(', ') : ''}${fs.length ? ' 고정지출 ' + fs.map(x => `${x.name || x.cat} ${won(Number(x.amt))}`).join(', ') : ''}${ms.length ? ' 돈 일정 ' + ms.map(e => e.t).join(', ') : ''}${t && t.out ? ` 지출 ${won(t.out)}` : ''}${t && t.in ? ` 수입 ${won(t.in)}` : ''}">
-        <span class="cal-n">${dt.getDate()}</span>${calTags([...chips, ...(key === payKey ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key && e.type === 'out' && (e.cat === '구독' || String(e.id).startsWith('fx-'))).map(e => `<span class="cal-fx paid">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}${deco.st[key] ? `<span class="cal-st" aria-hidden="true">${deco.st[key].join('')}</span>` : ''}</button>`;
+        <span class="cal-n">${dt.getDate()}</span>${calTags([...chips, ...(key === payKey ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key && e.type === 'out' && (e.cat === '구독' || String(e.id).startsWith('fx-'))).map(e => `<span class="cal-fx paid">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
     }
     const nowYm = iso(today).slice(0, 7);
     // 토스처럼 달력 위에 이달 지출·수입 합계
