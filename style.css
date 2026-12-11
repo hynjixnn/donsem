@@ -6205,3 +6205,19 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
   #calendar .cal-grid, #calendar .cal-week { padding-left: 8px; padding-right: 8px; }
   #calendar .cal-grid .cal-day { min-height: 110px; }
 }
+
+/* 12-11 휴대폰: 무신사 홈처럼 좌우·위 여백 없이 화면 끝까지 (홈 사진·아래 칸, 부동산·캘린더 메뉴 화면) */
+@media (max-width: 760px) {
+  .home .hero.has-ph .ph-hero { margin: 0 -8px; padding: 0; gap: 0; scroll-padding: 0; }
+  .home .hero.has-ph .ph-card { flex-basis: 100%; border-radius: 0; }
+  .home .hero.has-ph .ph-wrap .ph-count { right: 16px; }
+  .home .wrap > :is(.cd-home, .ye-home, .semi-card, .home-guide, #daily) { margin-left: -8px; margin-right: -8px; border-radius: 0; }
+  body:is(:has(.wrap > #real-estate), :has(.wrap > #calendar)) > .wrap { padding-top: 0; }
+  body:is(:has(.wrap > #real-estate), :has(.wrap > #calendar)) .wrap > :is(section.card, .ye-recover) { margin-left: -8px; margin-right: -8px; border-radius: 0; }
+}
+@media (max-width: 760px) {
+  html body.home .wrap > .semi-card { margin-left: -8px !important; margin-right: -8px !important; }
+  .home #daily .today-card { border-radius: 0; }
+}
+@media (max-width: 760px) { html body:is(:has(.wrap > #real-estate), :has(.wrap > #calendar)) > .wrap { padding-top: 0 !important; } }
+@media (max-width: 760px) { body:has(.wrap > #real-estate) .wrap > .ye-recover { border-left: 0; border-right: 0; } }
