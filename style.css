@@ -6173,3 +6173,17 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
 
 /* 12-10 홈 네모칸 6개: 휴대폰도 가로 순서로 (윗줄 연봉 실수령액·매거진·돈 달력) */
 @media (max-width: 760px) { .hq-chips { grid-auto-flow: row; grid-template-rows: none; margin-top: 14px; } .hq-chips a { justify-content: flex-start; padding-left: 10px; } }
+
+/* 12-11 휴대폰 캘린더: 구글 캘린더처럼 좌우 여백 없이 화면 끝까지 (.wrap 안쪽 여백 8px만큼만 당김) */
+@media (max-width: 760px) {
+  #calendar.cal-card { margin-left: -8px; margin-right: -8px; padding-left: 0; padding-right: 0; border-radius: 0; }
+  #calendar #b-cal { margin-left: 0; margin-right: 0; }
+  #calendar .cal-sum { margin-left: 0; margin-right: 0; border-radius: 0; }
+  #calendar .cal-mid { margin-left: 0; margin-right: 0; }
+  #calendar .day-sheet { margin-left: 0; margin-right: 0; border-radius: 0; }
+  #calendar .cal-more { padding-left: 0; padding-right: 0; }
+  #calendar .cal-more .deco { padding-right: 12px; }
+  #calendar .cal-loss { margin-left: 0; margin-right: 0; border-radius: 0; }
+  #calendar .cal-grid, #calendar .cal-week { padding-left: 2px; padding-right: 2px; }
+  #calendar .cal-hint { border-radius: 0; }
+}
