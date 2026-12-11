@@ -6187,3 +6187,21 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
   #calendar .cal-grid, #calendar .cal-week { padding-left: 2px; padding-right: 2px; }
   #calendar .cal-hint { border-radius: 0; }
 }
+
+/* 12-11 날짜칸 안 수입 칸은 보라색 */
+.cal-grid .cal-fx.paid.inc { background: rgba(112, 64, 161, .12); color: #7040A1; }
+:root[data-theme="dark"] .cal-grid .cal-fx.paid.inc { color: #B69AD8; }
+
+/* 12-11 PC 캘린더도 구글 캘린더처럼 좌우 꽉 차게 (캘린더 탭일 때만) */
+@media (min-width: 761px) {
+  html[data-pt="cal"] .wrap:has(> #calendar) { max-width: none; padding-left: 0; padding-right: 0; }
+  html[data-pt="cal"] .wrap:has(> #calendar) > footer { max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; }
+  #calendar.cal-card { padding-left: 0; padding-right: 0; border-radius: 0; }
+  #calendar #b-cal { margin-left: 0; margin-right: 0; }
+  #calendar .cal-head { padding: 0 32px; }
+  #calendar .cal-sum, #calendar .day-sheet, #calendar .cal-loss, #calendar .cal-hint { margin-left: 0; margin-right: 0; border-radius: 0; padding-left: 32px; padding-right: 32px; }
+  #calendar .cal-mid, #calendar .cal-more { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  #calendar .cal-more .deco { padding-right: 32px; }
+  #calendar .cal-grid, #calendar .cal-week { padding-left: 8px; padding-right: 8px; }
+  #calendar .cal-grid .cal-day { min-height: 110px; }
+}
