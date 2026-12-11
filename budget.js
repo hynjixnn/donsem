@@ -120,16 +120,24 @@
     if (!a || !Array.isArray(a.items) || !a.items.length) { el.innerHTML = ''; return; }
     const sum = f => a.items.filter(f).reduce((s, x) => s + (Number(x.amt) || 0), 0);
     const as = sum(x => x.kind !== 'debt'), de = sum(x => x.kind === 'debt'), net = as - de;
-    // ① 순자산 추이: 최근 12달 (적지 않은 달은 건너뛰어요)
-    const h = a.history && typeof a.history === 'object' ? a.history : {}, ks = Object.keys(h).sort().slice(-12);
+    // ① 순자산 추이 (뱅크샐러드처럼): 이번 달까지 12달 칸을 늘 보여 주고, 월별 막대(자산·부채) + 순자산 꺾은선
+    //    잔액을 안 고친 달은 바로 전 기록이 그대로라고 보고 이어 그려요. 첫 기록 전 달은 비워 둬요
+    const h = a.history && typeof a.history === 'object' ? a.history : {};
+    const nowK = iso(today).slice(0, 7);
+    if (!h[nowK]) h[nowK] = { a: as, d: de };
+    const slots = []; let last = null;
+    const first = Object.keys(h).sort()[0];
+    const back = []; for (let i = 11; i >= 0; i--) back.push(iso(new Date(today.getFullYear(), today.getMonth() - i, 1)).slice(0, 7));
+    Object.keys(h).sort().filter(k => k < back[0]).forEach(k => { last = h[k]; });
+    back.forEach(k => { if (h[k]) last = h[k]; slots.push({ k, v: k >= first && last ? last : null }); });
     let chart = '<p class="fw-empty">한 달에 한 번 금액을 고치면 막대가 쌓여요</p>';
-    if (ks.length) {
-      const top = Math.max(1, ...ks.map(k => Math.max(h[k].a || 0, h[k].d || 0))), W = 300, H = 110, bw = W / ks.length;
-      const y = v => H - 14 - Math.max(0, v) / top * (H - 24);
-      const bars = ks.map((k, i) => `<rect x="${(i * bw + bw * 0.18).toFixed(1)}" y="${y(h[k].a || 0).toFixed(1)}" width="${(bw * 0.38).toFixed(1)}" height="${(H - 14 - y(h[k].a || 0)).toFixed(1)}" rx="2" class="fw-a"/><rect x="${(i * bw + bw * 0.56).toFixed(1)}" y="${y(h[k].d || 0).toFixed(1)}" width="${(bw * 0.26).toFixed(1)}" height="${(H - 14 - y(h[k].d || 0)).toFixed(1)}" rx="2" class="fw-d"/>`).join('');
-      const pts = ks.map((k, i) => [(i * bw + bw / 2).toFixed(1), y((h[k].a || 0) - (h[k].d || 0)).toFixed(1)]);
-      const labels = ks.map((k, i) => (i === 0 || i === ks.length - 1 || ks.length <= 6) ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 2}">${Number(k.slice(5))}월</text>` : '').join('');
-      chart = `<svg class="fw-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">${bars}<polyline points="${pts.map(p => p.join(',')).join(' ')}" class="fw-line"/>${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" class="fw-dot"/>`).join('')}${labels}</svg>
+    if (slots.some(x => x.v)) {
+      const top = Math.max(1, ...slots.filter(x => x.v).map(x => Math.max(x.v.a || 0, x.v.d || 0))), W = 320, H = 150, n = slots.length, bw = W / n;
+      const y = v => H - 18 - Math.max(0, v) / top * (H - 34);
+      const bars = slots.map((x, i) => x.v ? `<rect x="${(i * bw + bw * 0.2).toFixed(1)}" y="${y(x.v.a || 0).toFixed(1)}" width="${(bw * 0.6).toFixed(1)}" height="${(H - 18 - y(x.v.a || 0)).toFixed(1)}" rx="3" class="fw-a"/>${x.v.d ? `<rect x="${(i * bw + bw * 0.2).toFixed(1)}" y="${y(x.v.d).toFixed(1)}" width="${(bw * 0.6).toFixed(1)}" height="${(H - 18 - y(x.v.d)).toFixed(1)}" rx="3" class="fw-d"/>` : ''}` : `<rect x="${(i * bw + bw * 0.2).toFixed(1)}" y="${H - 21}" width="${(bw * 0.6).toFixed(1)}" height="3" rx="1.5" class="fw-none"/>`).join('');
+      const pts = slots.map((x, i) => x.v ? [(i * bw + bw / 2).toFixed(1), y((x.v.a || 0) - (x.v.d || 0)).toFixed(1)] : null).filter(Boolean);
+      const labels = slots.map((x, i) => { const mo = Number(x.k.slice(5)), cur = i === n - 1; return (cur || mo % 3 === 0) ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 3}"${cur ? ' class="fw-now"' : ''}>${mo}월</text>` : ''; }).join('');
+      chart = `<svg class="fw-chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">${bars}${pts.length > 1 ? `<polyline points="${pts.map(p => p.join(',')).join(' ')}" class="fw-line"/>` : ''}${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" class="fw-dot"/>`).join('')}${labels}</svg>
         <div class="fw-key"><span class="a">자산</span><span class="d">부채</span><span class="n">순자산</span></div>`;
     }
     // ② 순위
