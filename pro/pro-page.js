@@ -10,8 +10,12 @@
   const go = $('pv-go');
   document.querySelectorAll('.pv-pl').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.pv-pl').forEach(x => x.setAttribute('aria-checked', x === b ? 'true' : 'false'));
-    go.href = '/shop/pay/?p=' + b.dataset.p; go.textContent = b.dataset.l + ' 사용하기';
+    go.href = '/shop/pay/?p=' + b.dataset.p; go.querySelector('b').textContent = b.dataset.l + ' Pro 시작하기'; go.querySelector('small').textContent = b.dataset.m; $('pv-auto').textContent = b.dataset.n;
   }));
+  // 핵심 기능 카드: 넘기면 아래 점이 따라가요
+  const car = $('pv-car'), dots = [...document.querySelectorAll('#pv-dots i')];
+  if (car && dots.length) car.addEventListener('scroll', () => { const w = car.firstElementChild.offsetWidth + 12, n = Math.min(dots.length - 1, Math.round(car.scrollLeft / w)); dots.forEach((d, i) => d.classList.toggle('on', i === n)); }, { passive: true });
+  dots.forEach((d, i) => d.addEventListener('click', () => car.scrollTo({ left: i * (car.firstElementChild.offsetWidth + 12), behavior: 'smooth' })));
   // 이용 중이면 위에 알려 줘요 (돈셈 Pro는 같은 열쇠를 두 자리에 저장해요)
   const draw = () => {
     const a = rd(PRO), b = rd(PLUS), el = $('pv-on');
