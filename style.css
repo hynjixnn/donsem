@@ -6221,3 +6221,5 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
 }
 @media (max-width: 760px) { html body:is(:has(.wrap > #real-estate), :has(.wrap > #calendar)) > .wrap { padding-top: 0 !important; } }
 @media (max-width: 760px) { body:has(.wrap > #real-estate) .wrap > .ye-recover { border-left: 0; border-right: 0; } }
+/* 12-11 휴대폰 홈: 사진과 네모칸 6개 사이 38px → 8px (무신사처럼 살짝만) */
+@media (max-width: 760px) { .home .hero.has-ph { row-gap: 0; } .home .hero.has-ph .hq-chips { margin-top: 8px; } }
