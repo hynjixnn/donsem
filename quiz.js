@@ -76,7 +76,7 @@
     if (fresh && window.matchMedia && matchMedia('(max-width: 760px)').matches) setTimeout(() => { const v = res.querySelector('.qz-verdict'); if (v) window.scrollTo({ top: window.scrollY + v.getBoundingClientRect().top - Math.round(window.innerHeight * 0.32), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 250);
     res.querySelector('[data-act="share"]').addEventListener('click', share);
     res.querySelector('[data-act="more"]').addEventListener('click', more);
-    crowd(res.querySelector('.qz-crowd'), choice, answer);
+    // 12-11 「다른 사람들은?」 칸은 없앴어요 (개인정보를 모으는 느낌이 들어서)
     const st = res.querySelector('[data-act="story"]');
     if (st) {
       st.addEventListener('click', () => story(st));

@@ -239,32 +239,7 @@
     <div id="b-wrap"></div>
   </section>
 
-  <section data-tab="book" class="card sub-card" id="events">
-    <h2>경조사 장부</h2>
-    <p class="sub small">결혼식·장례식·돌잔치에 낸 돈과 받은 돈을 적어 두면, 「그때 얼마 했더라?」를 이름으로 바로 찾아요.</p>
-    <div id="ev-sum"></div>
-    <div class="field ev-q"><input id="ev-q" type="search" placeholder="이름으로 찾기" aria-label="경조사 이름으로 찾기"></div>
-    <div id="ev-list"></div>
-    <details class="pro-add" id="ev-form"><summary>＋ 경조사 적기</summary>
-      <div class="pro-tabs2 ev-dir"><button type="button" data-v="out" class="on">냈어요</button><button type="button" data-v="in">받았어요</button></div>
-      <div class="pro-in2"><label>이름<input id="ev-name" maxlength="20" placeholder="예: 김민수"></label><label>금액<input id="ev-amt" inputmode="numeric" placeholder="예: 100,000"></label>
-      <label>관계<select id="ev-rel"><option>친구</option><option>회사</option><option>가족·친척</option><option>지인</option></select></label><label>종류<select id="ev-kind"><option>결혼</option><option>장례</option><option>돌·생일</option><option>기타</option></select></label>
-      <label>날짜<input id="ev-date" type="date"></label><label>메모<input id="ev-memo" maxlength="30" placeholder="예: 대학 동기"></label></div>
-      <label class="ev-book" id="ev-book-wrap"><input type="checkbox" id="ev-book" checked> 가계부에도 「경조사」 지출로 적기</label>
-      <button type="button" class="btn fill" id="ev-add">적기</button>
-    </details>
-  </section>
 
-  <section data-tab="book" class="card sub-card" id="quick-url">
-    <h2>1초 기록 · 아이폰 단축어</h2>
-    <p class="sub small">아이폰 뒷면을 두 번 톡 치거나, 카드 결제 문자가 오면 돈셈 기록 창이 바로 열려요. 저장만 누르면 끝이에요.</p>
-    <ol class="qu-steps">
-      <li><b>뒷면 두 번 톡 → 기록 창</b><span>단축어 앱 › 「+」 › 동작 「URL 열기」에 아래 주소를 넣어요. 그다음 설정 › 손쉬운 사용 › 터치 › 뒷면 탭 › 「이중 탭」에서 만든 단축어를 골라요.</span><button type="button" class="btn line" data-copy="https://doncalculator.com/budget/?add=">기록 창 주소 복사</button></li>
-      <li><b>카드 문자 오면 → 자동으로 채워진 기록 창</b><span>단축어 앱 › 자동화 › 「메시지」 › 보낸 사람(카드사)·「승인」 포함 › 동작 「URL 열기」에 주소를 넣고, 주소 끝에 「단축어 입력(메시지 내용)」을 붙여요. 금액과 가게 이름을 알아서 읽어요. 취소 문자는 기록하지 않아요.</span><button type="button" class="btn line" data-copy="https://doncalculator.com/budget/?add=">문자용 주소 복사</button></li>
-      <li><b>안드로이드</b><span>크롬 › 이 페이지 › 「홈 화면에 추가」로 바로가기를 만들어요.</span></li>
-    </ol>
-    <p class="sub small">문자 내용은 이 기기 안에서만 읽어요. 돈셈 서버로 보내지 않아요.</p>
-  </section>
 
   <section data-tab="pro" class="card sub-card pro-sec" id="pro">
     <div class="pro-hero"><img class="pro-semi" src="/img/semi/rocket.png" alt="" width="76" height="76"><span class="pro-badge">PRO · 지금은 무료 체험</span><h2>기록이 쌓일수록<br>더 많이 알려 드려요</h2><p>가계부에 적은 기록으로 소비 분석, 앞으로의 잔액, 숨은 반복 결제, 카드 실적, 한 달 결산, 돈 습관까지 챙겨 드려요. 계산은 모두 이 기기 안에서 해요. (캡처 읽기만 AI 서버를 써요)</p></div>
@@ -274,16 +249,6 @@
     <div class="pro-foot"><p>Pro는 지금 누구나 무료로 써 볼 수 있어요. 써 보고 마음에 들면 눌러 주세요. 더 좋게 만드는 데 큰 힘이 돼요.</p><button type="button" class="btn line wide" id="pro-like">👍 Pro 마음에 들어요</button></div>
   </section>
 
-  <section data-tab="book" class="card sub-card" id="bank-file">
-    <h2>은행·카드 내역 파일 올리기</h2>
-    <p class="sub small">은행·카드 앱에서 받은 거래 내역 파일(엑셀·CSV)을 올리면 가계부가 한 번에 채워져요. 파일은 이 기기 안에서만 읽고, 서버로 보내지 않아요.</p>
-    <div class="row-btns"><label class="btn fill file-btn bf-pick">내역 파일 고르기<input type="file" id="b-bank" multiple accept=".xls,.xlsx,.csv,.txt,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label></div>
-    <div id="bf-undo"></div>
-    <details class="bf-how"><summary>내역 파일은 어디서 받나요?</summary>
-      <p>은행 앱·홈페이지의 「거래내역 조회」, 카드사의 「이용내역」 화면에서 「엑셀로 저장」이나 「내보내기」를 누르면 받을 수 있어요. 메일로 받은 파일도 돼요.</p>
-      <p>올리기 전에 미리 보기에서 넣을 기록을 고를 수 있고, 이미 적어 둔 기록과 겹치는 건 자동으로 빼 둬요. 비밀번호가 걸린 파일은 비밀번호 없이 다시 저장한 뒤 올려 주세요.</p>
-    </details>
-  </section>
 
   <section data-tab="book" class="card sub-card">
     <h2>백업</h2>
