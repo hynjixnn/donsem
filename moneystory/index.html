@@ -29,11 +29,11 @@
 .ms { max-width: 720px; margin: 0 auto; padding: 8px 0 24px; }
 .ms-top { padding: 18px 4px 6px; }
 .ms-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 6px; border-radius: 99px; background: var(--card); font-size: 14px; font-weight: 700; color: var(--text); }
-.ms-badge img { width: 24px; height: 24px; }
+.ms-badge img { width: 26px; height: 26px; object-fit: contain; }
 .ms h1 { margin: 14px 0 6px; font-size: 30px; line-height: 1.25; letter-spacing: -0.03em; }
 .ms-meta { color: var(--muted); font-size: 14px; }
 .ms-hero { display: flex; gap: 12px; align-items: flex-end; margin: 18px 0 6px; }
-.ms-hero img { width: 64px; height: 64px; flex: none; }
+.ms-hero img { width: 72px; height: 72px; flex: none; object-fit: contain; }
 .ms-bub { position: relative; flex: 1; padding: 14px 16px; border-radius: 18px 18px 18px 4px; background: var(--accent-soft); font-size: 16px; line-height: 1.6; font-weight: 500; }
 .ms-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 8px; }
 .ms-sum a { display: block; padding: 14px 12px; border-radius: 16px; background: var(--card); color: var(--text); text-decoration: none; }
@@ -73,14 +73,15 @@
 .ms-day li { position: relative; padding-left: 14px; font-size: 15px; line-height: 1.6; }
 .ms-day li::before { content: ''; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .ms-day li + li { margin-top: 4px; }
-.ms-quiz { padding: 18px; border-radius: 20px; background: var(--card); text-align: center; }
-.ms-quiz p { margin: 0 0 14px; font-size: 17px; font-weight: 700; line-height: 1.5; }
-.ms-ox { display: flex; gap: 10px; justify-content: center; }
-.ms-ox button { width: 84px; height: 64px; border: 0; border-radius: 16px; background: var(--bg); color: var(--text); font: inherit; font-size: 28px; font-weight: 800; cursor: pointer; }
-.ms-ox button.ok { background: #7040A1; color: #fff; }
-.ms-ox button.no { opacity: .4; }
-.ms-quiz .ms-ans { display: none; margin: 14px 0 0; font-size: 15px; font-weight: 500; line-height: 1.6; }
-.ms-quiz.done .ms-ans { display: block; }
+.ms-quiz { margin-top: 34px; padding: 22px 20px; border-radius: 20px; background: var(--card); }
+.ms-qh { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ms-qh .e { font-size: 30px; line-height: 1; }
+.ms-qh h2 { margin: 10px 0 4px; font-size: 24px; letter-spacing: -0.03em; }
+.ms-qh p { margin: 0; font-size: 14px; color: var(--muted); }
+.ms-qh img { width: 76px; height: 76px; flex: none; object-fit: contain; }
+.ms-quiz .qz-q { margin: 20px 0 18px; font-size: 20px; }
+.ms-quiz .qz-btn { font-size: 17px; }
+.ms-quiz .qz-res { margin-top: 20px; }
 .ms-tools { display: grid; gap: 8px; }
 .ms-tools a { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--card); color: var(--text); text-decoration: none; }
 .ms-tools img { width: 36px; height: 36px; flex: none; }
@@ -113,10 +114,10 @@
 <div class="wrap">
 <main class="ms">
   <div class="ms-top">
-    <span class="ms-badge"><img src="/icons/semi-happy.svg" width="24" height="24" alt="">돈셈 머니스토리</span>
+    <span class="ms-badge"><img src="/img/semi/happy.png" width="24" height="24" alt="">돈셈 머니스토리</span>
     <h1>한 주간의 머니스토리<br>12월 2주</h1>
     <div class="ms-meta">2026.12.12 · 12월 7일(월) ~ 11일(금)</div>
-    <div class="ms-hero"><img src="/icons/semi-wink.svg" width="64" height="64" alt="셈이"><p class="ms-bub">미국이 금리를 또 올리고, 우리 주식은 크게 떨어진 한 주였어요. 꼭 알아야 할 5가지만 쉽게 알려 줄게요.</p></div>
+    <div class="ms-hero"><img src="/img/semi/wave.png" width="72" height="72" alt="셈이"><p class="ms-bub">미국이 금리를 또 올리고, 우리 주식은 크게 떨어진 한 주였어요. 꼭 알아야 할 5가지만 쉽게 알려 줄게요.</p></div>
   </div>
   <div class="ms-sum" role="navigation" aria-label="이번 호 차례">
     <a href="#news"><span class="e">🌏</span><b>세계 소식</b><span>2개</span></a>
@@ -154,8 +155,12 @@
   <div class="ms-words"><div class="ms-word"><img src="/icons/percent.webp" width="40" height="40" alt="" loading="lazy"><b>기준금리</b><p>나라가 정하는 ‘돈 사용료’의 기준이에요. 은행 대출·예금 이자가 이걸 따라 움직여요.</p></div><div class="ms-word"><img src="/icons/time-value.webp" width="40" height="40" alt="" loading="lazy"><b>사이드카</b><p>주식 값이 너무 빨리 움직이면 컴퓨터 자동 주문을 5분 동안 멈추는 ‘잠깐 멈춤’ 버튼이에요.</p></div></div>
   <div class="ms-ban" id="days"><b>🗓️ 요일별로 보면</b><span>이번 주에 무슨 일이 언제 있었는지</span></div>
   <div class="ms-days"><div class="ms-day"><div class="d"><b>수</b><span>12/9</span></div><ul><li>금리 인상 걱정에 코스피 1.27% 내림</li></ul></div><div class="ms-day"><div class="d"><b>목</b><span>12/10</span></div><ul><li>새벽, 미국이 금리 0.25%p 올림</li><li>서울 아파트값 2주째 내림 발표</li><li>밤, 미국 11월 물가 3.7% 발표</li></ul></div><div class="ms-day"><div class="d"><b>금</b><span>12/11</span></div><ul><li>‘검은 금요일’ 코스피 5.36% 내림</li><li>1달러 1,327.7원으로 오름</li></ul></div></div>
-  <div class="ms-ban"><b>✋ 한 문제 퀴즈</b><span>읽었다면 맞힐 수 있어요</span></div>
-  <div class="ms-quiz" id="ms-quiz" data-a="X"><p>금리가 오르면, 대출 이자는 보통 내려간다?</p><div class="ms-ox"><button type="button" data-v="O" aria-label="맞다">O</button><button type="button" data-v="X" aria-label="아니다">X</button></div><p class="ms-ans"></p></div>
+  <div class="ms-quiz" id="ms-quiz" data-a="X">
+    <div class="ms-qh"><div><span class="e">💡</span><h2>이번 주 머니 퀴즈</h2><p>읽었다면 맞힐 수 있어요. O/X로 골라 보세요.</p></div><img src="/img/semi/grad.png" width="76" height="76" alt=""></div>
+    <p class="qz-q">금리가 오르면, 대출 이자는 보통 내려간다?</p>
+    <div class="qz-btns"><button type="button" class="qz-btn" data-v="O"><span class="qz-o" aria-hidden="true"></span>맞아요</button><button type="button" class="qz-btn" data-v="X"><span class="qz-x" aria-hidden="true"></span>아니에요</button></div>
+    <div class="qz-res" aria-live="polite"></div>
+  </div>
   <div class="ms-ban"><b>🧮 내 돈으로 계산해 보기</b><span>이번 주 소식과 이어지는 돈셈 계산기</span></div>
   <div class="ms-tools"><a href="/loan/"><img src="/icons/loan.webp" width="36" height="36" alt="" loading="lazy"><span><b>대출 이자 계산기</b><span>금리가 오르면 한 달 이자는 얼마?</span></span></a><a href="/inflation/"><img src="/icons/inflation.webp" width="36" height="36" alt="" loading="lazy"><span><b>물가상승률 계산기</b><span>내 돈의 10년 뒤 가치</span></span></a><a href="/apt/"><img src="/icons/real-estate.webp" width="36" height="36" alt="" loading="lazy"><span><b>서울 아파트 실거래가</b><span>우리 동네 실제 거래값</span></span></a></div>
   <p class="ms-next">🔔 매주 일요일, 한 주 돈 소식을 쉽게 모아 올려 드려요.</p>
@@ -169,10 +174,12 @@
 </div>
 <script src="/app.js"></script>
 <script>
-(() => { const q = document.getElementById('ms-quiz'); if (!q) return; const a = q.dataset.a, why = "금리는 돈 사용료라서, 금리가 오르면 대출 이자도 보통 같이 올라요.";
-  q.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (q.classList.contains('done')) return; q.classList.add('done');
-    q.querySelectorAll('button').forEach(x => x.classList.add(x.dataset.v === a ? 'ok' : 'no'));
-    q.querySelector('.ms-ans').textContent = (b.dataset.v === a ? '🎉 정답이에요! ' : '아쉬워요, 정답은 ' + a + '예요. ') + why; })); })();
+(() => { const q = document.getElementById('ms-quiz'); if (!q) return; const a = q.dataset.a, why = "금리는 돈 사용료라서, 금리가 오르면 대출 이자도 보통 같이 올라요.", go = ["/loan/", "대출 이자 계산해 보기"];
+  q.querySelectorAll('.qz-btn').forEach(b => b.addEventListener('click', () => { if (q.classList.contains('done')) return; q.classList.add('done'); const ok = b.dataset.v === a;
+    q.querySelectorAll('.qz-btn').forEach(x => { x.disabled = true; x.classList.toggle('right', x.dataset.v === a); x.classList.toggle('wrong', x === b && !ok); x.classList.toggle('picked', x === b); });
+    const res = q.querySelector('.qz-res'); res.innerHTML = '<div class="qz-verdict ' + (ok ? 'ok' : 'no') + '"></div><p class="qz-exp"></p><a class="btn fill qz-go"></a>';
+    res.querySelector('.qz-verdict').textContent = ok ? '정답이에요! 🎉' : '아쉬워요. 정답은 ' + a + '예요';
+    res.querySelector('.qz-exp').textContent = why; const l = res.querySelector('.qz-go'); l.href = go[0]; l.textContent = go[1] + ' ›'; })); })();
 </script>
 </body>
 </html>

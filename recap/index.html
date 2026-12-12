@@ -92,7 +92,7 @@
       ${best ? `<div><span>최고 연속 기록</span><b>${best}일</b></div>` : ''}
       ${did ? `<div><span>셈이가 대신 한 일</span><b>${did}번</b></div>` : ''}
     </div>
-    <p class="rc-semi"><img src="/icons/semi-happy.svg" alt="" width="34" height="34">${semi}</p></div>
+    <p class="rc-semi"><img src="/img/semi/happy.png" alt="" width="34" height="34">${semi}</p></div>
     ${days < 30 ? '<p class="nf-note">기록한 날이 30일보다 적어서 실제 1년과 다를 수 있어요.</p>' : ''}`;
   shareText = `나 올해 가계부 ${days}일 적었음 📒\n무지출 ${nsd}일${best ? ` · 최고 연속 ${best}일` : ''}\n제일 많이 쓴 곳: ${cats.map(c => c[0]).join(' > ') || '-'}\n너네도 ${Y} 결산 해 봐 👇`;
   const hide = document.getElementById('rc-hide');

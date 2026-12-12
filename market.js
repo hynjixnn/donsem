@@ -36,7 +36,7 @@
   };
   const post = (path, data) => api(path, { method: 'POST', body: JSON.stringify(data) });
   const login = () => { if (!loginOn) return say('카카오 로그인을 준비하고 있어요. 조금만 기다려 주세요.'); location.href = `${API}/m/auth/start?back=${encodeURIComponent('/market/' + (location.hash || ''))}`; };
-  const needLogin = why => `<div class="mk-login"><img src="/icons/semi-wink.svg" width="64" height="64" alt=""><b>${why}</b><p>카카오 계정으로 1초 만에 시작해요. 이름·전화번호는 받지 않아요.</p><button type="button" class="mk-kakao" data-act="login">카카오로 시작하기</button></div>`;
+  const needLogin = why => `<div class="mk-login"><img src="/img/semi/wave.png" width="64" height="64" alt=""><b>${why}</b><p>카카오 계정으로 1초 만에 시작해요. 이름·전화번호는 받지 않아요.</p><button type="button" class="mk-kakao" data-act="login">카카오로 시작하기</button></div>`;
 
   // 내 동네: 로그인 전에도 이 기기에 기억해요 { sgg: '전북특별자치도 순창군', region: '순창군 순창읍' }
   let region = null; try { region = JSON.parse(get(RG)); } catch (e) { region = null; }
@@ -67,7 +67,7 @@
       <div class="mk-chips"><button type="button" class="${!cat ? 'on' : ''}" data-cat="">전체</button>${cats.map(c => `<button type="button" class="${cat === c ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       ${region ? `<div class="mk-scope"><button type="button" class="${!wide ? 'on' : ''}" data-wide="0">${esc(region.region.split(' ')[0])}</button><button type="button" class="${wide ? 'on' : ''}" data-wide="1">전국</button></div>` : ''}
       ${list.length ? `<ul class="mk-list">${list.map(row).join('')}</ul>${more ? '<button type="button" class="rk-more" data-act="more">더보기</button>' : ''}`
-        : loading ? wait('물건을 찾고 있어요') : `<div class="mk-empty"><img src="/icons/semi-think.svg" width="72" height="72" alt=""><b>${q || cat ? '맞는 물건이 아직 없어요' : '아직 올라온 물건이 없어요'}</b><p>${region && !wide ? '전국 보기를 누르거나, ' : ''}첫 번째로 물건을 올려 보세요.</p></div>`}
+        : loading ? wait('물건을 찾고 있어요') : `<div class="mk-empty"><img src="/img/semi/search.png" width="72" height="72" alt=""><b>${q || cat ? '맞는 물건이 아직 없어요' : '아직 올라온 물건이 없어요'}</b><p>${region && !wide ? '전국 보기를 누르거나, ' : ''}첫 번째로 물건을 올려 보세요.</p></div>`}
       <div class="mk-safe"><b>🛡️ 안전한 직거래 약속</b><ul><li>사람 많은 곳에서 만나서 물건을 보고 돈을 건네요.</li><li>만나기 전에 돈을 먼저 보내 달라고 하면 사기일 수 있어요.</li><li>돈셈은 돈을 받거나 보관하지 않아요. 「돈셈 안전결제」라는 링크는 가짜예요.</li></ul></div>
       <a class="mk-fab" href="#new">＋ 글쓰기</a>`;
   }
@@ -97,7 +97,7 @@
     let d; try { d = await api('/m/price?q=' + encodeURIComponent(title)); } catch (e) { return; }
     if (!d.n || d.n < 2) { el.innerHTML = ''; return; }
     const pos = price ? (price < d.low ? '비슷한 물건보다 싸게 나왔어요' : price > d.high ? '비슷한 물건보다 비싼 편이에요' : '비슷한 물건과 비슷한 가격이에요') : '';
-    el.innerHTML = `<img src="/icons/semi-happy.svg" width="36" height="36" alt=""><div><b>셈이 시세</b><p>비슷한 물건 ${d.n}개는 보통 <b>${wonTxt(d.mid)}</b>에 올라왔어요 (${wonTxt(d.low)} ~ ${wonTxt(d.high)}). ${pos}</p></div>`;
+    el.innerHTML = `<img src="/img/semi/happy.png" width="36" height="36" alt=""><div><b>셈이 시세</b><p>비슷한 물건 ${d.n}개는 보통 <b>${wonTxt(d.mid)}</b>에 올라왔어요 (${wonTxt(d.low)} ~ ${wonTxt(d.high)}). ${pos}</p></div>`;
   }
 
   // ── 글쓰기 ──
@@ -142,7 +142,7 @@
     if (!me) { root.innerHTML = `<div class="mk-bar"><a href="#" class="mk-back">‹</a><b>채팅</b><span></span></div>` + needLogin('채팅하려면 로그인해 주세요'); return; }
     root.innerHTML = `<div class="mk-bar"><a href="#" class="mk-back">‹</a><b>채팅</b><span></span></div>` + wait('채팅을 불러오고 있어요');
     let d; try { d = await api('/m/chats'); } catch (e) { return; }
-    root.innerHTML = `<div class="mk-bar"><a href="#" class="mk-back">‹</a><b>채팅</b><span></span></div>${d.chats.length ? `<ul class="mk-chats">${d.chats.map(c => `<li><a href="#c=${c.id}"><span class="mk-av">${esc((c.other || '?').slice(0, 1))}</span><span class="mk-ci"><b>${esc(c.other)} <small>${ago(c.last)}</small></b><small>${esc(c.lastText || '대화를 시작해 보세요')}</small></span>${c.unread ? `<em class="mk-un">${c.unread}</em>` : ''}${c.img ? `<img src="${img(c.img)}" alt="">` : ''}</a></li>`).join('')}</ul>` : '<div class="mk-empty"><img src="/icons/semi-default.svg" width="72" height="72" alt=""><b>아직 채팅이 없어요</b><p>마음에 드는 물건에서 「채팅하기」를 눌러 보세요.</p></div>'}`;
+    root.innerHTML = `<div class="mk-bar"><a href="#" class="mk-back">‹</a><b>채팅</b><span></span></div>${d.chats.length ? `<ul class="mk-chats">${d.chats.map(c => `<li><a href="#c=${c.id}"><span class="mk-av">${esc((c.other || '?').slice(0, 1))}</span><span class="mk-ci"><b>${esc(c.other)} <small>${ago(c.last)}</small></b><small>${esc(c.lastText || '대화를 시작해 보세요')}</small></span>${c.unread ? `<em class="mk-un">${c.unread}</em>` : ''}${c.img ? `<img src="${img(c.img)}" alt="">` : ''}</a></li>`).join('')}</ul>` : '<div class="mk-empty"><img src="/img/semi/question.png" width="72" height="72" alt=""><b>아직 채팅이 없어요</b><p>마음에 드는 물건에서 「채팅하기」를 눌러 보세요.</p></div>'}`;
   }
   async function drawRoom(id) {
     if (!me) return drawChats();
@@ -171,7 +171,7 @@
   function reviewBox(d) {
     const el = document.getElementById('mk-rv'); if (!el || !d.item || d.item.status !== 'done') return;
     if (d.reviewed) { el.innerHTML = `<p class="mk-rvdone">${d.reviewed === 'good' ? '😊' : '😞'} ${esc(d.other)}님에게 후기를 남겼어요. 고마워요!</p>`; return; }
-    el.innerHTML = `<form class="mk-review" data-act="review"><img src="/icons/semi-happy.svg" width="40" height="40" alt=""><div><b>${esc(d.other)}님과 거래는 어떠셨나요?</b>
+    el.innerHTML = `<form class="mk-review" data-act="review"><img src="/img/semi/happy.png" width="40" height="40" alt=""><div><b>${esc(d.other)}님과 거래는 어떠셨나요?</b>
       <div class="mk-rvbtn"><button type="button" data-good="1">😊 좋았어요</button><button type="button" data-good="0">😞 아쉬웠어요</button></div>
       <input name="t" maxlength="200" placeholder="한 줄 후기 (선택) 예: 친절하고 시간 약속을 잘 지켜요"><button type="submit" class="btn fill" disabled>후기 남기기</button></div></form>`;
   }
@@ -199,7 +199,7 @@
       ${d.reports.length ? `<ul class="mk-adm">${d.reports.map(r => `<li data-item="${r.id}" data-uid="${r.uid}"><a href="#i=${r.id}" class="mk-th">${r.img ? `<img src="${img(r.img)}" alt="">` : '<i>📦</i>'}</a>
         <div><b>${esc(r.title)}</b><small>${esc(r.nick)} · 신고 ${r.n}번 · ${ago(r.last)} ${r.hidden ? '· <em class="mk-badge hold">숨김</em>' : ''}${r.status === 'del' ? ' · <em class="mk-badge done">지움</em>' : ''}${r.banned ? ' · <em class="mk-badge done">이용 제한</em>' : ''}</small><p>${esc(r.reasons)}</p>
         <div class="mk-admbtn">${r.hidden ? '<button type="button" data-adm="show">다시 보이기</button>' : '<button type="button" data-adm="hide">숨기기</button>'}<button type="button" data-adm="del">지우기</button><button type="button" data-adm="clear">문제없음</button><button type="button" data-adm="${r.banned ? 'unban' : 'ban'}" class="warn">${r.banned ? '제한 풀기' : '이용 제한'}</button></div></div></li>`).join('')}</ul>`
-        : '<div class="mk-empty"><img src="/icons/semi-happy.svg" width="72" height="72" alt=""><b>들어온 신고가 없어요</b></div>'}`;
+        : '<div class="mk-empty"><img src="/img/semi/happy.png" width="72" height="72" alt=""><b>들어온 신고가 없어요</b></div>'}`;
   }
 
   // ── 내 판매 · 내 정보 ──
@@ -214,7 +214,7 @@
       <div class="mk-stat"><span><b>${by('sale')}</b>판매중</span><span><b>${by('hold')}</b>예약중</span><span><b>${by('done')}</b>거래완료</span></div>
       <div class="mk-tabs" role="tablist"><button type="button" role="tab" class="${tab === 'sell' ? 'on' : ''}" data-tab="sell">판매내역 ${d.items.length}</button><button type="button" role="tab" class="${tab === 'like' ? 'on' : ''}" data-tab="like">관심목록 ${lk.items.length}</button></div>
       ${tab === 'sell' ? (d.items.length ? `<ul class="mk-list">${d.items.map(row).join('')}</ul>` : '<div class="mk-empty"><b>아직 올린 물건이 없어요</b><p><a href="#new">첫 물건 올리기 ›</a></p></div>')
-        : (lk.items.length ? `<ul class="mk-list">${lk.items.map(row).join('')}</ul>` : '<div class="mk-empty"><img src="/icons/semi-default.svg" width="72" height="72" alt=""><b>관심 있는 물건이 없어요</b><p>물건 글에서 🤍를 누르면 여기에 모여요.</p></div>')}
+        : (lk.items.length ? `<ul class="mk-list">${lk.items.map(row).join('')}</ul>` : '<div class="mk-empty"><img src="/img/semi/question.png" width="72" height="72" alt=""><b>관심 있는 물건이 없어요</b><p>물건 글에서 🤍를 누르면 여기에 모여요.</p></div>')}
       <p class="mk-out"><button type="button" class="mk-link" data-act="logout">로그아웃</button> · <button type="button" class="mk-link" data-act="leave">계정 지우기</button></p>`;
   }
 
@@ -222,7 +222,7 @@
   // ── 동네 정하기 ──
   function drawRegion() {
     root.innerHTML = `<div class="mk-bar"><a href="#" class="mk-back">‹</a><b>내 동네 정하기</b><span></span></div>
-      <div class="mk-region"><img src="/icons/semi-happy.svg" width="64" height="64" alt=""><p>가까운 이웃의 물건부터 보여 드려요.${region ? `<br>지금: <b>${esc(region.region)}</b>` : ''}</p>
+      <div class="mk-region"><img src="/img/semi/happy.png" width="64" height="64" alt=""><p>가까운 이웃의 물건부터 보여 드려요.${region ? `<br>지금: <b>${esc(region.region)}</b>` : ''}</p>
         <button type="button" class="btn fill wide" data-act="gps">📍 지금 있는 곳으로 정하기</button>
         <form data-act="rq" class="mk-search"><input type="search" placeholder="동·읍·면 이름으로 찾기 (예: 순창읍, 잠실동)" enterkeyhint="search" aria-label="동네 이름"></form>
         <ul class="mk-rlist" id="mk-rlist"></ul></div>`;
