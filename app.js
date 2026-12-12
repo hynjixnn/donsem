@@ -6111,3 +6111,24 @@ document.addEventListener('toggle', e => {
   function run() { document.querySelectorAll('p, li').forEach(glue); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
+// 12-12 네이버·무신사처럼: 셈이는 검색창 오른쪽 「셈이 AI」로, 돋보기는 검색창 왼쪽으로. 위 오른쪽은 혜택·미션 → 알림 → 마이 → 화면 모드 (PC는 아이콘 옆에 글자)
+(() => {
+  const top = document.querySelector('.topbar'); if (!top) return;
+  const box = top.querySelector('.ts-box'), ai = top.querySelector('.ai-btn'), right = top.querySelector('.top-right');
+  if (box) {
+    const mag = box.querySelector(':scope > svg'); if (mag) { mag.classList.add('ts-mag'); box.prepend(mag); }
+    if (ai) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ts-ai'; b.setAttribute('aria-label', '셈이 AI에게 물어보기');
+      b.innerHTML = '<img src="/icons/semi-blink.svg" width="26" height="26" alt="" aria-hidden="true"><b>AI</b>';
+      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ai.click(); });
+      box.append(b); top.classList.add('has-ts-ai');
+    }
+  }
+  if (right) {
+    [['.benefit-btn', '혜택·미션'], ['.noti-btn', '알림'], ['.my-btn', '마이'], ['.theme-btn', '화면 모드']].forEach(([s, t]) => {
+      const el = right.querySelector(s); if (!el) return;
+      if (!el.querySelector('.tb-lb')) el.insertAdjacentHTML('beforeend', `<span class="tb-lb" aria-hidden="true">${t}</span>`);
+      right.append(el);
+    });
+  }
+})();

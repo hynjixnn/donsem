@@ -6328,3 +6328,27 @@ html body > .wrap:has(> #calendar.cal-card > .cal[data-th]:not([data-th="basic"]
 .hm-tabs a.hm-2 { flex-direction: column; justify-content: center; align-items: center; font-size: 14px; line-height: 1.18; text-align: center; letter-spacing: -0.03em; }
 .hm-tabs a.hm-2 span { display: block; }
 @media (min-width: 761px) { .hm-tabs a.hm-2 { font-size: 13.5px; } }
+/* ── 12-12 검색창: 돋보기 왼쪽 · 셈이 AI 오른쪽, 위 오른쪽 아이콘 순서와 PC 글자 ── */
+.topbar.has-ts-ai .ai-btn { display: none !important; }
+html .topbar .top-search .ts-box { gap: 8px; padding: 0 6px 0 14px; }
+.top-search .ts-box .ts-mag { order: -1; width: 20px; height: 20px; flex: none; color: #111; }
+.top-search .ts-ph { left: 42px; right: 92px; }
+html .topbar .top-search button.ts-ai { flex: none; display: inline-flex; justify-content: center; width: auto; align-items: center; gap: 4px; height: 34px; padding: 0 12px 0 6px; border: 0; border-radius: 17px; background: #F1ECF8; box-shadow: none; color: #111; font: inherit; cursor: pointer; }
+.top-search .ts-ai img { width: 26px; height: 26px; display: block; }
+.top-search .ts-ai b { font-size: 15px; font-weight: 800; letter-spacing: .02em; }
+@media (hover: hover) { html .topbar .top-search button.ts-ai:hover { background: #E6DCF3; } }
+.topbar .tb-lb { display: none; }
+@media (max-width: 640px) {
+  html body .topbar .theme-btn { display: inline-flex; width: 36px; height: 36px; margin-left: 0; color: #fff; }
+  html body .topbar .theme-btn svg { width: 22px; height: 22px; }
+}
+@media (min-width: 761px) {
+  .topbar .top-right { gap: 4px; }
+  .topbar .benefit-btn, .topbar .noti-btn, .topbar .my-btn, .topbar .theme-btn { width: auto; padding: 0 8px; gap: 5px; border-radius: 8px; margin-left: 0; }
+  .topbar .tb-lb { display: inline; font-size: 14px; font-weight: 600; white-space: nowrap; color: inherit; }
+  .topbar .benefit-btn svg, .topbar .noti-btn svg, .topbar .my-btn svg, .topbar .theme-btn svg { width: 20px; height: 20px; }
+}
+@media (min-width: 761px) {
+  html .topbar .noti-btn i { right: auto; left: 18px; top: 0; }
+  html .topbar .benefit-btn .stk-b { right: auto; left: 16px; bottom: -4px; }
+}
