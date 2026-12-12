@@ -6324,3 +6324,7 @@ html body > .wrap:has(> #calendar.cal-card > .cal[data-th]:not([data-th="basic"]
   body .wrap > .ye-home + .pd-home { margin-top: 8px; }
   body .wrap > .pd-home + .semi-card { margin-top: 8px; }
 }
+/* 12-12 홈 탭 줄: 긴 글자(내 자산 순위·숨은 돈 찾기·받을 돈 되찾기)는 무신사처럼 두 줄로 */
+.hm-tabs a.hm-2 { flex-direction: column; justify-content: center; align-items: center; font-size: 14px; line-height: 1.18; text-align: center; letter-spacing: -0.03em; }
+.hm-tabs a.hm-2 span { display: block; }
+@media (min-width: 761px) { .hm-tabs a.hm-2 { font-size: 13.5px; } }
