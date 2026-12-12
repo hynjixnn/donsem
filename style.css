@@ -6309,3 +6309,18 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
 @media (max-width: 640px) { body:has(#pv) .tabbar { display: none; } .pv-bar { bottom: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(255,255,255,0), var(--bg, #fff) 14%); } }
 :root[data-theme="dark"] .pv-bar { background: linear-gradient(180deg, rgba(0,0,0,0), var(--bg) 14%); }
 .pv-dots i { cursor: pointer; }
+/* 12-12 캘린더: 테마를 켜면 상단바 바로 밑부터 테마 색이 이어지게 (위 빈 여백 없애기) */
+html body #calendar.cal-card:has(> .cal[data-th]:not([data-th="basic"])) { padding-top: 0 !important; }
+#calendar.cal-card > .cal[data-th]:not([data-th="basic"]) { margin-top: 0; }
+#calendar.cal-card > .cal[data-th]:not([data-th="basic"]) .cal-paper { border-top-left-radius: 0; border-top-right-radius: 0; padding-top: 14px; }
+/* 12-12 홈(휴대폰): 보라 마감 카드·검은 연말정산 카드 위아래 여백을 사진~버튼 여백(8px)과 똑같이 */
+@media (max-width: 760px) {
+  body .wrap > .cd-home { margin-bottom: 8px; }
+  body .wrap > .ye-home { margin-top: 8px; margin-bottom: 8px; }
+}
+html body > .wrap:has(> #calendar.cal-card > .cal[data-th]:not([data-th="basic"])) { padding-top: 0 !important; } /* PC: 바깥 칸 위 16px도 없애요 */
+/* 12-12 홈(휴대폰): 검은 카드 아래 「월급날까지」 카드가 올 때도 위아래 8px */
+@media (max-width: 760px) {
+  body .wrap > .ye-home + .pd-home { margin-top: 8px; }
+  body .wrap > .pd-home + .semi-card { margin-top: 8px; }
+}
