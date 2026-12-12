@@ -2072,7 +2072,13 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
     const es = b && Array.isArray(b.entries) ? b.entries : [], since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10), cnt = {};
     es.forEach(e => { if (String(e.id).startsWith('fx-') || e.date < since) return; const k = `${e.type}|${e.cat}|${e.amt}|${e.memo || ''}`; cnt[k] = cnt[k] || { n: 0, last: '', type: e.type, cat: e.cat, amt: e.amt, memo: e.memo || '' }; cnt[k].n++; if (e.date > cnt[k].last) cnt[k].last = e.date; });
     const mine = Object.values(cnt).filter(x => x.n >= 2).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 6);
-    return mine.length ? mine : [{ type: 'out', memo: '커피', amt: 4500 }, { type: 'out', memo: '점심', amt: 12000 }, { type: 'in', memo: '월급', amt: 3000000 }];
+    // 내 기록이 적어도 기본 단축어로 채워요: 지출은 3개까지, 수입이 없으면 월급 한 개 (휴대폰·PC가 같은 모양)
+    const has = t => mine.filter(x => x.type === t), seen = new Set(mine.map(x => x.type + '|' + (x.memo || x.cat)));
+    [{ type: 'out', memo: '커피', amt: 4500 }, { type: 'out', memo: '점심', amt: 12000 }, { type: 'in', memo: '월급', amt: 3000000 }].forEach(d => {
+      if (seen.has(d.type + '|' + d.memo)) return;
+      if (d.type === 'out' ? has('out').length < 3 : !has('in').length) mine.push(d);
+    });
+    return mine;
   }
   function drawFav() {
     const list = favList(), row = t => list.filter(x => x.type === t).map(x => `<button type="button" data-fav="${H((x.memo || x.cat) + ' ' + x.amt)}">${H(x.memo || x.cat)} ${x.amt.toLocaleString('ko-KR')}</button>`).join('');
