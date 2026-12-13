@@ -222,7 +222,7 @@
     const t0 = today(), y = t0.getFullYear(), es = real(budget().entries).filter(e => e.type === 'out' && e.date.startsWith(String(y)));
     const fx = typeof withFixed === 'function' ? withFixed([]).filter(e => e.date.startsWith(String(y))) : [];
     const all = es.concat(fx), sum = f => all.filter(f).reduce((s, e) => s + (+e.amt || 0), 0);
-    const isRent = e => /월세/.test(e.memo || ''), isMed = e => e.cat === '의료', notCard = e => isRent(e) || e.cat === '경조사' || /보험|세금|관리비|이체|저축/.test(e.memo || '');
+    const isRent = e => /월세/.test(e.memo || ''), isMed = e => e.cat === '의료', notCard = e => isRent(e) || e.cat === '경조사' || e.cat === '보험' || /보험|세금|관리비|이체|저축/.test(e.memo || '');
     const day = Math.max(1, Math.round((t0 - new Date(y, 0, 1)) / 864e5) + 1), k = 365 / day;
     const card = sum(e => !notCard(e)), med = sum(isMed), rent = sum(isRent);
     return { y, card, med, rent, k, pCard: Math.round(card * k), pMed: Math.round(med * k), pRent: Math.round(rent * k), dday: Math.round((new Date(y, 11, 31) - t0) / 864e5) };

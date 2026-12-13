@@ -1907,7 +1907,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
   document.body.classList.add('has-tabbar');
 
   // ── ＋기록 (머니차곡처럼): 「애플뮤직 8900」처럼 대충 써도 브랜드·분류·날짜를 알아서 채워요 ──
-  const CATS = { out: ['식비', '카페·간식', '교통', '쇼핑', '생활', '주거·통신', '구독', '의료', '문화·여가', '경조사', '기타'], in: ['월급', '용돈', '부수입', '이자·배당', '예·적금', '지원금·환급', '중고판매', '기타'] };
+  const CATS = { out: ['식비', '카페·간식', '교통', '자동차', '쇼핑', '미용', '생활', '주거·통신', '구독', '보험', '의료', '교육', '문화·여가', '여행', '반려동물', '경조사', '기타'], in: ['월급', '용돈', '부수입', '이자·배당', '예·적금', '지원금·환급', '중고판매', '기타'] };
   const H = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ymdOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const today = () => ymdOf(new Date());
@@ -1944,17 +1944,23 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
   const WORDS = {
     '식비': '점심 저녁 아침 밥 식당 외식 배달 치킨 피자 햄버거 버거 떡볶이 분식 김밥 라면 편의점 회식 술 맥주 소주 고기 삼겹살 초밥 국밥 짜장 짬뽕 야식 식비 도시락 샐러드 냉면 칼국수 돈가스 파스타 쌀국수 마라탕',
     '카페·간식': '커피 카페 아메리카노 라떼 음료 디저트 케이크 빵 베이커리 아이스크림 간식 과자 쿠키 마카롱 버블티 빙수 도넛 젤리 초콜릿',
-    '교통': '택시 버스 지하철 교통 기차 주유 기름 톨게이트 통행료 주차 따릉이 킥보드 비행기 항공 고속버스',
-    '쇼핑': '쇼핑 옷 의류 신발 가방 화장품 액세서리 악세 향수 노트북 휴대폰 이어폰 운동화 바지 티셔츠 원피스 스타킹 양말',
-    '생활': '생활 생필품 세제 휴지 마트 장보기 미용실 헤어 네일 세탁 빨래방 청소 샴푸 치약',
+    '교통': '택시 버스 지하철 교통 기차 따릉이 킥보드 고속버스 ktx srt',
+    '자동차': '주유 기름 주유소 톨게이트 통행료 하이패스 주차 주차비 세차 정비 엔진오일 타이어 자동차 차량',
+    '쇼핑': '쇼핑 옷 의류 신발 가방 액세서리 악세 노트북 휴대폰 이어폰 운동화 바지 티셔츠 원피스 스타킹 양말',
+    '미용': '미용 미용실 헤어 커트 컷 염색 펌 네일 속눈썹 왁싱 피부관리 화장품 향수 올리브영',
+    '생활': '생활 생필품 세제 휴지 마트 장보기 세탁 빨래방 청소 샴푸 치약',
     '주거·통신': '월세 관리비 전기 가스 수도 전기세 가스비 수도세 인터넷 통신비 폰요금 핸드폰요금 휴대폰요금 요금제',
     '구독': '구독 멤버십 정기결제 프리미엄',
+    '보험': '보험 보험료 실비 실손',
+    '교육': '학원 학원비 교육 강의 인강 수강료 과외 학습지 등록금 시험 응시료 자격증',
     '의료': '병원 약국 약 치과 한의원 진료 안과 피부과 정형외과 내과 검진 영양제',
-    '문화·여가': '영화 공연 콘서트 전시 뮤지컬 책 도서 게임 노래방 pc방 피시방 여행 숙소 호텔 펜션 운동 헬스 필라테스 요가 수영 볼링 골프 티켓',
+    '문화·여가': '영화 공연 콘서트 전시 뮤지컬 책 도서 게임 노래방 pc방 피시방 운동 헬스 필라테스 요가 수영 볼링 골프 티켓',
+    '여행': '여행 숙소 호텔 펜션 에어비앤비 비행기 항공 항공권 리조트 면세점',
+    '반려동물': '사료 간식캔 동물병원 강아지 고양이 반려 펫 애견 애묘 미용비 펫보험',
     '경조사': '축의금 조의금 부조 경조사 결혼식 장례식 돌잔치 선물',
   };
   const IN_WORDS = { '월급': '월급 급여 봉급 상여 보너스 성과급 인센티브', '용돈': '용돈', '이자·배당': '이자 배당', '예·적금': '적금 예금 만기 해지 매칭 청년도약 장병', '지원금·환급': '지원금 장려금 환급 보조금 수당 바우처 근로장려금', '중고판매': '중고판매 중고 당근 번개장터 판매', '부수입': '부업 알바 알바비 부수입 캐시백 리워드 앱테크', '기타': '수입 입금' };
-  const CAT_ALIAS = { '식비': '식비 밥', '카페·간식': '카페 간식 카페·간식', '교통': '교통', '쇼핑': '쇼핑 의류', '생활': '생활', '주거·통신': '주거 통신 주거·통신', '구독': '구독', '의료': '의료 병원', '문화·여가': '문화 여가 문화·여가', '경조사': '경조사', '기타': '기타' };
+  const CAT_ALIAS = { '식비': '식비 밥', '카페·간식': '카페 간식 카페·간식', '교통': '교통', '쇼핑': '쇼핑 의류', '생활': '생활', '주거·통신': '주거 통신 주거·통신', '구독': '구독', '의료': '의료 병원', '문화·여가': '문화 여가 문화·여가', '경조사': '경조사', '자동차': '자동차 차 주유', '미용': '미용 헤어', '보험': '보험', '교육': '교육 학원', '여행': '여행', '반려동물': '반려동물 펫 강아지 고양이', '기타': '기타' };
   const norm = s => String(s).toLowerCase().replace(/[\s·.\-_']/g, '');
   const LEARN = 'donsem:qa-learn'; // '카테고리 바꾸기'로 고른 분류를 기억해요 (다음부터 같은 이름은 그 분류로)
   const learned = () => { try { return JSON.parse(localStorage.getItem(LEARN)) || {}; } catch (e) { return {}; } };
@@ -2647,7 +2653,7 @@ const ICONS = ['year-end', 'savings', 'deposit', 'loan', 'compound', 'severance'
 const ICON_FILE = { 'should-i': 'semi-question.png', redev: 'real-estate.webp', payday: 'payday.png', recap: 'recap.png', claim: 'claim.png', 'money-map': 'money-map.png', 'guideyear-end-1231': 'year-end-1231.png', 'year-end-recover': 'year-end-recover.png', 'apt-budget': 'apt-budget.png', commute: 'commute.png', aptmy: 'apt-my.png' }; // 결정 도우미는 고민하는 셈이 얼굴
 const iconOf = path => { const slug = String(path).split('#')[1] || String(path).replace(/\//g, ''); /* '/budget/#fixed' → 고정지출 아이콘 */ return ICONS.includes(slug) ? `<img class="ico" src="/icons/${ICON_FILE[slug] || slug + '.webp'}" alt="" width="44" height="44" loading="lazy" decoding="async">` : ''; };
 // 가계부 카테고리 아이콘 (가계부 화면, + 빠른 기록에서 같이 써요)
-const CAT_ICONS = { '식비': 'rice', '카페·간식': 'coffee', '교통': 'bus', '쇼핑': 'shopping', '생활': 'basket', '주거·통신': 'house', '구독': 'tv.png', '의료': 'pill', '문화·여가': 'popcorn', '경조사': 'envelope', '기타': 'package', '월급': 'banknote', '용돈': 'moneybag', '부수입': 'coin', '이자·배당': 'chart', '예·적금': '../deposit.webp', '지원금·환급': '../claim.png', '중고판매': '../discount.webp' };
+const CAT_ICONS = { '식비': 'rice', '카페·간식': 'coffee', '교통': 'bus', '쇼핑': 'shopping', '생활': 'basket', '주거·통신': 'house', '구독': 'tv.png', '의료': 'pill', '문화·여가': 'popcorn', '경조사': 'envelope', '기타': 'package', '월급': 'banknote', '용돈': 'moneybag', '부수입': 'coin', '이자·배당': 'chart', '자동차': '../fuel.webp', '미용': 'scissors.png', '보험': '../isa.webp', '교육': '../guide.webp', '여행': '../retirement.webp', '반려동물': '../dbti/dog.webp', '예·적금': '../deposit.webp', '지원금·환급': '../claim.png', '중고판매': '../discount.webp' };
 const catSrc = cat => `/icons/cat/${CAT_ICONS[cat].includes('.') ? CAT_ICONS[cat] : CAT_ICONS[cat] + '.webp'}`; // 구독(tv.png)만 png
 const catIcon = (cat, size = 20) => CAT_ICONS[cat] ? `<img class="cat-ico" src="${catSrc(cat)}" alt="" width="${size}" height="${size}">` : '';
 function addTileIcon(t) {
@@ -4141,7 +4147,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   const RD = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const ISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const OK_DATE = s => /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(String(s || ''));
-  const CATS_OUT = ['식비', '카페·간식', '교통', '주거·통신', '구독', '쇼핑', '의료', '문화·여가', '경조사', '생활', '기타'], CATS_IN = ['월급', '용돈', '부수입', '이자·배당', '예·적금', '지원금·환급', '중고판매', '기타'];
+  const CATS_OUT = ['식비', '카페·간식', '교통', '자동차', '쇼핑', '미용', '생활', '주거·통신', '구독', '보험', '의료', '교육', '문화·여가', '여행', '반려동물', '경조사', '기타'], CATS_IN = ['월급', '용돈', '부수입', '이자·배당', '예·적금', '지원금·환급', '중고판매', '기타'];
   let calcsP = null, guidesP = null;
   const wordsOf = q => String(q || '').replace(/[^가-힣a-zA-Z0-9\s]/g, ' ').split(/\s+/).map(w => w.replace(/(계산기|계산|은|는|이|가|을|를|에|의|도|좀|요|해줘|알려줘)$/, '')).filter(w => w.length >= 2);
   const budgetData = () => { const b = RD('donsem:budget'); return { b, es: withFixed(b && Array.isArray(b.entries) ? b.entries : []) }; };
