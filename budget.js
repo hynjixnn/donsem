@@ -512,7 +512,8 @@
 
   // ── 달력 꾸미기: 테마 (12-10 스티커 없앰) (donsem:deco, 이 기기에만 저장) ──
   // 테마: 기본은 색이 없고, 나머지는 보이는 색 이름 그대로 (예전 이름 berry·mint·butter·night는 저장값이라 그대로 둬요)
-  const THEMES = [['basic', '기본'], ['berry', '연분홍'], ['peach', '연주황'], ['ivory', '아이보리'], ['butter', '노랑'], ['sage', '연초록'], ['mint', '민트'], ['sky', '연하늘'], ['night', '남색'], ['lilac', '라벤더'], ['gray', '회색']];
+  // 12-13 구글 캘린더 색(자주·토마토·아보카도·바질·공작·코발트·포도·코코아) 더함
+  const THEMES = [['basic', '기본'], ['magenta', '자주'], ['berry', '연분홍'], ['tomato', '토마토'], ['peach', '연주황'], ['ivory', '아이보리'], ['butter', '노랑'], ['avocado', '아보카도'], ['sage', '연초록'], ['basil', '바질'], ['mint', '민트'], ['peacock', '공작'], ['sky', '연하늘'], ['cobalt', '코발트'], ['night', '남색'], ['lilac', '라벤더'], ['grape', '포도'], ['cocoa', '코코아'], ['gray', '회색']];
   const STICKERS = '🍎 🍓 🍰 ☕ 🧋 🍜 🍕 🍗 🛍️ 💄 👗 🎁 💸 💰 🐷 🧾 🚕 ✈️ 🎬 🎮 💖 ⭐ 🌸 🍀 😎 🥳 😭 💪'.split(' ');
   const ST_MAX = 3;
   function loadDeco() {
@@ -746,12 +747,15 @@
     done: SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'), dday: SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 8.5v7h1.5a3.5 3.5 0 0 0 0-7z"/>'),
     cal: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'), trash: SV('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'),
   };
-  // 일정 색 (네이버 캘린더처럼 7가지 색 × 5단계 = 35색). c1~c35로 저장하고, 예전 6색(pink 등)도 그대로 보여요
+  // 일정 색 (네이버 캘린더처럼 색 × 5단계, 12-13부터 11가지 = 55색). c1~c35로 저장하고, 예전 6색(pink 등)도 그대로 보여요
   const PAL = [['#D52A55', '#EA5476', '#FF7F9E', '#FFCFDC', '#FBE4EA'], ['#C7491A', '#E86B3F', '#FF8F66', '#FFD9C2', '#FFEEDD'], ['#C78400', '#E3A100', '#F6BE1A', '#F9EA8E', '#F8F5BF'],
-    ['#1C7A6A', '#18A98A', '#52C9A0', '#BEEDD2', '#E2F8E4'], ['#2546AE', '#3D73E3', '#6EA6FF', '#BDDBFF', '#DCEBFC'], ['#5E1DC2', '#7D42E6', '#AE85FF', '#DDC8FF', '#EFE3FF'], ['#4F555C', '#747A80', '#9AA5A8', '#CFD2D3', '#E8E8E8']];
+    ['#1C7A6A', '#18A98A', '#52C9A0', '#BEEDD2', '#E2F8E4'], ['#2546AE', '#3D73E3', '#6EA6FF', '#BDDBFF', '#DCEBFC'], ['#5E1DC2', '#7D42E6', '#AE85FF', '#DDC8FF', '#EFE3FF'], ['#4F555C', '#747A80', '#9AA5A8', '#CFD2D3', '#E8E8E8'],
+    // 12-13 구글 캘린더처럼 빨강(토마토)·연두(아보카도)·청록(공작)·갈색(코코아) 줄 추가 → c36~c55
+    ['#C62828', '#E53935', '#F2645A', '#F9C5C1', '#FDE7E5'], ['#7C9A1E', '#9DB72C', '#C0CA33', '#E2EA9A', '#F3F6D4'], ['#00838F', '#039BE5', '#4FC3F7', '#B3E5FC', '#E1F5FE'], ['#6D4C41', '#8D6E63', '#A88A7D', '#D7CCC8', '#EFEBE9']];
+  const PAL_ROWS = [7, 0, 1, 2, 8, 3, 9, 4, 5, 10, 6]; // 보이는 줄 순서
   (() => { if (document.getElementById('pal-css')) return; const st = document.createElement('style'); st.id = 'pal-css'; // 진한 3단계까지는 흰 글씨
     st.textContent = PAL.flat().map((h, i) => `.pc-c${i + 1}{--pc:${h};${i % 5 < 3 ? '--pct:#fff;--pctb:#fff;' : ''}}`).join(''); document.head.append(st); })();
-  const palHTML = cur => `<div class="pe-pal" id="pe-pal" hidden role="group" aria-label="일정 색 고르기">${PAL.flat().map((h, i) => `<button type="button" class="pc-c${i + 1}${cur === 'c' + (i + 1) ? ' on' : ''}" data-pec="c${i + 1}" aria-label="색 ${i + 1}"></button>`).join('')}</div>`;
+  const palHTML = cur => `<div class="pe-pal" id="pe-pal" hidden role="group" aria-label="일정 색 고르기">${PAL_ROWS.flatMap(r => [0, 1, 2, 3, 4].map(j => r * 5 + j)).map(i => `<button type="button" class="pc-c${i + 1}${cur === 'c' + (i + 1) ? ' on' : ''}" data-pec="c${i + 1}" aria-label="색 ${i + 1}"></button>`).join('')}</div>`;
   let peEl = null, peCur = null, peMode = 'plan';
   const peShell = () => {
     if (peEl) return peEl;
@@ -901,32 +905,36 @@
     ];
     const pop = dsPop && phone.matches, anim = pop && dsIn; dsIn = false;
     return `${pop ? `<div class="ds-dim${anim ? ' in' : ''}" data-dsx aria-hidden="true"></div>` : ''}<div class="day-sheet${pop ? ' pop' : ''}${anim ? ' in' : ''}"${pop ? ' role="dialog" aria-modal="true"' : ''}>${pop ? '<button type="button" class="ds-grip-btn" data-dsx aria-label="닫기"><span class="ds-grip"></span></button>' : '<span class="ds-grip" aria-hidden="true"></span>'}
-      <div class="ds-head"><b>${dt.getMonth() + 1}. ${dt.getDate()}. ${W[dt.getDay()]}</b>${selDay === iso(today) ? '<em>오늘</em>' : ''}<span class="ds-sum">${out ? `<span class="out">-${won(out)}</span>` : ''}${inn ? `<span class="in">+${won(inn)}</span>` : ''}</span></div>
+      <div class="ds-head"><b>${dt.getMonth() + 1}. ${dt.getDate()}. ${W[dt.getDay()]}</b>${HOLI[iso(dt)] ? `<em class="ds-hol">${HOLI[iso(dt)]}</em>` : ''}${selDay === iso(today) ? '<em>오늘</em>' : ''}<span class="ds-sum">${out ? `<span class="out">-${won(out)}</span>` : ''}${inn ? `<span class="in">+${won(inn)}</span>` : ''}</span></div>
       ${rows.length ? `<ul class="ds-list">${rows.join('')}</ul>` : '<p class="ds-none">이날은 아무것도 없어요.</p>'}
       <div class="ds-btns"><button type="button" class="ds-add" data-dsrec>＋ 이날 쓴 돈 적기</button><button type="button" class="ds-add line" data-popen>＋ 일정</button></div></div>`;
   }
+  // 대한민국 공휴일·대체공휴일 (한국천문연구원 월력요항·인사혁신처 발표, 12-13 확인). 해마다 새 해를 더해요
+  const HOLI = (() => { const o = {}; Object.entries({
+    2025: '0101 신정|0127 임시공휴일|0128 설 연휴|0129 설날|0130 설 연휴|0301 삼일절|0303 대체공휴일|0505 어린이날|0506 대체공휴일|0603 대통령선거|0606 현충일|0815 광복절|1003 개천절|1005 추석 연휴|1006 추석|1007 추석 연휴|1008 대체공휴일|1009 한글날|1225 크리스마스',
+    2026: '0101 신정|0216 설 연휴|0217 설날|0218 설 연휴|0301 삼일절|0302 대체공휴일|0501 노동절|0505 어린이날|0524 부처님오신날|0525 대체공휴일|0603 지방선거|0606 현충일|0717 제헌절|0815 광복절|0817 대체공휴일|0924 추석 연휴|0925 추석|0926 추석 연휴|1003 개천절|1005 대체공휴일|1009 한글날|1225 크리스마스',
+    2027: '0101 신정|0206 설 연휴|0207 설날|0208 설 연휴|0209 대체공휴일|0301 삼일절|0501 노동절|0503 대체공휴일|0505 어린이날|0513 부처님오신날|0606 현충일|0717 제헌절|0719 대체공휴일|0815 광복절|0816 대체공휴일|0914 추석 연휴|0915 추석|0916 추석 연휴|1003 개천절|1004 대체공휴일|1009 한글날|1011 대체공휴일|1225 크리스마스|1227 대체공휴일',
+  }).forEach(([y, s]) => s.split('|').forEach(x => { o[`${y}-${x.slice(0, 2)}-${x.slice(2, 4)}`] = x.slice(5); })); return o; })();
   function drawCal(list) {
     const [y, m] = month.split('-').map(Number), first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
     const rows = Math.ceil((first + last) / 7), by = {}, fx = fixedByDay(y, m, last);
     list.forEach(e => { const d = by[e.date] = by[e.date] || { in: 0, out: 0 }; d[e.type] += e.amt; });
     const heatMax = Math.max(1, ...Object.values(by).map(d => d.out));
-    // 뱅크샐러드처럼: 무지출 날엔 점, 월급날엔 💰 표시
-    let nsDays = [];
-    try { const ns = JSON.parse(localStorage.getItem('donsem:nospend')); nsDays = ns && Array.isArray(ns.days) ? ns.days.filter(d => d.startsWith(month)) : []; } catch (e) { nsDays = []; }
+    // 월급날엔 💰 표시 (12-13 무지출 빨간 점은 헷갈려서 없앰)
     const payKey = payDayOf(y, m);
     let cells = '';
     const focus = selDay && selDay.startsWith(month) ? Number(selDay.slice(8)) : month === iso(today).slice(0, 7) ? today.getDate() : 1;
     const row0 = fold ? Math.floor((first + focus - 1) / 7) : 0, row1 = fold ? row0 + 1 : rows;
     for (let i = row0 * 7; i < row1 * 7; i++) { // 앞뒤 달 날짜도 흐리게 채워서 실제 달력처럼 보여요
       const dt = new Date(y, m - 1, i - first + 1), key = iso(dt), dow = i % 7, own = key.startsWith(month), t = own && by[key];
-      const ps = plansOn(key), fs = own ? fx[dt.getDate()] || [] : [], ms = own ? mcOn(key) : [];
+      const hol = HOLI[key], ps = plansOn(key), fs = own ? fx[dt.getDate()] || [] : [], ms = own ? mcOn(key) : [];
       const hv = heat && own && t && t.out ? Math.max(.12, Math.sqrt(t.out / heatMax)) : 0; // 제곱근으로 눌러서 작은 지출도 보이게
       const chips = ps.map(p => { const st = p.s === key || dow === 0, en = (p.e || p.s) === key || dow === 6;
         // 여러 날 일정은 이름이 이번 주 끝(또는 일정 끝)까지 이어지게 폭을 넓혀요
         const span = st ? Math.min(Math.round((new Date((p.e || p.s) + 'T00:00:00') - dt) / 864e5), 6 - dow) + 1 : 1;
         return `<span class="cal-plan pc-${p.c}${p.done ? ' done' : ''}${st ? ' st' : ''}${en ? ' en' : ''}${span > 1 ? ' long' : ''}"${span > 1 ? ` style="--span:${span}"` : ''}>${st ? esc(p.t) : '&nbsp;'}</span>`; });
-      cells += `<button type="button"${hv ? ` style="--heat:${hv.toFixed(2)}"` : ''} class="cal-day${hv ? ' hot' : ''}${own && nsDays.includes(key) ? ' ns' : ''}${own ? '' : ' out'}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}${key === iso(today) ? ' today' : ''}${key === selDay ? ' sel' : ''}" data-day="${key}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일${ps.length ? ' 일정 ' + ps.map(p => p.t).join(', ') : ''}${fs.length ? ' 고정지출 ' + fs.map(x => `${x.name || x.cat} ${won(Number(x.amt))}`).join(', ') : ''}${ms.length ? ' 돈 일정 ' + ms.map(e => e.t).join(', ') : ''}${t && t.out ? ` 지출 ${won(t.out)}` : ''}${t && t.in ? ` 수입 ${won(t.in)}` : ''}">
-        <span class="cal-n">${dt.getDate()}</span>${calTags([...chips, ...(key === payKey ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key).map(e => `<span class="cal-fx paid${e.type === 'in' ? ' inc' : ''}">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
+      cells += `<button type="button"${hv ? ` style="--heat:${hv.toFixed(2)}"` : ''} class="cal-day${hv ? ' hot' : ''}${hol ? ' hol' : ''}${own ? '' : ' out'}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}${key === iso(today) ? ' today' : ''}${key === selDay ? ' sel' : ''}" data-day="${key}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일${hol ? ' ' + hol : ''}${ps.length ? ' 일정 ' + ps.map(p => p.t).join(', ') : ''}${fs.length ? ' 고정지출 ' + fs.map(x => `${x.name || x.cat} ${won(Number(x.amt))}`).join(', ') : ''}${ms.length ? ' 돈 일정 ' + ms.map(e => e.t).join(', ') : ''}${t && t.out ? ` 지출 ${won(t.out)}` : ''}${t && t.in ? ` 수입 ${won(t.in)}` : ''}">
+        <span class="cal-n">${dt.getDate()}</span>${hol ? `<span class="cal-hol">${hol}</span>` : ''}${calTags([...chips, ...(key === payKey ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key).map(e => `<span class="cal-fx paid${e.type === 'in' ? ' inc' : ''}">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
     }
     const nowYm = iso(today).slice(0, 7);
     // 토스처럼 달력 위에 이달 지출·수입 합계

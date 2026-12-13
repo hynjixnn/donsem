@@ -1903,8 +1903,15 @@ html[data-theme="dark"] .mc-tag.tax { color: #ffb36b; } html[data-theme="dark"] 
 .cal-ns { display: flex; align-items: center; gap: 8px; margin: 0 4px 8px; padding: 10px 14px; border-radius: 12px; background: var(--field); color: var(--text); font-size: 14px; text-decoration: none; }
 .cal-ns i { width: 8px; height: 8px; border-radius: 50%; background: #ff375f; }
 .cal-ns b { margin-left: auto; font-weight: 600; } .cal-ns span { color: var(--muted); }
-.cal-day.ns { position: relative; }
-.cal-day.ns::before { content: ""; position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #ff375f; }
+/* 12-13 공휴일·대체공휴일: 빨간 날짜 + 날짜 밑 이름 (무지출 빨간 점은 없앰) */
+.cal-day.hol:not(.today) .cal-n { color: #ff3b30; }
+:root[data-theme="dark"] .cal-day.hol:not(.today) .cal-n { color: #ff6961; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] .cal-day.hol:not(.today) .cal-n { color: #ff6961; } }
+.cal-hol { display: block; max-width: 100%; margin: 0 auto 1px; overflow: hidden; color: #ff3b30; font-size: 11px; font-weight: 600; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+:root[data-theme="dark"] .cal-hol { color: #ff6961; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] .cal-hol { color: #ff6961; } }
+@media (max-width: 640px) { .cal-hol { font-size: 9.5px; letter-spacing: -.3px; } }
+.ds-head em.ds-hol { background: #ff3b30; }
 .cal-pay { align-self: stretch; margin: 1px -2px 0; padding: 0 3px; font-size: 10px; line-height: 1.4; font-weight: 700; border-radius: 4px; background: rgba(52, 199, 89, .2); color: #1a7f37; white-space: nowrap; overflow: hidden; }
 :root[data-theme="dark"] .cal-pay { color: #5fd97f; }
 /* 첫 화면 '내 돈 한눈에' */
@@ -3183,6 +3190,15 @@ a.mk-seller:hover { text-decoration: none; }
 .cal[data-th="night"], .th-night { --th: #3d4fb8; --thbg: #dcdff2; --thbg-d: #232740; }
 .cal[data-th="lilac"], .th-lilac { --th: #9a7aea; --thbg: #ebe5f8; --thbg-d: #38314b; }
 .cal[data-th="gray"], .th-gray { --th: #737a83; --thbg: #ebecee; --thbg-d: #2e3135; }
+/* 12-13 구글 캘린더 색 테마 */
+.cal[data-th="magenta"], .th-magenta { --th: #c2477f; --thbg: #f6dfeb; --thbg-d: #45263a; }
+.cal[data-th="tomato"], .th-tomato { --th: #e5473a; --thbg: #fadedb; --thbg-d: #4a2623; }
+.cal[data-th="avocado"], .th-avocado { --th: #a3b32a; --thbg: #eef2d3; --thbg-d: #363b1e; }
+.cal[data-th="basil"], .th-basil { --th: #2e8b57; --thbg: #d7ebdf; --thbg-d: #1c3527; }
+.cal[data-th="peacock"], .th-peacock { --th: #0aa5c4; --thbg: #d3f0f5; --thbg-d: #173a42; }
+.cal[data-th="cobalt"], .th-cobalt { --th: #3f6fe0; --thbg: #dde6fb; --thbg-d: #1e2b4d; }
+.cal[data-th="grape"], .th-grape { --th: #8e3fb0; --thbg: #efdff5; --thbg-d: #3a2647; }
+.cal[data-th="cocoa"], .th-cocoa { --th: #8d6e63; --thbg: #efe5df; --thbg-d: #3a2e29; }
 .deco-th button i.none { background: transparent; border: 1.5px solid var(--muted); position: relative; overflow: hidden; }
 .deco-th button i.none::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1.5px; background: var(--muted); transform: rotate(45deg); }
 .th-basic.on { border-color: var(--text) !important; box-shadow: inset 0 0 0 1px var(--text) !important; }
