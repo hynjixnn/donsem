@@ -6379,3 +6379,5 @@ html .topbar .top-search button.ts-ai:active::after, html .topbar .top-search bu
   html .topbar .noti-btn i { right: auto; left: 18px; top: 0; }
   html .topbar .benefit-btn .stk-b { right: auto; left: 16px; bottom: -4px; }
 }
+/* 12-13 휴대폰 라이트 모드: 상단바 높이가 소수점이 되면 탭 줄과 사이에 1px 틈이 생겨 흰 바탕이 회색 선처럼 보였어요 → 상단바 아래 1px를 검게 이어 틈을 메워요 */
+@media (max-width: 760px) { html .topbar { box-shadow: 0 1px 0 #111111 !important; } html .hm-tabs { box-shadow: 0 -1px 0 #111111; } }
