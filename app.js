@@ -1907,7 +1907,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
   document.body.classList.add('has-tabbar');
 
   // ── ＋기록 (머니차곡처럼): 「애플뮤직 8900」처럼 대충 써도 브랜드·분류·날짜를 알아서 채워요 ──
-  const CATS = { out: ['식비', '카페·간식', '교통', '쇼핑', '생활', '주거·통신', '구독', '의료', '문화·여가', '경조사', '기타'], in: ['월급', '용돈', '부수입', '이자·배당', '기타'] };
+  const CATS = { out: ['식비', '카페·간식', '교통', '쇼핑', '생활', '주거·통신', '구독', '의료', '문화·여가', '경조사', '기타'], in: ['월급', '용돈', '부수입', '이자·배당', '예·적금', '지원금·환급', '중고판매', '기타'] };
   const H = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ymdOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const today = () => ymdOf(new Date());
@@ -1953,7 +1953,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
     '문화·여가': '영화 공연 콘서트 전시 뮤지컬 책 도서 게임 노래방 pc방 피시방 여행 숙소 호텔 펜션 운동 헬스 필라테스 요가 수영 볼링 골프 티켓',
     '경조사': '축의금 조의금 부조 경조사 결혼식 장례식 돌잔치 선물',
   };
-  const IN_WORDS = { '월급': '월급 급여 봉급 상여 보너스 성과급 인센티브', '용돈': '용돈', '이자·배당': '이자 배당', '부수입': '환급 부업 알바 알바비 중고판매 판매 부수입 캐시백 리워드 앱테크', '기타': '수입 입금' };
+  const IN_WORDS = { '월급': '월급 급여 봉급 상여 보너스 성과급 인센티브', '용돈': '용돈', '이자·배당': '이자 배당', '예·적금': '적금 예금 만기 해지 매칭 청년도약 장병', '지원금·환급': '지원금 장려금 환급 보조금 수당 바우처 근로장려금', '중고판매': '중고판매 중고 당근 번개장터 판매', '부수입': '부업 알바 알바비 부수입 캐시백 리워드 앱테크', '기타': '수입 입금' };
   const CAT_ALIAS = { '식비': '식비 밥', '카페·간식': '카페 간식 카페·간식', '교통': '교통', '쇼핑': '쇼핑 의류', '생활': '생활', '주거·통신': '주거 통신 주거·통신', '구독': '구독', '의료': '의료 병원', '문화·여가': '문화 여가 문화·여가', '경조사': '경조사', '기타': '기타' };
   const norm = s => String(s).toLowerCase().replace(/[\s·.\-_']/g, '');
   const LEARN = 'donsem:qa-learn'; // '카테고리 바꾸기'로 고른 분류를 기억해요 (다음부터 같은 이름은 그 분류로)
@@ -2647,7 +2647,7 @@ const ICONS = ['year-end', 'savings', 'deposit', 'loan', 'compound', 'severance'
 const ICON_FILE = { 'should-i': 'semi-question.png', redev: 'real-estate.webp', payday: 'payday.png', recap: 'recap.png', claim: 'claim.png', 'money-map': 'money-map.png', 'guideyear-end-1231': 'year-end-1231.png', 'year-end-recover': 'year-end-recover.png', 'apt-budget': 'apt-budget.png', commute: 'commute.png', aptmy: 'apt-my.png' }; // 결정 도우미는 고민하는 셈이 얼굴
 const iconOf = path => { const slug = String(path).split('#')[1] || String(path).replace(/\//g, ''); /* '/budget/#fixed' → 고정지출 아이콘 */ return ICONS.includes(slug) ? `<img class="ico" src="/icons/${ICON_FILE[slug] || slug + '.webp'}" alt="" width="44" height="44" loading="lazy" decoding="async">` : ''; };
 // 가계부 카테고리 아이콘 (가계부 화면, + 빠른 기록에서 같이 써요)
-const CAT_ICONS = { '식비': 'rice', '카페·간식': 'coffee', '교통': 'bus', '쇼핑': 'shopping', '생활': 'basket', '주거·통신': 'house', '구독': 'tv.png', '의료': 'pill', '문화·여가': 'popcorn', '경조사': 'envelope', '기타': 'package', '월급': 'banknote', '용돈': 'moneybag', '부수입': 'coin', '이자·배당': 'chart' };
+const CAT_ICONS = { '식비': 'rice', '카페·간식': 'coffee', '교통': 'bus', '쇼핑': 'shopping', '생활': 'basket', '주거·통신': 'house', '구독': 'tv.png', '의료': 'pill', '문화·여가': 'popcorn', '경조사': 'envelope', '기타': 'package', '월급': 'banknote', '용돈': 'moneybag', '부수입': 'coin', '이자·배당': 'chart', '예·적금': '../deposit.webp', '지원금·환급': '../claim.png', '중고판매': '../discount.webp' };
 const catSrc = cat => `/icons/cat/${CAT_ICONS[cat].includes('.') ? CAT_ICONS[cat] : CAT_ICONS[cat] + '.webp'}`; // 구독(tv.png)만 png
 const catIcon = (cat, size = 20) => CAT_ICONS[cat] ? `<img class="cat-ico" src="${catSrc(cat)}" alt="" width="${size}" height="${size}">` : '';
 function addTileIcon(t) {
@@ -4104,7 +4104,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     // ④ 가계부 기록: "커피 4500원 썼어" "점심 12000원" "용돈 5만원 받았어"
     const inc = /받았|들어왔|입금|월급 들어|용돈 받/.test(t), spent = /썼|샀|결제|냈|지출|사먹|먹었/.test(t) || catOf(t) !== '기타';
     if ((inc || spent) && !/얼마|언제|\?|어디/.test(t)) {
-      const type = inc ? 'in' : 'out', cat = inc ? (/월급|급여|상여|보너스/.test(t) ? '월급' : /용돈/.test(t) ? '용돈' : /이자|배당/.test(t) ? '이자·배당' : '부수입') : catOf(t);
+      const type = inc ? 'in' : 'out', cat = inc ? (/월급|급여|상여|보너스/.test(t) ? '월급' : /용돈/.test(t) ? '용돈' : /이자|배당/.test(t) ? '이자·배당' : /적금|예금|만기|매칭/.test(t) ? '예·적금' : /지원금|장려금|환급|보조금|수당/.test(t) ? '지원금·환급' : /중고|당근/.test(t) ? '중고판매' : '부수입') : catOf(t);
       const date = /어제/.test(t) ? (() => { const d = new Date(Date.now() - 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })() : today();
       const memo = memoOf(t);
       const h = recNow(type, cat, amt, date, memo); return h ? { face: 'happy', html: h } : null;
@@ -4141,7 +4141,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   const RD = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const ISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const OK_DATE = s => /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(String(s || ''));
-  const CATS_OUT = ['식비', '카페·간식', '교통', '주거·통신', '구독', '쇼핑', '의료', '문화·여가', '경조사', '생활', '기타'], CATS_IN = ['월급', '용돈', '부수입', '이자·배당', '기타'];
+  const CATS_OUT = ['식비', '카페·간식', '교통', '주거·통신', '구독', '쇼핑', '의료', '문화·여가', '경조사', '생활', '기타'], CATS_IN = ['월급', '용돈', '부수입', '이자·배당', '예·적금', '지원금·환급', '중고판매', '기타'];
   let calcsP = null, guidesP = null;
   const wordsOf = q => String(q || '').replace(/[^가-힣a-zA-Z0-9\s]/g, ' ').split(/\s+/).map(w => w.replace(/(계산기|계산|은|는|이|가|을|를|에|의|도|좀|요|해줘|알려줘)$/, '')).filter(w => w.length >= 2);
   const budgetData = () => { const b = RD('donsem:budget'); return { b, es: withFixed(b && Array.isArray(b.entries) ? b.entries : []) }; };
