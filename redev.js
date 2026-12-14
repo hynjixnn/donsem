@@ -136,7 +136,7 @@
       pos = { lat, lng };
       const ll = new kakao.maps.LatLng(lat, lng), m = new kakao.maps.Map(el, { center: ll, level: 5, draggable: false, scrollwheel: false, disableDoubleClickZoom: true });
       new kakao.maps.Marker({ position: ll }).setMap(m);
-      const code = x.pub ? x.id.slice(1) : CODE[x.id]; // 구역 모양이 있으면 작은 지도에도 연보라로 칠해요
+      const code = x.pub ? x.id.slice(1) : CODE[x.id] || x.id; // 구역 모양이 있으면 작은 지도에도 연보라로 칠해요
       if (code) loadPoly().then(P => { const g = P[code]; if (g && my === tok) new kakao.maps.Polygon({ map: m, path: g.map(r => { const a = []; for (let i = 0; i < r.length; i += 2) a.push(new kakao.maps.LatLng(r[i], r[i + 1])); return a; }), strokeWeight: 2, strokeColor: '#8B5CC9', fillColor: '#C9B3EA', fillOpacity: .45 }); });
       const a = document.getElementById('rd-mapa'); a.href = `https://map.kakao.com/link/map/${encodeURIComponent(x.name)},${lat},${lng}`; el.append(a);
     };
