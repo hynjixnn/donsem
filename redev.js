@@ -137,7 +137,7 @@
       const ll = new kakao.maps.LatLng(lat, lng), m = new kakao.maps.Map(el, { center: ll, level: 5, draggable: false, scrollwheel: false, disableDoubleClickZoom: true });
       new kakao.maps.Marker({ position: ll }).setMap(m);
       const code = x.pub ? x.id.slice(1) : CODE[x.id] || x.id; // 구역 모양이 있으면 작은 지도에도 연보라로 칠해요
-      if (code) loadPoly().then(P => { const g = P[code]; if (g && my === tok) { const bd = new kakao.maps.LatLngBounds(); bd.extend(ll); new kakao.maps.Polygon({ map: m, path: g.map(r => { const a = []; for (let i = 0; i < r.length; i += 2) { const p = new kakao.maps.LatLng(r[i], r[i + 1]); a.push(p); bd.extend(p); } return a; }), strokeWeight: 2, strokeColor: '#8B5CC9', fillColor: '#C9B3EA', fillOpacity: .45 }); m.setBounds(bd, 24, 24, 24, 24); } });
+      if (code) loadPoly().then(P => { const g = P[code]; if (g && my === tok) { const bd = new kakao.maps.LatLngBounds(); bd.extend(ll); new kakao.maps.Polygon({ map: m, path: g.map(r => { const a = []; for (let i = 0; i < r.length; i += 2) { const p = new kakao.maps.LatLng(r[i], r[i + 1]); a.push(p); bd.extend(p); } return a; }), strokeWeight: 2, strokeColor: '#8B5CC9', fillColor: '#C9B3EA', fillOpacity: .45 }); m.setBounds(bd, 24, 24, 24, 24); } else if (/rddebug/.test(location.search)) el.insertAdjacentText('beforeend', ' [모양 없음 ' + code + ' ' + (my === tok) + ' ' + Object.keys(P).length + ']'); }).catch(e => { if (/rddebug/.test(location.search)) el.insertAdjacentText('beforeend', ' [오류 ' + e + ']'); });
       const a = document.getElementById('rd-mapa'); a.href = `https://map.kakao.com/link/map/${encodeURIComponent(x.name)},${lat},${lng}`; el.append(a);
     };
     if (x.ll) return show(x.ll[0], x.ll[1]); // 지번이 지도에서 안 잡히는 구역은 좌표를 직접 넣었어요
