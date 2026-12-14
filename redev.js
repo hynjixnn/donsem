@@ -223,6 +223,8 @@
   let polyP = null;
   const loadPoly = () => polyP || (polyP = fetch('/redev-poly.json').then(r => r.json()).then(d => d.p).catch(() => (polyP = null, {})));
   const ST = { line: '#8B5CC9', fill: '#C9B3EA' }, STON = { line: '#5E3290', fill: '#A47FD6', op: .55, w: 2.5 };
+  // 서울시 목록에 아직 없는 구역(신통기획 구역 선정 등)도 지도에 칠해요
+  const EXTRA = [['hn1', '용산구', '한남1구역', '이태원동730', '', '주택정비형 재개발', '신통기획 구역 선정', 0, 0, 0, 0, [], [37.53275, 126.99262]]];
   const shortStage = s => ({ 사업시행: '사업시행인가', 관리처분: '관리처분인가', 구역지정: '구역 지정', 조합설립: '조합 설립', 건축심의: '건축심의', 추진위: '추진위 승인', 착공: '착공' })[s] || s;
   // 사업성: 조합원(기존 세대 기준) · 일반분양 · 임대 — 서울시 자료로 어림해요
   const biz = r => { const [, , , , , , , before, units, sale, rent] = r; if (!units || !sale) return null; const mem = Math.min(before || 0, sale), gen = Math.max(sale - mem, 0); return mem ? { units, mem, gen, rent: rent || 0 } : null; };
@@ -242,7 +244,7 @@
     const pick = code => {
       const r = rows.find(y => y[0] === code); if (!r) return;
       sel = code; drawAll();
-      const id = BY_CODE[code], x = id && RD.find(y => y.id === id), b = biz(r), kind = /재개발/.test(r[5]) ? '재개발' : '재건축';
+      const id = BY_CODE[code] || (RD.some(y => y.id === code) ? code : ''), x = id && RD.find(y => y.id === id), b = biz(r), kind = /재개발/.test(r[5]) ? '재개발' : '재건축';
       card.innerHTML = `<button type="button" class="rdz-x" aria-label="닫기">×</button><span class="rdz-tag">${kind}</span><b class="rdz-name">${esc(x ? x.brand || x.name : r[2])}</b>
         <p class="rdz-st">${esc(shortStage(r[6]))}${r[8] ? ` · 총 ${num(r[8])}세대 예정` : ''}</p>${b ? `<p class="rdz-sub">일반분양 ${num(b.gen)}세대 · 일반분양 비율 ${Math.round(b.gen / (b.mem + b.gen + b.rent) * 100)}%</p>` : ''}
         ${b ? donut(b) : ''}<p class="rdz-src">구역 모양 © OpenStreetMap · 구역 정보 서울시 ${esc(asof)} 기준</p><button type="button" class="btn fill wide rdz-go" data-rd="${id || 'c' + code}">상세보기</button>`;
@@ -266,7 +268,7 @@
     btn.addEventListener('click', async () => {
       on = !on; btn.classList.toggle('on', on); if (!on) { clear(); card.hidden = true; sel = ''; return; }
       window.donsemMapEnter && window.donsemMapEnter();
-      try { [rows, polys] = await Promise.all([loadAll(), loadPoly()]); } catch (e) { on = false; btn.classList.remove('on'); return say('지금은 구역 정보를 불러오지 못했어요.'); }
+      try { [rows, polys] = await Promise.all([loadAll(), loadPoly()]); rows = rows.concat(EXTRA.filter(e => !rows.some(r => r[0] === e[0]))); } catch (e) { on = false; btn.classList.remove('on'); return say('지금은 구역 정보를 불러오지 못했어요.'); }
       const m = window.donsemMapApi && window.donsemMapApi(); if (!m) return;
       if (!hooked) { hooked = true; m.onIdle(() => on && drawAll()); }
       if (m.zoom() < 13.5) m.zoomTo(14.5);
