@@ -6424,3 +6424,27 @@ html[data-theme="dark"] .mh-search .field { --mh-bg: #1c1c1e; }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .mh-search .field { --mh-bg: #1c1c1e; } }
 .mh-search .field input { background: transparent; }
 @media (min-width: 761px) { html .card h2.mh-title { font-size: 44px; } }
+/* 12-14 부동산 다섯 화면 통일: 위쪽은 연보라로 은은하게 물들고, 가운데 큰 제목 + 보라 강조 */
+.mh-head { background: linear-gradient(180deg, #F2ECFB 0, var(--card) 300px); }
+html[data-theme="dark"] .mh-head { background: linear-gradient(180deg, #241B33 0, var(--card) 300px); }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .mh-head { background: linear-gradient(180deg, #241B33 0, var(--card) 300px); } }
+.mh-head > .page-ico, .mh-head > .en-kicker { display: none !important; }
+.mh-head.mh-soft { background: var(--card); }
+html .card .mh-title.mh-t2 { font-size: 26px; margin-top: 6px; }
+html .card h1.mh-title { font-size: 30px; line-height: 1.28; font-weight: 800; letter-spacing: -.035em; text-align: center; margin: 6px 0 0; padding: 0 !important; }
+.mh-map .mh-lead { font-size: 14px; margin-top: 6px; }
+.mh-map .mh-search { margin-top: 16px; max-width: 620px; }
+.mh-map .mh-search .field { height: 56px; }
+.mh-map .re-recent, .mh-map .re-guh { text-align: left; }
+.mh-head .re-recent { text-align: left; }
+/* 계산기 카드: 흰 카드 + 보라 테두리 살짝, 누르면 쏙 */
+.mh-head .re-tools { margin-top: 20px; gap: 10px; text-align: left; }
+.mh-head .re-tools a { background: var(--card); border: 1px solid rgba(112, 64, 161, .14); box-shadow: 0 4px 14px rgba(60, 30, 110, .06); transition: transform .15s, box-shadow .15s, border-color .15s; }
+.mh-head .re-tools a:active { transform: scale(.97); }
+@media (hover: hover) { .mh-head .re-tools a:hover { transform: translateY(-2px); border-color: rgba(123, 47, 242, .4); box-shadow: 0 10px 22px rgba(60, 30, 110, .12); } }
+.mh-head .re-tools a b { display: block; font-size: 16px; } .mh-head .re-tools a span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.mh-head .re-links { text-align: left; margin-top: 14px; }
+/* 동네 랭킹: 제목 아래 비율 막대·탭은 왼쪽 정렬 그대로 */
+.rk-card.mh-head .rk-share, .rk-card.mh-head .rk-list { text-align: left; }
+.rk-card.mh-head .rk-share { margin-top: 18px; }
+@media (min-width: 761px) { html .card h1.mh-title { font-size: 40px; } html .card .mh-title.mh-t2 { font-size: 30px; } .mh-map .mh-lead { font-size: 16px; } }

@@ -82,12 +82,10 @@
     <a href="/date/">날짜</a>
   </nav>
 
-  <section data-tab="map" class="card has-semi" id="real-estate">
-    <img class="calc-semi" src="/img/semi/house.png" alt="" width="88" height="88">
-    <p class="en-kicker" aria-hidden="true">SEOUL MAP</p>
-    <h1>부동산 지도</h1>
-    <p class="sub">서울 지도에 관심 있는 아파트·동네를 핀으로 꽂고, 집 살 때 드는 돈을 바로 계산해요.</p>
-    <div class="re-search" id="re-searchbox"><div class="field"><input id="re-q" type="search" placeholder="아파트 이름이나 동네 (예: 잠실동)" autocomplete="off" enterkeyhint="search"><button type="button" class="re-go" id="re-go">찾기</button></div></div>
+  <section data-tab="map" class="card mh-head mh-map" id="real-estate">
+    <h1 class="mh-title"><span class="sr-only">부동산 지도 · </span>지도로 찾는 <em>우리 동네</em></h1>
+    <p class="mh-lead">아파트·동네를 핀으로 꽂고, 드는 돈까지 바로 계산해요.</p>
+    <div class="re-search mh-search" id="re-searchbox"><div class="field"><input id="re-q" type="search" placeholder="아파트 이름이나 동네 (예: 잠실동)" autocomplete="off" enterkeyhint="search"><button type="button" class="re-go" id="re-go">찾기</button></div></div>
     <ul class="re-results" id="re-results"></ul>
     <div class="re-recent" id="re-recent" hidden></div>
     <p class="re-guh">구를 누르면 그 구의 최근 아파트 실거래가가 지도 아래에 나와요</p>
@@ -145,19 +143,21 @@
     <div class="rd-morebar"><button type="button" class="rk-more" id="rd-more" hidden>더보기</button><button type="button" class="rk-more rd-less" id="rd-less" hidden>간략히 보기</button></div>
   </section>
 
-  <section data-tab="rank" class="card sub-card rk-card has-semi" id="re-rank">
-    <img class="sec-semi" src="/img/semi/trophy.png" alt="" width="72" height="72">
-    <h2>서울 동네 랭킹 <small id="rk-when"></small></h2>
-    <p class="sub small">국토교통부에 신고된 지난달 아파트 거래로 서울 동네를 줄 세워 봤어요. 누르면 그 구의 실거래가가 지도에 떠요.</p>
+  <section data-tab="rank" class="card sub-card rk-card mh-head" id="re-rank">
+    <img class="mh-ico" src="/img/semi/trophy.png" alt="" width="72" height="72">
+    <h2 class="mh-title">요즘 <em>가장 핫한</em><br>서울 동네는?</h2>
+    <p class="mh-lead">지난달 국토교통부에 신고된 아파트 거래로 줄 세웠어요. 누르면 그 구 실거래가가 지도에 떠요.</p>
+    <p class="mh-when" id="rk-when"></p>
     <div class="rk-share" id="rk-share"></div>
     <div class="dl-view rk-tabs" id="rk-tabs"><button type="button" data-rk="dong" class="on">거래 많은 동네</button><button type="button" data-rk="gu">거래 많은 구</button><button type="button" data-rk="price">비싼 동네</button></div>
     <ol class="rk-list" id="rk-list"><li class="re-empty semi-wait">불러오고 있어요</li></ol>
     <button type="button" class="rk-more" id="rk-more" hidden>더보기</button>
   </section>
 
-  <section data-tab="tools" class="card sub-card has-semi" id="re-tools">
-    <img class="sec-semi sm" src="/img/semi/calc.png" alt="" width="56" height="56">
-    <h2>집 살 때·구할 때 계산기</h2>
+  <section data-tab="tools" class="card sub-card mh-head" id="re-tools">
+    <img class="mh-ico" src="/img/semi/calc.png" alt="" width="72" height="72">
+    <h2 class="mh-title">집 살 때·구할 때,<br>진짜 <em>얼마</em> 들까?</h2>
+    <p class="mh-lead">세금·복비·대출 이자까지 숫자 몇 개면 바로 나와요.</p>
     <div class="re-tools">
       <a href="/acquisition-tax/"><b>🏠 취득세</b><span>집 사면 세금 얼마?</span></a>
       <a href="/brokerage-fee/"><b>🤝 중개수수료</b><span>복비 최대 얼마?</span></a>
@@ -171,9 +171,9 @@
     </div>
   </section>
 
-  <section data-tab="tools" class="card sub-card">
-    <h2>부동산 소식·공식 사이트</h2>
-    <p class="mm-note">시세와 뉴스는 매일 바뀌어서 믿을 수 있는 곳으로 바로 연결해 드려요.</p>
+  <section data-tab="tools" class="card sub-card mh-head mh-soft">
+    <h2 class="mh-title mh-t2">믿을 수 있는 <em>공식 사이트</em></h2>
+    <p class="mh-lead">시세와 뉴스는 매일 바뀌어서 믿을 수 있는 곳으로 바로 연결해 드려요.</p>
     <ul class="re-links">
       <li><a href="https://search.naver.com/search.naver?where=news&amp;query=%EC%84%9C%EC%9A%B8+%EC%95%84%ED%8C%8C%ED%8A%B8&amp;sort=1" target="_blank" rel="noopener">📰 서울 아파트 최신 뉴스 <small>네이버 뉴스</small></a></li>
       <li><a href="https://search.naver.com/search.naver?where=news&amp;query=%EC%B2%AD%EC%95%BD+%EC%9D%BC%EC%A0%95&amp;sort=1" target="_blank" rel="noopener">📰 청약 일정 뉴스 <small>네이버 뉴스</small></a></li>
