@@ -129,7 +129,6 @@
 
   let modal = null, cur = null, pos = null, tok = 0;
   const waitKakao = () => new Promise(ok => { let n = 0; const t = setInterval(() => { if (window.kakao && kakao.maps && kakao.maps.Map && kakao.maps.services) { clearInterval(t); ok(true); } else if (++n > 40) { clearInterval(t); ok(false); } }, 250); });
-  const DBG = t => { if (/rddebug/.test(location.search)) document.body.insertAdjacentHTML('afterbegin', '<p style="position:fixed;z-index:99999;left:0;right:0;top:' + (40 + 22 * document.querySelectorAll('.rdbg').length) + 'px;background:#ff0;font-size:14px;margin:0" class="rdbg">' + t + '</p>'); };
   async function drawMap(x) {
     const my = ++tok, el = document.getElementById('rd-map'); pos = null;
     if (!await waitKakao() || my !== tok) { if (my === tok) el.classList.add('off'); return; }
@@ -138,8 +137,7 @@
       const ll = new kakao.maps.LatLng(lat, lng), m = new kakao.maps.Map(el, { center: ll, level: 5, draggable: false, scrollwheel: false, disableDoubleClickZoom: true });
       new kakao.maps.Marker({ position: ll }).setMap(m);
       const code = x.pub ? x.id.slice(1) : CODE[x.id] || x.id; // 구역 모양이 있으면 작은 지도에도 연보라로 칠해요
-      DBG('지도 ' + code + ' ' + my + '/' + tok);
-      if (code) loadPoly().then(P => { DBG('모양 받음 ' + Object.keys(P).length + ' ' + !!P[code] + ' ' + (my === tok)); const g = P[code]; if (g && my === tok) { const bd = new kakao.maps.LatLngBounds(); bd.extend(ll); new kakao.maps.Polygon({ map: m, path: g.map(r => { const a = []; for (let i = 0; i < r.length; i += 2) { const p = new kakao.maps.LatLng(r[i], r[i + 1]); a.push(p); bd.extend(p); } return a; }), strokeWeight: 2, strokeColor: '#8B5CC9', fillColor: '#C9B3EA', fillOpacity: .45 }); m.setBounds(bd, 24, 24, 24, 24); } else if (/rddebug/.test(location.search)) DBG('모양 없음 ' + code + ' ' + (my === tok) + ' ' + Object.keys(P).length); }).catch(e => { if (/rddebug/.test(location.search)) DBG('오류 ' + e); });
+      if (code) loadPoly().then(P => { const g = P[code]; if (g && my === tok) { const bd = new kakao.maps.LatLngBounds(); bd.extend(ll); new kakao.maps.Polygon({ map: m, path: g.map(r => { const a = []; for (let i = 0; i < r.length; i += 2) { const p = new kakao.maps.LatLng(r[i], r[i + 1]); a.push(p); bd.extend(p); } return a; }), strokeWeight: 2, strokeColor: '#8B5CC9', fillColor: '#C9B3EA', fillOpacity: .45 }); const fit = () => { if (my !== tok) return; m.relayout(); m.setBounds(bd, 24, 24, 24, 24); }; fit(); setTimeout(fit, 400); setTimeout(fit, 1000); } }); // 아이폰 사파리는 창이 열리는 동안 그리면 안 보여서, 다 열린 뒤 한 번 더 맞춰요
       const a = document.getElementById('rd-mapa'); a.href = `https://map.kakao.com/link/map/${encodeURIComponent(x.name)},${lat},${lng}`; el.append(a);
     };
     if (x.ll) return show(x.ll[0], x.ll[1]); // 지번이 지도에서 안 잡히는 구역은 좌표를 직접 넣었어요
