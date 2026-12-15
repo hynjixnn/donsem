@@ -78,7 +78,7 @@ details ul.txt { margin: 14px 0 0; padding-left: 20px; line-height: 1.7; font-si
     <img src="/img/semi/key.png" alt="" width="140" height="140">
     <h1>운영자만 볼 수 있어요</h1>
     <p id="gate-msg">운영자 계정으로 로그인해 주세요.</p>
-    <div id="gbtn" style="display:flex;justify-content:center;min-height:44px;margin-bottom:12px"></div>
+    <div id="gbtn" style="color-scheme:light;display:flex;justify-content:center;min-height:44px;margin-bottom:12px"></div>
     <button type="button" class="btn" id="login">카카오로 로그인</button>
   </div>
 </div>
@@ -266,7 +266,9 @@ details ul.txt { margin: 14px 0 0; padding-left: 20px; line-height: 1.7; font-si
   }
 
   function renderWeb(w) {
-    const rows = dayRows(), v = sum(rows, r => r.v), pv = sum(rows, r => r.pv), pre = w.prev ? +w.prev.v : 0, c = pre ? Math.round((v - pre) / pre * 100) : null, dev = sum(w.dev, r => r.v), mob = (w.dev.find(r => r.k === 'mobile') || { v: 0 }).v;
+    const rows = dayRows(), v = sum(rows, r => r.v), pv = sum(rows, r => r.pv), pre = w.prev ? +w.prev.v : 0, c = pre ? Math.round((v - pre) / pre * 100) : null, full = a => Math.abs(sum(a, r => r.v) - v) <= v * .1;
+    // Cloudflare가 기기별 숫자를 거칠게(일부만) 줄 때가 있어요. 그때는 운영체제 숫자로 휴대폰을 세요
+    const useOs = !full(w.dev) && full(w.os), dsrc = (useOs ? w.os : w.dev).filter(r => r.k !== 'Unknown'), dev = sum(dsrc, r => r.v), mob = sum(dsrc.filter(r => useOs ? /^(iOS|Android)/i.test(r.k) : r.k === 'mobile'), r => r.v);
     $('say').replaceChildren(`${days}일 동안`, el('br'), el('em', '', n(v) + '번'), ' 들어왔어요');
     $('say-sub').className = 'sub ' + (c == null ? '' : c < 0 ? 'down' : 'up');
     $('say-sub').textContent = c == null ? '앞 기간 기록이 없어 아직 비교할 수 없어요' : c === 0 ? `앞 ${days}일과 비슷해요` : `앞 ${days}일보다 ${Math.abs(c)}% ${c > 0 ? '늘었어요 ↑' : '줄었어요 ↓'}`;
@@ -291,17 +293,20 @@ details ul.txt { margin: 14px 0 0; padding-left: 20px; line-height: 1.7; font-si
     rank($('l-pg'), more($('pg-more'), 'pg', pg), '번');
   }
 
+  // 서버가 숫자를 모으는 데 오래 걸릴 때가 있어서, 지난번 숫자를 이 기기에 두었다가 먼저 보여 줘요
+  const LAST = 'donsem:admin-last', show = j => { data = j; pick = null; $('gate').hidden = true; $('dash').hidden = $('reload').hidden = false; render(); };
   async function load(fresh) {
     if (!token) return;
     const gate = msg => { $('dash').hidden = $('reload').hidden = true; $('gate').hidden = false; $('gate-msg').textContent = msg; }, mine = days;
     $('reload').disabled = true; $('reload').textContent = '가져오는 중…';
     try {
       const r = await fetch(`${API}/m/admin/stats?days=${mine}${fresh ? '&fresh=1' : ''}`, { headers: { Authorization: 'Bearer ' + token } });
+      if (r.status === 401 || r.status === 403) put(LAST, null);
       if (r.status === 401) { put(TK, null); token = null; return gate('로그인이 끝났어요. 다시 로그인해 주세요.'); }
       if (r.status === 403) return gate('운영자 계정이 아니에요. 운영자 계정으로 로그인해 주세요.');
       if (!r.ok) throw new Error('서버 ' + r.status);
       const j = await r.json(); if (mine !== days) return; // 그사이 다른 기간을 눌렀어요
-      data = j; pick = null; $('gate').hidden = true; $('dash').hidden = $('reload').hidden = false; render();
+      put(LAST, JSON.stringify({ days: mine, j })); show(j);
     } catch (e) { if (data) $('asof').textContent = '숫자를 가져오지 못했어요. 잠시 뒤 「새로 고침」을 눌러 주세요.'; else gate('숫자를 가져오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }
     finally { $('reload').disabled = false; $('reload').textContent = '새로 고침'; }
   }
@@ -318,7 +323,12 @@ details ul.txt { margin: 14px 0 0; padding-left: 20px; line-height: 1.7; font-si
   $('bars').addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); pick = Math.min($('bars').children.length - 1, Math.max(0, pick + d)); drawDays(); });
   $('reload').addEventListener('click', () => load(true));
   $('l-ev').replaceChildren(...[...EVENTS].reverse().map(([k, t]) => el('li', '', el('span', 't', t), el('b', '', el('small', '', md(k))))));
-  if (token) { $('gate-msg').textContent = '가져오는 중…'; $('login').hidden = true; load().then(() => { $('login').hidden = false; }); }
+  if (token) {
+    const h = $('gate').querySelector('h1'), was = h.textContent;
+    h.textContent = '숫자를 모으고 있어요'; $('gate-msg').textContent = '길면 20초쯤 걸려요.'; $('login').hidden = $('gbtn').hidden = true;
+    try { const l = JSON.parse(get(LAST)); if (l && l.days === days && l.j) { show(l.j); $('asof').textContent = '지난번 숫자예요 · 새 숫자를 가져오는 중…'; } } catch (e) { put(LAST, null); }
+    load().then(() => { h.textContent = was; $('login').hidden = $('gbtn').hidden = false; });
+  }
 })();
 </script>
 </body>
