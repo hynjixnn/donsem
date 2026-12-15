@@ -249,6 +249,8 @@ const RULE_YEAR = Y27 ? 2027 : 2026;
 // 계산기 기본값으로 넣어 둔 2026년 최저시급(10,320원)도 2027년부터는 10,700원으로 바꿔 보여 줘요
 if (Y27) {
   document.querySelectorAll('input[value="10,320"]').forEach(i => { if (i.value === '10,320') i.value = '10,700'; });
+  // 12-15 숫자가 저절로 2027년 기준으로 바뀌는 계산기 4개는 제목 아래 「2026년 기준」 글씨도 같이 바꿔요
+  if (/^\/(salary|wage|holiday-pay|unemployment)\/$/.test(location.pathname)) document.querySelectorAll('.trust').forEach(p => { const t = p.firstChild; if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace('2026년 기준', '2027년 기준'); });
   // 지난번에 넣어 둔 값이 2026년 최저시급 그대로면 한 번만 2027년 최저시급으로 바꿔 둬요
   try {
     if (!localStorage.getItem('donsem:mw27')) {
