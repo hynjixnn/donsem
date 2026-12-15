@@ -6609,3 +6609,4 @@ html .aip-dlg li { display: flex; align-items: center; gap: 12px; margin: 0; pad
 html .aip-dlg .aip-go { display: block; padding: 15px; border-radius: 16px; background: #7040A1; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; }
 html .aip-dlg .aip-x { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 16px; }
 @media (min-width: 761px) { html .ai-pick.aip-dlg::before { inset: 0; } }
+html .ai-pick.aip-dlg { position: fixed; inset: 0; height: fit-content; }
