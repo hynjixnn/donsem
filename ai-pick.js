@@ -36,7 +36,7 @@
     9: ['명절 예산', '/budget/', '선물과 이동으로 지출이 늘기 쉬운 때예요.', [['고향 가는 기름값', '/fuel/'], ['가계부에 예산 정하기', '/budget/']]],
     10: ['연말정산 미리 보기', '/year-end-tax/', '지금 알면 12월까지 바꿀 시간이 있어요.', YE],
     11: ['연말정산 미리 보기', '/year-end-tax/', '지금 알면 12월까지 바꿀 시간이 있어요.', YE],
-    12: ['연말정산', '/year-end/', dd(12, 31), [['마감 앞둔 연말정산 환급', '/year-end-tax/'], ['31일 전에 할 5가지', '/guide/year-end-1231/'], ['놓치기 쉬운 공제', '/guide/missed-deductions/'], ['내년에 달라지는 돈', '/guide/2027-money-changes/']]],
+    12: ['연말정산', '/year-end/', dd(12, 31), [['마감 앞둔 연말정산 환급', '/year-end-tax/'], ['31일 전에 할 5가지', '/guide/year-end-1231/'], ['이자·배당 2,000만 원 확인', '/financial-income-tax/'], ['해외주식 250만 원 공제', '/overseas-stock-tax/'], ['놓치기 쉬운 공제', '/guide/missed-deductions/'], ['내년에 달라지는 돈', '/guide/2027-money-changes/']]],
   };
   // 최근에 쓴 계산기 → 이어서 보면 좋은 것
   const NEXT = {
