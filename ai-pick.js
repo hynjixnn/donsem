@@ -117,6 +117,9 @@
     dlg.showModal();
   };
   box.addEventListener('click', e => {
+    // 어떤 추천을 누르는지 횟수만 세요 (누른 주소·순서만 보내고, 기록이나 금액은 보내지 않아요)
+    const hit = e.target.closest('.aip-chip, .aip-d a');
+    if (hit && typeof gaEvent === 'function') try { gaEvent('ai_pick', { pick: hit.getAttribute('href') || 'semi', place: hit.matches('.aip-chip') ? +hit.style.order + 1 : 0 }); } catch (err) { /* 통계가 막혀도 화면은 그대로예요 */ }
     const cal = e.target.closest('a[href="/budget/#calendar"]'); if (cal && window.HTMLDialogElement && !e.metaKey && !e.ctrlKey) { e.preventDefault(); return how(); }
     const b = e.target.closest('button'); if (!b) return;
     if (b.matches('.aip-i')) { const p = box.querySelector('.aip-info'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); }
