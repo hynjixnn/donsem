@@ -135,9 +135,9 @@
     const show = (lat, lng) => {
       pos = { lat, lng };
       const ll = new kakao.maps.LatLng(lat, lng), m = new kakao.maps.Map(el, { center: ll, level: 5, draggable: false, scrollwheel: false, disableDoubleClickZoom: true });
-      new kakao.maps.Marker({ position: ll }).setMap(m);
       const code = x.pub ? x.id.slice(1) : CODE[x.id] || x.id; // 구역 모양이 있으면 작은 지도에도 연보라로 칠해요
-      if (code) loadPoly().then(P => { const g = P[code]; if (g && my === tok) { const bd = new kakao.maps.LatLngBounds(); bd.extend(ll); new kakao.maps.Polygon({ map: m, path: g.map(r => { const a = []; for (let i = 0; i < r.length; i += 2) { const p = new kakao.maps.LatLng(r[i], r[i + 1]); a.push(p); bd.extend(p); } return a; }), strokeWeight: 2, strokeColor: '#8B5CC9', fillColor: '#C9B3EA', fillOpacity: .45 }); const fit = () => { if (my !== tok) return; m.relayout(); m.setBounds(bd, 24, 24, 24, 24); }; fit(); setTimeout(fit, 400); setTimeout(fit, 1000); } }); // 아이폰 사파리는 창이 열리는 동안 그리면 안 보여서, 다 열린 뒤 한 번 더 맞춰요
+      const pin = () => new kakao.maps.Marker({ position: ll }).setMap(m); // 파란 표시는 구역 모양이 없는 곳에만 (12-15: 보라로 칠한 구역엔 필요 없어요)
+      if (!code) pin(); else loadPoly().then(P => { const g = P[code]; if (my !== tok) return; if (!g) return pin(); { const bd = new kakao.maps.LatLngBounds(); new kakao.maps.Polygon({ map: m, path: g.map(r => { const a = []; for (let i = 0; i < r.length; i += 2) { const p = new kakao.maps.LatLng(r[i], r[i + 1]); a.push(p); bd.extend(p); } return a; }), strokeWeight: 2, strokeColor: '#8B5CC9', fillColor: '#C9B3EA', fillOpacity: .45 }); const fit = () => { if (my !== tok) return; m.relayout(); m.setBounds(bd, 24, 24, 24, 24); }; fit(); setTimeout(fit, 400); setTimeout(fit, 1000); } }); // 아이폰 사파리는 창이 열리는 동안 그리면 안 보여서, 다 열린 뒤 한 번 더 맞춰요
       const a = document.getElementById('rd-mapa'); a.href = `https://map.kakao.com/link/map/${encodeURIComponent(x.name)},${lat},${lng}`; el.append(a);
     };
     if (x.ll) return show(x.ll[0], x.ll[1]); // 지번이 지도에서 안 잡히는 구역은 좌표를 직접 넣었어요
@@ -191,7 +191,6 @@
     };
     tabs.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) draw(b.dataset.g); });
     draw(GROUPS[0]);
-    document.getElementById('rd-when').textContent = `${UPDATED} 기준`;
     const $ = id => document.getElementById(id), list = $('rd-list'), more = $('rd-more');
     let rows = null, shown = 5;
     const sel = (el, first, vals) => { el.innerHTML = `<option value="">${first}</option>` + vals.map(v => `<option>${v}</option>`).join(''); };
@@ -206,7 +205,7 @@
       rows = [...r].sort((a, b) => b[8] - a[8]);
       sel($('rd-gu'), '모든 구', [...new Set(rows.map(x => x[1]))].sort());
       sel($('rd-st'), '모든 단계', PSTEPS); sel($('rd-kd'), '재건축·재개발', ['재건축', '재개발']);
-      $('rd-when2').textContent = `서울시 ${asof} 말 기준`; drawList();
+      drawList();
     }).catch(() => { list.innerHTML = '<li class="re-empty">지금은 구역 목록을 불러오지 못했어요.</li>'; });
     const reset = () => { if (rows) { shown = 5; drawList(); } };
     ['rd-gu', 'rd-st', 'rd-kd'].forEach(id => $(id).addEventListener('change', reset)); $('rd-q').addEventListener('input', reset);
