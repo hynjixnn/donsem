@@ -168,7 +168,7 @@
   const busy = t => show(`<div class="pe-dim"></div><div class="pe-panel bf-gp" role="dialog" aria-modal="true" aria-label="읽는 중"><div class="pe-body bf-busy"><img src="/img/semi-searching.png" width="72" height="72" alt=""><b id="bf-busy-t">${esc(t)}</b><span>한 장에 10초쯤 걸려요. 창을 닫지 말아 주세요.</span></div></div>`);
   const fail = (title, text, pro) => show(`<div class="pe-dim" data-bfx></div><div class="pe-panel bf-gp" role="dialog" aria-modal="true" aria-label="${esc(title)}">
       <div class="pe-top"><button type="button" class="pe-ib" data-bfx aria-label="닫기">✕</button><b>내역 한 번에 넣기</b><span class="pe-ib" aria-hidden="true"></span></div>
-      <div class="pe-body bf-fail"><b>${esc(title)}</b><p>${esc(text)}</p>${pro ? '<a class="btn line wide" href="/budget/#pro">이용권 보기</a>' : ''}<button type="button" class="btn fill wide" data-bfback>다른 방법으로 넣기</button></div></div>`);
+      <div class="pe-body bf-fail"><b>${esc(title)}</b><p>${esc(text)}</p>${pro ? '<a class="btn line wide" href="/pro/">이용권 보기</a>' : ''}<button type="button" class="btn fill wide" data-bfback>다른 방법으로 넣기</button></div></div>`);
   window.donsemBankShots = async files => {
     files = [...files].filter(f => /^image\//.test(f.type) || /\.(png|jpe?g|heic|webp)$/i.test(f.name)).slice(0, 5);
     if (!files.length) return;

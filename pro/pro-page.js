@@ -32,6 +32,9 @@
     }).catch(() => {});
   };
   draw(); check().then(draw);
+  // 12-16 무료 체험 안내: 캘린더 Pro 무료 체험이 끝나는 날(2027-01-31)까지만 보여요
+  const tr = $('pv-try'), left = Math.ceil((new Date('2027-02-01T00:00:00+09:00') - Date.now()) / 864e5);
+  if (tr && left > 0) { $('pv-try-d').textContent = `2027년 1월 31일까지 무료 체험 · ${left}일 남음`; tr.hidden = false; }
   // 구매 복원
   const rs = $('pv-rs'), f = $('pv-find');
   rs.addEventListener('click', () => { f.hidden = !f.hidden; rs.setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) $('pv-oid').focus(); });

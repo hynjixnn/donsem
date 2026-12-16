@@ -42,7 +42,7 @@
   </div>
 </header>
 <div class="wrap">
-<main class="pv" id="pv">
+<main class="pv pv2" id="pv">
   <section class="pv-top">
     <button type="button" class="pv-rs" id="pv-rs" aria-expanded="false" aria-controls="pv-find">이전 구매 복원</button>
     <div class="pv-semi3d" aria-hidden="true"><img src="/icons/semi-3d.png" alt="" width="300" height="300"></div>
@@ -50,25 +50,41 @@
   <form class="pv-find" id="pv-find" hidden><label>주문번호<input id="pv-oid" placeholder="DS로 시작해요" autocomplete="off"></label><label>결제할 때 적은 이메일<input id="pv-mail" type="email" autocomplete="email"></label><button type="submit" class="btn fill wide">이 기기로 불러오기</button></form>
   <div class="pv-in">
     <p class="pv-eye"><span>돈셈 Pro</span></p>
-    <h1 class="pv-h">돈 계산부터 관리까지<br>한 번 결제로 전부</h1>
-    <p class="pv-sub">자동 결제 없이, 고른 기간만 한 번 결제해요</p>
+    <h1 class="pv-h">돈 관리,<br><em>알아서 챙겨</em> 드려요</h1>
+    <p class="pv-sub">적어 둔 기록을 보고 새는 돈과 앞으로의 잔액을 먼저 알려 드려요.</p>
+    <p class="pv-box">자동 결제 <em>없어요</em><small>고른 기간만 딱 한 번 결제해요</small></p>
+    <a class="pv-try" id="pv-try" href="/budget/?pro=an#pro" hidden><b>지금은 <em>무료로</em> 써 볼 수 있어요</b><small id="pv-try-d"></small><i aria-hidden="true">›</i></a>
     <div class="pv-on" id="pv-on" hidden></div>
     <section class="pv-sec" aria-labelledby="pv-k-h">
-      <p class="pv-k">Pro 핵심 기능</p>
-      <h2 id="pv-k-h">Pro에서 이렇게 달라져요</h2>
-      <ul class="pv-car" id="pv-car"><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/rc.jpg" alt="" loading="lazy"></div><h3>한 장 결산</h3><p>이번 달 돈 흐름을 영수증 한 장으로 봐요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/fc.jpg" alt="" loading="lazy"></div><h3>앞으로의 돈</h3><p>90일 뒤 통장 잔액을 미리 그려 줘요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/an.jpg" alt="" loading="lazy"></div><h3>소비 분석</h3><p>이번 달 말 예상 지출을 지난달과 비교해요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/scan.jpg" alt="" loading="lazy"></div><h3>캡처로 한 번에 기록</h3><p>카드·은행 캡처를 올리면 AI가 가계부에 넣어 줘요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/rp.jpg" alt="" loading="lazy"></div><h3>반복 결제 찾기</h3><p>매달 빠져나가는 돈을 찾아 고정지출로 등록해요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/ye.jpg" alt="" loading="lazy"></div><h3>연말정산 간소화 PDF</h3><p>PDF를 올리면 환급액을 미리 계산해요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/rdr.jpg" alt="" loading="lazy"></div><h3>재건축 리포트·소식 알림</h3><p>내 분담금 표와 구역 총회 소식을 알려 줘요</p></li><li class="pv-c"><div class="pv-cimg pv-cai"><img src="/img/semi/wand.png" alt="" loading="lazy"></div><h3>셈이 AI 하루 150번</h3><p>기록·계산·정산을 셈이에게 마음껏 맡겨요</p></li></ul>
+      <h2 id="pv-k-h">Pro에서 <em>이렇게</em> 달라져요</h2>
+      <p class="pv-cap">옆으로 넘겨 보세요. 모두 실제 돈셈 화면이에요.</p>
+      <ul class="pv-car" id="pv-car"><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/rc.jpg" alt="" loading="lazy"></div><h3>한 장 <em>결산</em></h3><p>이번 달 돈 흐름을 영수증 한 장으로 봐요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/fc.jpg" alt="" loading="lazy"></div><h3><em>앞으로의</em> 돈</h3><p>90일 뒤 통장 잔액을 미리 그려 줘요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/an.jpg" alt="" loading="lazy"></div><h3>소비 <em>분석</em></h3><p>이번 달 말 예상 지출을 지난달과 비교해요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/scan.jpg" alt="" loading="lazy"></div><h3><em>캡처로</em> 한 번에 기록</h3><p>카드·은행 캡처를 올리면 AI가 가계부에 넣어 줘요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/rp.jpg" alt="" loading="lazy"></div><h3><em>반복 결제</em> 찾기</h3><p>매달 빠져나가는 돈을 찾아 고정지출로 등록해요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/ye.jpg" alt="" loading="lazy"></div><h3><em>연말정산</em> 간소화 PDF</h3><p>PDF를 올리면 환급액을 미리 계산해요</p></li><li class="pv-c"><div class="pv-cimg"><img src="/pro/img/rdr.jpg" alt="" loading="lazy"></div><h3>재건축 리포트·소식 알림</h3><p>내 분담금 표와 구역 총회 소식을 알려 줘요</p></li><li class="pv-c"><div class="pv-cimg pv-cai"><img src="/img/semi/wand.png" alt="" loading="lazy"></div><h3>셈이 AI 하루 150번</h3><p>기록·계산·정산을 셈이에게 마음껏 맡겨요</p></li></ul>
       <div class="pv-dots" id="pv-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </section>
+    <section class="pv-sec" aria-labelledby="pv-go-h">
+      <h2 id="pv-go-h">눌러서 <em>바로</em> 써 보세요</h2>
+      <p class="pv-cap">가계부에 적어 둔 기록으로 바로 보여 드려요.</p>
+      <div class="tx-grid pv-tiles"><a class="tx-tile" href="/budget/?pro=an#pro"><img src="/img/semi/s/chart.webp" alt="" width="56" height="56" loading="lazy"><b>소비 <em>분석</em></b><span>이번 달 말 예상 지출</span></a><a class="tx-tile" href="/budget/?pro=fc#pro"><img src="/img/semi/s/calendar.webp" alt="" width="56" height="56" loading="lazy"><b><em>앞으로의</em> 돈</b><span>90일 뒤 잔액까지</span></a><a class="tx-tile" href="/budget/?pro=rp#pro"><img src="/img/semi/s/search.webp" alt="" width="56" height="56" loading="lazy"><b><em>반복 결제</em> 찾기</b><span>몰래 나가는 돈</span></a><a class="tx-tile" href="/budget/?pro=cd#pro"><img src="/img/semi/s/card.webp" alt="" width="56" height="56" loading="lazy"><b><em>카드 실적</em></b><span>얼마 더 쓰면 채울까</span></a><a class="tx-tile" href="/budget/?pro=ye#pro"><img src="/img/semi/s/calc.webp" alt="" width="56" height="56" loading="lazy"><b><em>연말정산</em></b><span>환급액 미리 보기</span></a><a class="tx-tile" href="/budget/?pro=rc#pro"><img src="/img/semi/s/scroll.webp" alt="" width="56" height="56" loading="lazy"><b><em>한 장</em> 결산</b><span>이번 달 영수증</span></a><a class="tx-tile" href="/budget/?pro=hb#pro"><img src="/img/semi/s/heart.webp" alt="" width="56" height="56" loading="lazy"><b><em>돈 습관</em></b><span>매일 하나씩 지키기</span></a><a class="tx-tile" href="/budget/#pro"><img src="/img/semi/s/pencil.webp" alt="" width="56" height="56" loading="lazy"><b><em>캡처로</em> 기록</b><span>사진 한 장이면 끝</span></a></div>
+    </section>
     <section class="pv-sec" aria-labelledby="pv-cmp-h">
-      <h2 id="pv-cmp-h">무료와 Pro 비교</h2>
+      <h2 id="pv-cmp-h">무료와 <em>Pro</em>, 뭐가 다를까?</h2>
       <table class="pv-cmp"><thead><tr><th scope="col"><span class="sr-only">기능</span></th><th scope="col">무료</th><th scope="col">Pro</th></tr></thead><tbody><tr><th scope="row">계산기·가계부·달력</th><td><span class="pv-ok">✓</span></td><td><span class="pv-ok">✓</span></td></tr><tr><th scope="row">셈이 AI</th><td>하루 20번</td><td>하루 150번</td></tr><tr><th scope="row">캡처로 기록</th><td>–</td><td>하루 20장</td></tr><tr><th scope="row">한 장 결산·소비 분석</th><td>–</td><td><span class="pv-ok">✓</span></td></tr><tr><th scope="row">앞으로의 돈·반복 결제</th><td>–</td><td><span class="pv-ok">✓</span></td></tr><tr><th scope="row">연말정산 간소화 PDF</th><td>–</td><td><span class="pv-ok">✓</span></td></tr><tr><th scope="row">재건축 리포트·소식 알림</th><td>–</td><td><span class="pv-ok">✓</span></td></tr></tbody></table>
     </section>
     <section class="pv-sec" aria-labelledby="pv-pl-h">
-      <h2 id="pv-pl-h">이용권 선택</h2>
+      <h2 id="pv-pl-h">나에게 맞는 <em>이용권</em></h2>
       <div class="pv-plans" role="radiogroup" aria-labelledby="pv-pl-h">
         <button type="button" class="pv-pl" role="radio" aria-checked="true" data-p="prolife" data-l="평생" data-m="49,000원 · 한 번만 결제" data-n="자동 갱신 없이 계속 써요"><i aria-hidden="true"></i><span><b>평생 <em>한 번만 결제</em></b><small>한 번 결제하고 계속 써요</small></span><strong>49,000원</strong></button>
         <button type="button" class="pv-pl" role="radio" aria-checked="false" data-p="pro12m" data-l="1년" data-m="29,000원 · 1년" data-n="자동 결제 없이 1년 써요"><i aria-hidden="true"></i><span><b>1년</b><small>한 달 약 2,400원꼴</small></span><strong>29,000원<small>/년</small></strong></button>
         <button type="button" class="pv-pl" role="radio" aria-checked="false" data-p="pro1m" data-l="1개월" data-m="3,900원 · 1개월" data-n="자동 결제 없이 한 달만 써요"><i aria-hidden="true"></i><span><b>1개월</b><small>필요한 달만 써요</small></span><strong>3,900원<small>/월</small></strong></button>
+      </div>
+    </section>
+    <section class="pv-sec tx-page" aria-labelledby="pv-q-h">
+      <h2 id="pv-q-h">자주 <em>묻는</em> 질문</h2>
+      <div class="g-qs">
+        <details class="g-q"><summary>자동으로 또 결제되나요?</summary><div><p><b>아니요.</b> 고른 기간만 한 번 결제해요. 기간이 끝나도 저절로 결제되지 않아요.</p></div></details>
+        <details class="g-q"><summary>휴대폰을 바꾸면 어떻게 하나요?</summary><div><p><b>주문번호와 이메일만 있으면 돼요.</b> 이 화면 맨 위 「이전 구매 복원」에 넣으면 새 휴대폰에서도 이어서 써요.</p></div></details>
+        <details class="g-q"><summary>내 기록이 서버로 가나요?</summary><div><p><b>계산은 이 기기 안에서만 해요.</b> 캡처로 기록할 때만 올린 사진을 AI 서버가 읽어요.</p></div></details>
+        <details class="g-q"><summary>환불할 수 있나요?</summary><div><p>환불 조건은 <a href="/refund/">환불 규정</a>에 정리해 두었어요.</p></div></details>
       </div>
     </section>
     <div class="pv-bar"><a class="pv-go" id="pv-go" href="/shop/pay/?p=prolife"><b>평생 Pro 시작하기</b><small>49,000원 · 한 번만 결제</small></a><p class="pv-auto" id="pv-auto">자동 갱신 없이 계속 써요</p></div>
@@ -76,7 +92,7 @@
     <p class="pv-links"><a href="/terms/">이용약관</a> · <a href="/privacy/">개인정보 처리방침</a> · <a href="/refund/">환불 규정</a></p>
   </div>
 </main>
-<script src="/pro/pro-page.js?v=2" defer></script>
+<script src="/pro/pro-page.js?v=3" defer></script>
   <footer>
     <div style="margin-top:8px"><a href="/about/" style="color:inherit">사이트 소개</a> · <a href="/terms/" style="color:inherit">이용약관</a> · <a href="/privacy/" style="color:inherit">개인정보처리방침</a> · <a href="/contact/" style="color:inherit">문의</a></div>
   </footer>

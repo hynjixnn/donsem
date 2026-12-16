@@ -103,7 +103,7 @@
     drawPayday();
     drawStreak();
     drawUpcoming();
-    drawList(list);
+    drawList(list); drawHits();
     drawBreakdown(list, sumOut);
     drawImp(list, sumOut, y, m);
     drawCatBudget(list);
@@ -184,7 +184,7 @@
   function drawWrap(list, y, m, sumOut) {
     const box = $('b-wrap');
     if (!box) return;
-    $('b-wrap-title').textContent = `${m}월 돈 결산`;
+    $('b-wrap-title').innerHTML = `${m}월 <em>돈 결산</em>`;
     wrapCache = null;
     if (!sumOut) { box.innerHTML = '<p class="empty">지출을 기록하면 이번 달 결산 카드가 만들어져요.</p>'; if (wrapBtn) wrapBtn.hidden = true; return; }
     const w = wrapData(list, y, m, sumOut), [, bm, bd] = w.bigDay.split('-').map(Number);
@@ -359,7 +359,7 @@
     const by = {}; mine.forEach(e => { by[e.cat] = (by[e.cat] || 0) + e.amt; });
     const rows = Object.entries(by).sort((a, b) => b[1] - a[1]), diff = tot - prev;
     box.innerHTML = `<div class="budget-today"><div><span>${m}월 충동구매 ${mine.length}건</span><b>${won(tot)}</b></div><em>지출의 ${sumOut ? Math.round(tot / sumOut * 100) : 0}%${prev ? `<br>지난달보다 ${diff > 0 ? '+' : '−'}${won(Math.abs(diff))}` : ''}</em></div>` +
-      rows.map(([c, a]) => `<div class="cat-row"><div class="cat-top"><span>${catIcon(c)}${esc(c)}</span><span>${won(a)}</span></div><div class="bar"><i style="width:${a / rows[0][1] * 100}%"></i></div></div>`).join('') +
+      rows.map(([c, a]) => `<div class="cat-row"><div class="cat-top"><span>${catIcon(c)}${esc(c)}</span><span><b class="w-out">${won(a)}</b></span></div><div class="bar"><i style="width:${a / rows[0][1] * 100}%"></i></div></div>`).join('') +
       `<p class="budget-tip">이만큼을 매달 아끼면 1년에 ${won(tot * 12)}이에요.</p>`;
   }
 
@@ -995,21 +995,22 @@
   });
   // 내역 검색: 메모·분류·금액으로 모든 달에서 찾아요
   let query = '';
-  $('b-q').addEventListener('input', e => { query = e.target.value.trim(); render(); });
+  $('b-q').addEventListener('input', e => { query = e.target.value.trim(); drawHits(); });
+  $('b-q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); });
+  $('b-q-go').addEventListener('click', () => { if (query) $('b-q').blur(); else $('b-q').focus(); });
+  // 12-16 찾기 칸은 가계부 탭 맨 위로 옮겼어요. 찾은 내역은 칸 바로 아래에 보여요
+  function drawHits() {
+    const ul = $('b-hits'); ul.hidden = !query; if (!query) { ul.innerHTML = ''; return; }
+    const list = searchHits(), sum = t => list.filter(e => e.type === t).reduce((a, e) => a + e.amt, 0), out = sum('out'), inn = sum('in');
+    ul.innerHTML = list.length ? `<li class="bq-sum"><b>'${esc(query)}' ${list.length}건</b><span>${out ? `<i class="w-out">지출 ${won(out)}</i>` : ''}${out && inn ? ' · ' : ''}${inn ? `<i class="w-in">수입 ${won(inn)}</i>` : ''}</span></li>` + itemsHTML(list, true)
+      : `<li class="empty">'${esc(query)}'에 맞는 기록이 없어요.</li>`;
+  }
   function searchHits() {
     const q = query.toLowerCase(), qn = q.replace(/[^0-9]/g, '');
     return data.entries.filter(e => (e.memo || '').toLowerCase().includes(q) || e.cat.toLowerCase().includes(q) || (qn && String(e.amt).includes(qn)));
   }
   function drawList(list) {
     const ul = $('b-items');
-    if (query) {
-      $('b-cal').hidden = $('b-cal-mid').hidden = $('b-cal-more').hidden = true; $('b-view').hidden = true;
-      list = searchHits();
-      const out = list.filter(e => e.type === 'out').reduce((a, e) => a + e.amt, 0), inn = list.filter(e => e.type === 'in').reduce((a, e) => a + e.amt, 0);
-      if (!list.length) { ul.innerHTML = `<li class="empty">'${esc(query)}'에 맞는 기록이 없어요.</li>`; return; }
-      ul.innerHTML = `<li class="bq-sum"><b>'${esc(query)}' ${list.length}건</b><span>${out ? `지출 ${won(out)}` : ''}${out && inn ? ' · ' : ''}${inn ? `수입 ${won(inn)}` : ''}</span></li>` + itemsHTML(list, true);
-      return;
-    }
     $('b-view').hidden = false;
     const cal = view === 'cal';
     $('b-cal').hidden = $('b-cal-mid').hidden = $('b-cal-more').hidden = !cal;
@@ -1040,14 +1041,14 @@
           <button type="button" class="del" data-id="${esc(e.id)}" aria-label="${esc(e.cat)} ${won(e.amt)} 기록 지우기">×</button></li>`; }).join('');
     }).join('');
   }
-  $('b-items').addEventListener('click', e => {
+  ['b-items', 'b-hits'].forEach(k => $(k).addEventListener('click', e => {
     const id = e.target.dataset && e.target.dataset.id;
     if (!id) return;
     const it = data.entries.find(x => x.id === id);
     if (!it || !confirm(`${it.date} ${it.cat} ${won(it.amt)} 기록을 지울까요?`)) return;
     data.entries = data.entries.filter(x => x.id !== id);
     save(); render();
-  });
+  }));
 
   function drawBreakdown(list, sumOut) {
     const box = $('b-breakdown');
@@ -1057,7 +1058,7 @@
     const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
     const [topCat, topAmt] = rows[0];
     box.innerHTML = `<p class="insight"><b>한 줄 정리</b>이번 달은 <strong>${esc(topCat)}</strong>에 가장 많이 썼어요. 전체 지출의 ${Math.round(topAmt / sumOut * 100)}%예요.</p>` +
-      rows.map(([c, a]) => `<div class="cat-row"><div class="cat-top"><span>${catIcon(c)}${esc(c)}</span><span>${won(a)} · ${Math.round(a / sumOut * 100)}%</span></div><div class="bar"><i style="width:${a / topAmt * 100}%"></i></div></div>`).join('');
+      rows.map(([c, a]) => `<div class="cat-row"><div class="cat-top"><span>${catIcon(c)}${esc(c)}</span><span><b class="w-out">${won(a)}</b> · ${Math.round(a / sumOut * 100)}%</span></div><div class="bar"><i style="width:${a / topAmt * 100}%"></i></div></div>`).join('');
   }
 
   // ── 백업 ──

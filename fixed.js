@@ -84,6 +84,7 @@
     setRoll($('f-month-total'), won(perMonth));
     $('f-year-total').textContent = won(perMonth * 12);
     $('f-count').textContent = `${data.items.length}개`;
+    { const a = $('f-ans'); if (a) { a.hidden = !data.items.length; a.innerHTML = `<span>한 달에</span><b class="w-out">${won(perMonth)}</b><small>1년이면 ${won(perMonth * 12)} · ${data.items.length}개</small>`; } }
     drawInsight(perMonth);
     drawUpcoming();
     drawList();
@@ -151,6 +152,17 @@
       return `<li class="item"><span class="dday${n <= 3 ? ' soon' : ''}">${n === 0 ? '오늘' : 'D-' + n}</span>${window.donsemBrandIco ? window.donsemBrandIco(x.name, 28) : ''}<div><b>${esc(x.name)}</b><span>${d.getMonth() + 1}월 ${d.getDate()}일 (${W[d.getDay()]})</span></div><b class="amt">${won(x.amt)}</b></li>`;
     }).join('');
   }
+
+  // 맨 위 칸에 이름만 적고 「추가」: 종류를 알아맞혀 고르고, 금액 칸으로 데려가요
+  const GUESS = [['보험', /보험|실비/], ['통신', /휴대폰|핸드폰|통신|인터넷|알뜰폰|SKT|KT|LG ?U/i], ['주거·관리비', /월세|관리비|전기|가스|수도|난방|임대/], ['대출 상환', /대출|이자|할부/], ['교육', /학원|학비|과외|수강|학습|등록금/]];
+  const quick = () => {
+    const i = $('f-quick'), n = i.value.trim(), d = $('f-add'); if (!n) { i.focus(); return; }
+    d.open = true; $('f-name').value = n; i.value = '';
+    const g = GUESS.find(x => x[1].test(n)), c = g ? g[0] : '구독', b = [...$('f-cats').children].find(x => x.dataset.cat === c); if (b) b.click();
+    d.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('f-amt').focus({ preventScroll: true });
+  };
+  $('f-quick-go').addEventListener('click', quick);
+  $('f-quick').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); quick(); } });
 
   function drawList() {
     const ul = $('f-items');
