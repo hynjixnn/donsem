@@ -6686,3 +6686,7 @@ html .pro-hero .pro-badge { background: #7B2FF2; color: #fff; font-size: 13px; }
   body:has([data-ptabs]) .wrap > section[id] { scroll-margin-top: 130px; }
 }
 @media (max-width: 360px) { html .card h1.mh-title, html .card h2.mh-title { font-size: 28px; } .mm-ans b { font-size: 34px; } }
+/* 12-16 아이폰에서 직접 보고 고침: ＋ 버튼이 금액을 가려서 휴대폰은 금액을 이름 바로 옆(왼쪽)에, 셈이 둘레 네모 그림자 없앰 */
+.mh-ico, html .pro-hero .pro-semi, .pv-tiles .tx-tile img { filter: none; }
+section[data-tab="anal"] .sub.small { text-align: center; word-break: keep-all; text-wrap: balance; } section[data-tab="anal"] .empty { text-wrap: balance; }
+@media (max-width: 760px) { #budget .sum > div { justify-content: flex-start; } #budget .sum span { flex: none; width: 76px; } }
