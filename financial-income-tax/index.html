@@ -137,6 +137,26 @@
   </footer>
 </div>
 <script src="/app.js"></script>
+<script>(() => { // 더 낼 세금과 2,000만 원까지 남은 금액만 먼저 보여 주고, 나머지 줄은 「계산 과정 보기」에 접어 둬요 (계산은 app.js 그대로)
+  const r = document.getElementById('fi_out'), LIMIT = 20000000;
+  const num = k => +document.querySelector(`[data-k="${k}"]`).value.replace(/\D/g, '') || 0;
+  const won = v => v.toLocaleString('ko-KR') + '원';
+  const box = document.createElement('div'), how = document.createElement('details');
+  box.className = 'os-left'; how.className = 'os-how'; how.innerHTML = '<summary>계산 과정 보기</summary>';
+  const draw = () => {
+    const big = r.querySelector(':scope > .big'); if (!big) return;
+    const sum = num('fi_int') + num('fi_div'), left = LIMIT - sum;
+    const pay = document.querySelector('[data-k="fi_mode"] .on')?.dataset.v !== 'none';
+    r.firstElementChild.textContent = '내년 5월에 더 낼 세금 (어림)';
+    if (/^더 낼 세금 0원$/.test(big.textContent.trim())) big.textContent = '0원';
+    box.innerHTML = `<div><span>${left >= 0 ? '2,000만 원까지 남은 금액' : '2,000만 원을 넘은 금액'}</span><b>${won(Math.abs(left))}</b></div><i><i style="width:${Math.min(100, sum / LIMIT * 100)}%"></i></i><p>${left >= 0 ? `1년 이자·배당은 ${won(sum)}이에요. 2,000만 원까지는 받을 때 뗀 세금으로 끝나요.` : `넘은 금액은 ${pay ? '월급과 합쳐서 ' : ''}세금을 다시 계산해요. 건강보험료도 오를 수 있어요.`}</p>`;
+    if (!r.contains(how)) how.replaceChildren(how.firstElementChild); // 다시 계산하면 옛 줄은 비워요
+    const rest = [...r.children].filter((e, n) => n && e !== big && e !== box && e !== how);
+    big.after(box, how); how.append(...rest);
+  };
+  const mo = new MutationObserver(() => { draw(); mo.takeRecords(); });
+  draw(); mo.observe(r, { childList: true });
+})();</script>
 <!-- Cloudflare Web Analytics: 쿠키 없이 방문 수만 세요 --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4ddea5349bb94a689667508931ca47d8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
