@@ -6618,6 +6618,15 @@ html .ai-pick.aip-dlg { position: fixed; inset: 0; height: fit-content; }
 }
 .os-fee { margin-top: 18px; }
 .os-fee summary { padding: 6px 0; }
+/* 12-16 해외주식: 올해 남은 공제 막대 + 계산 과정 접기 */
+.os-left { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+.os-left > div { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: var(--muted); }
+.os-left b { font-size: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.os-left > i { display: block; height: 10px; margin: 10px 0; border-radius: 5px; background: var(--seg-bg); overflow: hidden; }
+.os-left > i > i { display: block; height: 100%; border-radius: 5px; background: var(--accent); }
+.os-left p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+.os-how { margin-top: 10px; }
+.os-how > summary { padding: 8px 0; font-size: 14px; color: var(--muted); cursor: pointer; }
 
 /* ═══ 12-16 수입은 어디서나 눈에 띄는 보라. 지출은 빨강으로 해 봤다가 보기 싫다고 해서 원래 색(검정·회색) 그대로예요 — 지출 숫자에 빨강을 다시 쓰지 않아요 ═══ */
 :root { --won-in: #7436CC; --won-in-s: #E9DEFA; }
