@@ -6610,3 +6610,11 @@ html .aip-dlg .aip-go { display: block; padding: 15px; border-radius: 16px; back
 html .aip-dlg .aip-x { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 16px; }
 @media (min-width: 761px) { html .ai-pick.aip-dlg::before { inset: 0; } }
 html .ai-pick.aip-dlg { position: fixed; inset: 0; height: fit-content; }
+
+/* 12-16 결과 금액이 아래 메뉴에 가려졌을 때도 결과 줄 보이기 (vt.js) */
+@media (max-width: 640px) {
+  .dock.under { transform: translateY(0); opacity: 1; }
+  #overseas-stock-tax .result { margin-top: 20px; }
+}
+.os-fee { margin-top: 18px; }
+.os-fee summary { padding: 6px 0; }

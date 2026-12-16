@@ -121,3 +121,22 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   roots.forEach(r => { try { job(r); } catch (e) { /* 꾸미기가 안 돼도 글은 그대로 보여요 */ } });
 });
+
+// ── 휴대폰 계산기: 결과 금액이 화면 안에 있어도 아래 메뉴에 가려져 있으면, 떠 있는 결과 줄을 보여 줘요 (12-16: 해외주식 화면에서 답이 안 보이던 것) ──
+document.addEventListener('DOMContentLoaded', () => {
+  const res = document.querySelector('.card > .result');
+  if (!res || !window.matchMedia) return;
+  const phone = matchMedia('(max-width: 640px)');
+  let wait = 0;
+  const check = () => {
+    wait = 0;
+    const dock = document.querySelector('.dock'), big = res.querySelector('.big'), bar = document.querySelector('.tabbar');
+    if (!dock) return;
+    const b = big && big.getBoundingClientRect(), top = bar ? bar.getBoundingClientRect().top : innerHeight;
+    dock.classList.toggle('under', !!(phone.matches && b && b.height && b.bottom > top));
+  };
+  const ask = () => { if (!wait) wait = requestAnimationFrame(check); };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); addEventListener('load', ask);
+  new MutationObserver(ask).observe(res, { childList: true, subtree: true });
+  setTimeout(ask, 600);
+});
