@@ -97,6 +97,7 @@
       <label>매매 수수료 등 경비</label>
       <div class="field"><input data-k="os_fee" inputmode="numeric" value="0"><span>원</span></div>
     </details>
+    <p class="os-tbl"><a href="/overseas-stock-tax/table/">얼마 벌면 얼마 낼까? 금액별 세금표 ›</a></p>
   </section>
 
   <article class="guide g2">
@@ -137,7 +138,7 @@
 </div>
 <script src="/app.js"></script>
 <script>(() => { // 수수료 칸은 결과 바로 아래에 두고, 전에 넣어 둔 금액이 있으면 펼쳐 둬요
-  const i = document.querySelector('[data-k="os_fee"]'), d = i.closest('details'), r = document.getElementById('os_out'), put = () => { if (r.nextElementSibling !== d) r.after(d); };
+  const i = document.querySelector('[data-k="os_fee"]'), d = i.closest('details'), r = document.getElementById('os_out'), put = () => { if (r.nextElementSibling !== d) r.after(d); d.after(document.querySelector('.os-tbl')); };
   if (+i.value.replace(/\D/g, '')) d.open = true;
   put(); addEventListener('load', put);
 })();</script>
