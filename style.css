@@ -6659,7 +6659,7 @@ section[data-tab="anal"] .empty, section[data-tab="anal"] .budget-tip { text-ali
 #assets .net span { font-size: 15px; font-weight: 600; } #assets .net b { font-size: 38px; font-weight: 800; } #assets .net small { font-size: 15px; }
 #assets .sum.two span { font-size: 14.5px; font-weight: 600; } #assets .sum.two b { font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
 #assets .fw-title { font-size: 18px; margin-top: 24px; } #assets .h2-note { font-size: 14px; }
-.fw-a { fill: #9A6BDD; } .fw-key .a::before { background: #9A6BDD; } .fw-chart text.fw-now { fill: var(--won-in); }
+
 /* 예전 Pro 탭 화면: /pro/에서 열어요 */
 .pt-tabs a[hidden] { display: none !important; } .pt-tabs a:has(+ a[hidden]:last-child) { margin-right: auto; }
 .pro-back { display: inline-block; margin: 0 0 12px; padding: 8px 14px; border-radius: 99px; background: color-mix(in srgb, var(--tx-p) 10%, transparent); color: var(--tx-p); font-size: 15px; font-weight: 700; text-decoration: none; }
@@ -6690,3 +6690,5 @@ html .pro-hero .pro-badge { background: #7B2FF2; color: #fff; font-size: 13px; }
 .mh-ico, html .pro-hero .pro-semi, .pv-tiles .tx-tile img { filter: none; }
 section[data-tab="anal"] .sub.small { text-align: center; word-break: keep-all; text-wrap: balance; } section[data-tab="anal"] .empty { text-wrap: balance; }
 @media (max-width: 760px) { #budget .sum > div { justify-content: flex-start; } #budget .sum span { flex: none; width: 76px; } }
+/* 12-16 막대그래프(자산 순자산 추이·분석 지난 6달)는 사용자 요청으로 초록. 보라로 바꾸지 않아요 */
+.trend-col i { background: color-mix(in srgb, #34c759 35%, var(--card)); } .trend-col.now i { background: #34c759; }
