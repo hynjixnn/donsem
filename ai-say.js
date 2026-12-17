@@ -133,8 +133,8 @@
 
   // ── 재개발 구역: 지금 단계와 다음 단계를 쉬운 말로 ──
   const STEP = { '구역 지정': '낡은 동네를 새로 지을 곳으로 정하는 단계예요.', '추진위': '주민들이 조합을 만들려고 준비 모임을 꾸리는 단계예요.', '조합 설립': '집주인들이 모여 사업을 이끌 조합을 만드는 단계예요.', '건축심의': '건물 높이와 배치 같은 설계를 심사받는 단계예요.', '시공사 선정': '아파트를 지을 건설사를 고르는 단계예요.', '사업시행인가': '어떤 아파트를 지을지 구청에 허락받는 단계예요.', '관리처분인가': '<strong>조합원이 받을 집과 낼 돈</strong>을 정하는 단계예요.', '이주·철거': '살던 집을 비우고 건물을 허무는 단계예요.', '착공': '새 아파트 공사를 시작하는 단계예요.', '입주': '다 지은 아파트에 들어가 사는 단계예요.' };
-  const redev = () => {
-    const ol = document.querySelector('.rd-steps'); if (!ol || document.querySelector('.ais')) return;
+  const redev = () => { // 구역 페이지(/redev/z/)와 지도·목록에서 여는 구역 창(#rd-body) 둘 다
+    const root = document.getElementById('rd-body') || document, ol = root.querySelector('.rd-steps'); if (!ol || root.querySelector('.ais')) return;
     const li = [...ol.children], i = li.findIndex(x => x.classList.contains('now')), nm = k => li[k] ? li[k].textContent.trim() : '', mp = li.findIndex(x => x.textContent.trim() === '관리처분인가');
     if (i < 0 || !STEP[nm(i)]) return;
     const end = t => { const c = t.charCodeAt(t.length - 1) - 0xAC00; return c >= 0 && c % 28 ? '이에요' : '예요'; };
@@ -150,7 +150,7 @@
   const inputs = () => [...document.querySelectorAll('[data-k]')].filter(e => e.offsetParent && !e.closest('.result')).map(e => {
     const bx = e.classList.contains('seg') ? e : e.closest('.field') || e; let l = bx; while (l && l.tagName !== 'LABEL') l = l.previousElementSibling;
     const v = e.classList.contains('seg') ? tx(e.querySelector('.on')) : e.type === 'checkbox' ? (e.checked ? '예' : '아니요') : e.value ? e.value + (e.closest('.field') ? tx(e.closest('.field').querySelector('span')) : '') : '';
-    return v ? `${l ? l.textContent.replace(/\([^)]*\)|\?/g, '').trim() + ' ' : ''}${v}` : '';
+    return v ? `${l ? [...l.childNodes].filter(x => x.nodeName !== 'SMALL' && x.nodeName !== 'BUTTON').map(x => x.textContent).join('').replace(/\([^)]*\)|\?/g, '').trim() + ' ' : ''}${v}` : '';
   }).filter(Boolean);
   const CHIPS = {
     '/loan/': ['매달 10만 원씩 더 갚으면 어떻게 돼?', '원금균등으로 바꾸면 뭐가 달라져?', '갚는 기간을 20년으로 줄이면 어떻게 돼?'],
@@ -173,7 +173,9 @@
     const h = tx(document.querySelector('h1')).replace('☆ 관심 단지', '').replace('★ 관심 단지', '').trim(), say = [...b.closest('.ais').querySelectorAll('p, .ais-l')].map(tx).join(' ');
     if (/^\/apt\/my\//.test(location.pathname)) { const L = (window.donsemFav || []).slice(0, 8).map(x => `${x.t}(${x.g}) ${x.ar}㎡ 최근 ${man(x.l * 1e4)}, ${x.f}층`); return { k: 'fav', t: '관심 단지를 보고 있어요', show: L.slice(0, 4), full: `관심 단지 ${L.join(' / ')}. ${say}` }; }
     if (/^\/apt\//.test(location.pathname)) return { k: 'apt', t: `${h}를 보고 있어요`, show: [tx(document.querySelector('.apt-big span')), tx(document.querySelector('.apt-big b'))], full: `${h}. ${tx(document.querySelector('.apt-big'))}. ${say}` };
-    if (/^\/redev\//.test(location.pathname)) return { k: 'redev', t: `${h}를 보고 있어요`, show: [`지금 단계: ${tx(document.querySelector('.rd-steps .now'))}`], full: `${h}. ${tx(document.querySelector('.card .sub'))} ${say}` };
+    const rb = b.closest('#rd-body');
+    if (rb) { const n = tx(rb.querySelector('.rd-head > div')); return { k: 'redev', t: `${tx(rb.querySelector('.rd-head b'))} 정보를 보고 있어요`, show: [`지금 단계: ${tx(rb.querySelector('.rd-steps .now'))}`], full: `${tx(rb.querySelector('.rd-kind'))} 구역 ${n}. ${[...rb.querySelectorAll('.rd-tb tr')].map(tx).join(', ')}`.slice(0, 900) + `. ${say}` }; }
+    if (/^\/redev\/z\//.test(location.pathname)) return { k: 'redev', t: `${h}를 보고 있어요`, show: [`지금 단계: ${tx(document.querySelector('.rd-steps .now'))}`], full: `${h}. ${tx(document.querySelector('.card .sub'))} ${say}` };
     const r = b.closest('.result'), I = inputs(), big = r.querySelector('.big'), lab = big && big.previousElementSibling ? tx(big.previousElementSibling) : '결과';
     const rows = [...r.querySelectorAll('.rows > *')].map(tx).join(', ');
     return { k: CHIPS[location.pathname] ? location.pathname : 'calc', t: `${h} 결과를 보고 있어요`, show: [I.slice(0, 3).join(' · '), `${lab.length < 24 ? lab + ' ' : ''}${tx(big)}`], full: `${h}. 넣은 값: ${I.join(', ')}. 결과: ${lab} ${tx(big)}, ${rows}`.slice(0, 700) + (location.pathname === '/loan/' ? loanFacts() : '') };
@@ -213,6 +215,7 @@
   };
 
   const go = () => {
+    if (/^\/(?:redev|real-estate)\/$/.test(location.pathname)) { document.addEventListener('donsem:rd', redev); if (document.getElementById('rd-body')) redev(); }
     if (/^\/apt\/my\//.test(location.pathname)) { document.addEventListener('donsem:fav', fav); return fav(); }
     if (/^\/redev\/z\//.test(location.pathname)) return redev();
     if (/^\/apt\/\d{5}-/.test(location.pathname)) return apt();

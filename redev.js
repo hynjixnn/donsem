@@ -155,6 +155,7 @@
     if (!modal) { modal = document.createElement('div'); modal.className = 'rd-modal'; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.innerHTML = '<div class="rd-panel"><button type="button" class="rd-x" aria-label="닫기">×</button><div id="rd-body"></div></div>'; document.body.append(modal); modal.addEventListener('click', onModal); }
     cur = x; modal.setAttribute('aria-label', `${x.name} ${x.kind} 정보`);
     document.getElementById('rd-body').innerHTML = x.pub ? pubSheet(x) : sheet(x);
+    document.dispatchEvent(new Event('donsem:rd')); // 돈셈 AI 단계 풀이 (/ai-say.js)
     modal.hidden = false; modal.scrollTop = 0; document.documentElement.classList.add('rd-open');
     modal.querySelector('.rd-x').focus({ preventScroll: true });
     if (push) try { history.pushState({ rd: id }, ''); } catch (e) { /* 괜찮아요 */ }
