@@ -8,7 +8,8 @@
     calc: ['넣은 숫자와 계산 결과를 정해 둔 규칙에 따라 쉬운 말로 풀었어요. 넣은 숫자는 이 기기 밖으로 나가지 않아요.', '실제 금액은 은행·회사·세무서마다 조금 다를 수 있어요.'],
     ms: ['이번 호의 긴 글을 AI가 세 줄로 줄였어요. 빠지거나 사실과 다른 내용이 있을 수 있으니 전체 글도 함께 읽어 보세요.', '투자나 상품을 권하는 글이 아니에요.']
   };
-  const head = (t, k) => `<b class="ais-h">${STAR}<span>${t}</span><button type="button" class="ais-i" data-ais="${k}" aria-label="돈셈 AI 안내 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.1" stroke-linecap="round"/></svg></button></b>`;
+  // 제목·버튼 글자는 data-t 로 보여 줘요 (엑셀 저장·공유 글에 섞여 들어가지 않게)
+  const head = (t, k) => `<b class="ais-h">${STAR}<span data-t="${t}"></span><button type="button" class="ais-i" data-ais="${k}" aria-label="돈셈 AI 안내 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.1" stroke-linecap="round"/></svg></button></b>`;
 
   // ⓘ 안내 창
   let dlg;
@@ -60,7 +61,7 @@
       const d = first(up) - first(r), L = [];
       if (ty === 'equal' && r) L.push(`원금균등은 첫 달에 <strong>약 ${man(P / n + P * r)}</strong>을 내고, 갈수록 줄어요.`);
       L.push(`금리가 1%p 오르면 ${ty === 'principal' ? '첫 달에' : '매달'} <strong>약 ${man(d)}</strong>을 더 내요.`);
-      return L.map(x => `<span class="ais-l">${x}</span>`).join('') + (ty === 'equal' && r ? '<span class="ais-go"><button type="button" data-ais-type="principal">원금균등으로 보기</button></span>' : '');
+      return L.map(x => ` <span class="ais-l">${x}</span>`).join('') + (ty === 'equal' && r ? '<span class="ais-go"><button type="button" data-ais-type="principal" data-t="원금균등으로 보기"></button></span>' : '');
     }
   };
   const calc = () => document.querySelectorAll('.result .insight:not(.ais)').forEach(p => {
