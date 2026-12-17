@@ -6726,3 +6726,4 @@ html:root[data-theme="dark"] .ais { --ap: #CDB6FF; background: radial-gradient(1
 @media (prefers-color-scheme: dark) { html:root:not([data-theme="light"]) .ais { --ap: #CDB6FF; background: radial-gradient(120% 130% at 0 0, #2D2350 0, #271F38 50%, #33212D 100%); } :root:not([data-theme="light"]) .ais-h span { background-image: linear-gradient(90deg, #A9A4FF, #CFA0FF 45%, #FF9CCB); } :root:not([data-theme="light"]) .ais-star { fill: #B79BFF; } :root:not([data-theme="light"]) .ais .ais-go :is(a, button) { background: #3D3159; color: #E3D6FF; } :root:not([data-theme="light"]) .ais-dlg { background: #22202A; } }
 @media (min-width: 761px) { html .ais-dlg { margin: auto; } }
 .ais [data-t]::before { content: attr(data-t); }
+.ais-h + .ais-l { margin-top: 0; }

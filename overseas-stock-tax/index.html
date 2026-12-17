@@ -154,7 +154,7 @@
     r.firstElementChild.textContent = '내야 할 세금';
     box.innerHTML = `<div><span>올해 남은 공제</span><b>${won(left)}</b></div><i><i style="width:${used / LIMIT * 100}%"></i></i><p>${left ? `250만 원 중 ${won(used)}을 썼어요. 남은 공제는 내년으로 넘어가지 않아요. 올해 거래로 인정되는 마지막 날은 증권사에서 확인하세요.` : net > LIMIT ? '공제 250만 원을 다 썼어요. 넘은 금액에만 22%가 붙어요.' : '공제 250만 원을 딱 맞게 다 썼어요.'}</p>`;
     if (!r.contains(how)) how.replaceChildren(how.firstElementChild); // 다시 계산하면 옛 줄은 비워요
-    const rest = [...r.children].filter((e, n) => n && e !== big && e !== box && e !== how);
+    const rest = [...r.children].filter((e, n) => n && e !== big && e !== box && e !== how && !e.matches('.ais'));
     big.after(box, how); how.append(...rest);
   };
   const mo = new MutationObserver(() => { draw(); mo.takeRecords(); });

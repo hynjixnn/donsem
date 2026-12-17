@@ -152,7 +152,7 @@
     if (/^더 낼 세금 0원$/.test(big.textContent.trim())) big.textContent = '0원';
     box.innerHTML = `<div><span>${left >= 0 ? '2,000만 원까지 남은 금액' : '2,000만 원을 넘은 금액'}</span><b>${won(Math.abs(left))}</b></div><i><i style="width:${Math.min(100, sum / LIMIT * 100)}%"></i></i><p>${left >= 0 ? `1년 이자·배당은 ${won(sum)}이에요. 2,000만 원까지는 받을 때 뗀 세금으로 끝나요.` : `넘은 금액은 ${pay ? '월급과 합쳐서 ' : ''}세금을 다시 계산해요. 건강보험료도 오를 수 있어요.`}</p>`;
     if (!r.contains(how)) how.replaceChildren(how.firstElementChild); // 다시 계산하면 옛 줄은 비워요
-    const rest = [...r.children].filter((e, n) => n && e !== big && e !== box && e !== how);
+    const rest = [...r.children].filter((e, n) => n && e !== big && e !== box && e !== how && !e.matches('.ais'));
     big.after(box, how); how.append(...rest);
   };
   const mo = new MutationObserver(() => { draw(); mo.takeRecords(); });
