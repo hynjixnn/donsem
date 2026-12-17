@@ -190,7 +190,9 @@
 </div>
 <script src="/app.js"></script>
 <script>(() => { // 일반 계산기 칸을 아이콘 목록(.cb-main) 맨 위로 옮겨요
-  const go = () => { const m = document.querySelector('.cb-main'), h = document.querySelector('.cc-hero'); if (!m || !h) return false; if (m.firstElementChild !== h) m.prepend(h); return true; };
+  const go = () => { const m = document.querySelector('.cb-main'), h = document.querySelector('.cc-hero'); if (!m || !h) return false; if (m.firstElementChild !== h) m.prepend(h); trim(m); return true; };
+  // 12-17: 계산기와 어울리지 않는 「챌린지·테스트」(홈·마이에 있음)와 「돈 가이드」(상단 매거진)는 숨겨요
+  const trim = m => { m.querySelectorAll('.cb-sec').forEach(sec => { const t = (sec.querySelector('h2') || {}).textContent || ''; if (/챌린지/.test(t)) { sec.hidden = true; const s = document.querySelector(`.cb-side [data-to="${sec.id}"], .cb-side [href="#${sec.id}"]`); if (s) s.hidden = true; [...document.querySelectorAll('.cb-side button, .cb-side a')].forEach(b => { if (/챌린지/.test(b.textContent)) b.hidden = true; }); } }); m.querySelectorAll('.cb-grid a[href="/guide/"]').forEach(a => { a.hidden = true; }); };
   if (!go()) { const o = new MutationObserver(() => go() && o.disconnect()); o.observe(document.body, { childList: true, subtree: true }); }
 })();</script>
 <!-- Cloudflare Web Analytics: 쿠키 없이 방문 수만 세요 --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4ddea5349bb94a689667508931ca47d8"}'></script><!-- End Cloudflare Web Analytics -->

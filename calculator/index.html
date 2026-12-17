@@ -84,8 +84,10 @@
 
   <section class="card calc-card" id="calc">
     <h1>계산기</h1>
-    <p class="sub">더하기·빼기·곱하기·나누기를 바로 계산해요. PC에서는 키보드로도 돼요.</p>
-    <div class="cc" role="application" aria-label="계산기">
+    <p class="sub">더하기·빼기·곱하기·나누기를 바로 계산해요. 왼쪽 위 🕘에서 지난 계산을 볼 수 있어요.</p>
+    <div class="cc" id="cc" role="application" aria-label="계산기">
+      <button type="button" class="cc-hbtn" id="cc-hbtn" aria-label="계산 기록 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12H8"/></svg></button>
+      <div class="cc-hist" id="cc-hist" hidden><div class="cc-hhead"><button type="button" class="cc-hclr" id="cc-hclr">기록 지우기</button><button type="button" class="cc-hx" id="cc-hx" aria-label="기록 닫기">×</button></div><div class="cc-hlist" id="cc-hlist"></div></div>
       <div class="cc-screen"><div class="cc-exp" id="cc-exp" aria-hidden="true"></div><output class="cc-num" id="cc-num" aria-live="polite">0</output></div>
       <div class="cc-keys"><button type="button" class="ck fn" data-c="del" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="m11.5 9.5 5 5m0-5-5 5"/></svg></button><button type="button" class="ck fn" data-c="ac" aria-label="모두 지우기">AC</button><button type="button" class="ck fn" data-c="pct" aria-label="퍼센트">%</button><button type="button" class="ck op" data-c="/" aria-label="나누기">÷</button><button type="button" class="ck " data-c="7">7</button><button type="button" class="ck " data-c="8">8</button><button type="button" class="ck " data-c="9">9</button><button type="button" class="ck op" data-c="*" aria-label="곱하기">×</button><button type="button" class="ck " data-c="4">4</button><button type="button" class="ck " data-c="5">5</button><button type="button" class="ck " data-c="6">6</button><button type="button" class="ck op" data-c="-" aria-label="빼기">−</button><button type="button" class="ck " data-c="1">1</button><button type="button" class="ck " data-c="2">2</button><button type="button" class="ck " data-c="3">3</button><button type="button" class="ck op" data-c="+" aria-label="더하기">+</button><button type="button" class="ck fn2" data-c="neg" aria-label="부호 바꾸기">+/−</button><button type="button" class="ck " data-c="0">0</button><button type="button" class="ck " data-c="." aria-label="소수점">.</button><button type="button" class="ck op eq" data-c="=" aria-label="계산하기">=</button></div>
     </div>
@@ -126,12 +128,23 @@
     else if (c === 'neg') { cur = cur[0] === '-' ? cur.slice(1) : '-' + cur; if (fresh && t.length % 2) t = []; fresh = false; }
     else if (c === 'pct') { const op = t[t.length - 1], add = t.length >= 2 && (op === '+' || op === '-'); cur = out(fix(add ? calc(t.slice(0, -1)) * cur / 100 : cur / 100)); fresh = false; }
     else if (SY[c]) { if (fresh && t.length % 2 === 0 && t.length) t[t.length - 1] = c; else { if (t.length % 2) t = []; t.push(fix(cur), c); cur = out(calc(t.slice(0, -1))); } fresh = true; last = null; }
-    else if (c === '=') { if (t.length % 2 === 0 && t.length) { t.push(fix(cur)); last = t.slice(-2); } else if (last && t.length % 2) t = [fix(cur), ...last]; else if (!t.length) return draw(); cur = out(calc(t)); fresh = true; }
+    else if (c === '=') { if (t.length % 2 === 0 && t.length) { t.push(fix(cur)); last = t.slice(-2); } else if (last && t.length % 2) t = [fix(cur), ...last]; else if (!t.length) return draw(); cur = out(calc(t)); fresh = true; save(t, cur); }
     draw();
   };
+  // ── 계산 기록: 이 기기에만 저장 (최근 100개) ──
+  const HK = 'donsem:calc-hist', hb = document.getElementById('cc-hist'), hl = document.getElementById('cc-hlist');
+  const load = () => { try { return JSON.parse(localStorage.getItem(HK)) || []; } catch (e) { return []; } };
+  const line = a => a.map((x, i) => i % 2 ? SY[x] : fmt(out(x))).join(' ');
+  const save = (a, r) => { if (r === '오류') return; const h = load(); h.unshift({ e: line(a), r, d: Date.now() }); try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 100))); } catch (e) { /* 괜찮아요 */ } };
+  const day = d => { const a = new Date(); a.setHours(0, 0, 0, 0); const n = Math.floor((a - new Date(d).setHours(0, 0, 0, 0)) / 864e5); return n <= 0 ? '오늘' : n === 1 ? '어제' : n <= 7 ? '이전 7일' : n <= 30 ? '이전 30일' : '더 이전'; };
+  const showH = () => { const h = load(); let g = ''; hl.innerHTML = h.length ? h.map((x, i) => { const k = day(x.d), head = k !== g ? `<p class="cc-hday">${k}</p>` : ''; g = k; return `${head}<button type="button" class="cc-hrow" data-i="${i}"><small>${x.e}</small><b>${fmt(x.r)}</b></button>`; }).join('') : '<p class="cc-hnone">아직 계산 기록이 없어요.<br>「=」를 누르면 여기에 남아요.</p>'; document.getElementById('cc-hclr').hidden = !h.length; hb.hidden = false; };
+  document.getElementById('cc-hbtn').addEventListener('click', showH);
+  document.getElementById('cc-hx').addEventListener('click', () => { hb.hidden = true; });
+  document.getElementById('cc-hclr').addEventListener('click', () => { if (confirm('계산 기록을 모두 지울까요?')) { localStorage.removeItem(HK); showH(); } });
+  hl.addEventListener('click', e => { const b = e.target.closest('.cc-hrow'); if (!b) return; const x = load()[+b.dataset.i]; if (!x) return; t = []; last = null; cur = x.r; fresh = true; hb.hidden = true; draw(); });
   keys.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) press(b.dataset.c); });
   const KB = { Enter: '=', '=': '=', Backspace: 'del', Escape: 'ac', Delete: 'ac', '%': 'pct', 'x': '*', 'X': '*' };
-  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, [contenteditable]')) return; const c = KB[e.key] || ('0123456789.+-*/'.includes(e.key) && e.key.length === 1 ? e.key : null); if (!c) return; e.preventDefault(); press(c); const b = keys.querySelector(`[data-c="${CSS.escape(c)}"]`); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); } });
+  addEventListener('keydown', e => { if (!hb.hidden) { if (e.key === 'Escape') hb.hidden = true; return; } if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, [contenteditable]')) return; const c = KB[e.key] || ('0123456789.+-*/'.includes(e.key) && e.key.length === 1 ? e.key : null); if (!c) return; e.preventDefault(); press(c); const b = keys.querySelector(`[data-c="${CSS.escape(c)}"]`); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); } });
   draw();
 })();
 </script>
