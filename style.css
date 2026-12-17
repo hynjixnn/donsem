@@ -6707,3 +6707,21 @@ section[data-tab="anal"] .sub.small { text-align: center; word-break: keep-all; 
 /* 12-16 자산 금액 숫자도 막대처럼 초록 (흰 바탕에서는 읽기 쉽게 조금 진하게) */
 :root { --asset: #1FA347; } html[data-theme="dark"] { --asset: #34c759; } @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { --asset: #34c759; } }
 html body #a-total { color: var(--asset); }
+
+/* 12-17 돈셈 AI 한마디 (ai-say.js): 아파트 단지·계산기 결과·머니스토리 */
+html .ais { --ap: #6A35C9; display: block; margin: 14px 0 18px; padding: 16px; border: 0; border-radius: 18px; text-align: left; font-size: 15px; line-height: 1.6; word-break: keep-all; color: var(--text); background: radial-gradient(120% 130% at 0 0, #E4DBFF 0, #F4EAFD 45%, #FFEDEE 100%); }
+html .ais .ais-h { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 16px; line-height: 1.3; font-weight: 800; letter-spacing: -.02em; color: var(--ap); }
+.ais-h span { background: linear-gradient(90deg, #5851DB, #8A3FE0 45%, #D6408F); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ais-star { width: 17px; height: 17px; flex: none; fill: #7B4BE0; }
+html .ais .ais-i { display: grid; place-items: center; width: 36px; height: 36px; margin: -9px -8px; padding: 0; border: 0; background: none; color: var(--ap); opacity: .75; cursor: pointer; } .ais-i svg { width: 18px; height: 18px; }
+html .ais p { max-width: none; margin: 0 0 6px; font-size: 15px; line-height: 1.6; color: inherit; text-align: left; } html .ais p:last-child { margin: 0; }
+.ais strong { font-weight: 700; } .ais-l { display: block; margin-top: 6px; }
+.ais-go { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+html .ais .ais-go :is(a, button) { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #fff; color: #7040A1; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+html .ais-dlg { width: min(420px, calc(100vw - 24px)); max-width: none; margin: auto auto max(12px, env(safe-area-inset-bottom)); padding: 0; border: 0; border-radius: 24px; background: var(--bg); color: var(--text); } .ais-dlg::backdrop { background: rgba(0,0,0,.5); }
+.ais-dlg > div { padding: 26px 22px 18px; text-align: left; word-break: keep-all; } html .ais-dlg h2 { margin: 0 0 14px; font-size: 20px; line-height: 1.35; font-weight: 800; text-align: left; }
+html .ais-dlg ul { margin: 0 0 20px; padding-left: 18px; } html .ais-dlg li { margin: 0 0 10px; font-size: 15.5px; line-height: 1.6; color: var(--muted); } .ais-dlg li b { color: var(--text); }
+html .ais-dlg button { display: block; width: 100%; padding: 15px; border: 0; border-radius: 14px; background: #7040A1; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+html:root[data-theme="dark"] .ais { --ap: #CDB6FF; background: radial-gradient(120% 130% at 0 0, #2D2350 0, #271F38 50%, #33212D 100%); } :root[data-theme="dark"] .ais-h span { background-image: linear-gradient(90deg, #A9A4FF, #CFA0FF 45%, #FF9CCB); } :root[data-theme="dark"] .ais-star { fill: #B79BFF; } :root[data-theme="dark"] .ais .ais-go :is(a, button) { background: #3D3159; color: #E3D6FF; } :root[data-theme="dark"] .ais-dlg { background: #22202A; }
+@media (prefers-color-scheme: dark) { html:root:not([data-theme="light"]) .ais { --ap: #CDB6FF; background: radial-gradient(120% 130% at 0 0, #2D2350 0, #271F38 50%, #33212D 100%); } :root:not([data-theme="light"]) .ais-h span { background-image: linear-gradient(90deg, #A9A4FF, #CFA0FF 45%, #FF9CCB); } :root:not([data-theme="light"]) .ais-star { fill: #B79BFF; } :root:not([data-theme="light"]) .ais .ais-go :is(a, button) { background: #3D3159; color: #E3D6FF; } :root:not([data-theme="light"]) .ais-dlg { background: #22202A; } }
+@media (min-width: 761px) { html .ais-dlg { margin: auto; } }
