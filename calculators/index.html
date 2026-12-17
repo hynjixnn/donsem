@@ -87,7 +87,6 @@
   <section class="card" id="calc-list">
     <h1>모든 계산기</h1>
     <p class="sub">궁금한 계산을 검색하거나 아래에서 골라 보세요.</p>
-    <a class="cc-hero" href="/calculator/"><span class="cc-mini" aria-hidden="true"><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="cc-hero-t"><b>계산기</b><small>+ − × ÷ 바로 계산</small></span><span class="cc-hero-go">열기 ›</span></a>
     <div class="field memo search"><input id="calc-q" type="search" placeholder="예: 주휴, 대출, 퇴직금" autocomplete="off" aria-label="계산기 검색"></div>
     <p class="hint" id="calc-none" hidden>찾는 계산기가 없어요. 다른 말로 검색해 보세요.</p>
   </section>
@@ -189,8 +188,10 @@
   </footer>
 </div>
 <script src="/app.js"></script>
-<script>(() => { // 일반 계산기 칸을 아이콘 목록(.cb-main) 맨 위로 옮겨요
-  const go = () => { const m = document.querySelector('.cb-main'), h = document.querySelector('.cc-hero'); if (!m || !h) return false; if (m.firstElementChild !== h) m.prepend(h); trim(m); return true; };
+<script>(() => { // 일반 계산기 칸 넣기 + 목록 정리
+  // 일반 계산기를 아이콘 목록 맨 위 묶음의 첫 칸에 넣어요 (12-17 시안 B-2)
+  const CBX = `<a class="cbx" href="/calculator/"><span class="cb-ico cbx-i" aria-hidden="true"><span class="cbx-t">${'<i></i><i></i><i></i><b></b>'.repeat(3)}</span></span><span>계산기</span></a>`;
+  const go = () => { const m = document.querySelector('.cb-main'), g = m && m.querySelector('.cb-grid'); if (!g) return false; if (!m.querySelector('.cbx')) g.insertAdjacentHTML('afterbegin', CBX); trim(m); return true; };
   // 12-17: 계산기와 어울리지 않는 「챌린지·테스트」(홈·마이에 있음)와 「돈 가이드」(상단 매거진)는 숨겨요
   const trim = m => { m.querySelectorAll('.cb-sec').forEach(sec => { const t = (sec.querySelector('h2') || {}).textContent || ''; if (/챌린지/.test(t)) { sec.hidden = true; const s = document.querySelector(`.cb-side [data-to="${sec.id}"], .cb-side [href="#${sec.id}"]`); if (s) s.hidden = true; [...document.querySelectorAll('.cb-side button, .cb-side a')].forEach(b => { if (/챌린지/.test(b.textContent)) b.hidden = true; }); } }); m.querySelectorAll('.cb-grid a[href="/guide/"]').forEach(a => { a.hidden = true; }); };
   if (!go()) { const o = new MutationObserver(() => go() && o.disconnect()); o.observe(document.body, { childList: true, subtree: true }); }
