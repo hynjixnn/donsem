@@ -144,6 +144,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── 돈셈 AI 한마디 (12-17): 아파트 단지·계산기 결과·머니스토리에서만 불러와요 (/ai-say.js) ──
 (() => {
   const add = () => { const s = document.createElement('script'); s.src = '/ai-say.js'; document.head.append(s); };
-  if (/^\/(?:apt\/\d{5}-|moneystory\/)/.test(location.pathname)) add();
+  if (/^\/(?:apt\/(?:\d{5}-|my\/)|redev\/z\/|moneystory\/)/.test(location.pathname)) add();
   else document.addEventListener('DOMContentLoaded', () => { if (document.querySelector('.result')) add(); });
 })();

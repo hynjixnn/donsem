@@ -43,6 +43,7 @@
       (ids.length && !shared ? `<div class="am-btns"><button type="button" class="btn fill" data-share>폴더 링크 보내기</button><button type="button" class="btn line" data-cmp>${cmpOpen ? '비교 접기' : '폴더 단지 한 번에 비교'}</button></div>` : '') +
       (ids.length && (cmpOpen || shared) ? cmpHtml(ids) : '') +
       (!shared && cur !== BASE ? `<p class="am-fdtools"><button type="button" class="link" data-ren>폴더 이름 바꾸기</button> · <button type="button" class="link" data-delfd>폴더 지우기</button></p>` : '');
+    window.donsemFav = ids.map(id => itemOf(id, (favs()[id] || {}).a)).filter(Boolean).map(({ c, ar, s }) => ({ t: c.t, g: c.g, p: c.p, ar, l: s.l, f: s.f, m: s.m || [] })); document.dispatchEvent(new Event('donsem:fav')); // 돈셈 AI 칸 (/ai-say.js)
     drawMap(ids);
   }
 
