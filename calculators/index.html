@@ -87,6 +87,7 @@
   <section class="card" id="calc-list">
     <h1>모든 계산기</h1>
     <p class="sub">궁금한 계산을 검색하거나 아래에서 골라 보세요.</p>
+    <a class="cc-hero" href="/calculator/"><span class="cc-mini" aria-hidden="true"><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b><i></i><i></i><i></i><b></b></span><span class="cc-hero-t"><b>계산기</b><small>+ − × ÷ 바로 계산</small></span><span class="cc-hero-go">열기 ›</span></a>
     <div class="field memo search"><input id="calc-q" type="search" placeholder="예: 주휴, 대출, 퇴직금" autocomplete="off" aria-label="계산기 검색"></div>
     <p class="hint" id="calc-none" hidden>찾는 계산기가 없어요. 다른 말로 검색해 보세요.</p>
   </section>
@@ -188,6 +189,10 @@
   </footer>
 </div>
 <script src="/app.js"></script>
+<script>(() => { // 일반 계산기 칸을 아이콘 목록(.cb-main) 맨 위로 옮겨요
+  const go = () => { const m = document.querySelector('.cb-main'), h = document.querySelector('.cc-hero'); if (!m || !h) return false; if (m.firstElementChild !== h) m.prepend(h); return true; };
+  if (!go()) { const o = new MutationObserver(() => go() && o.disconnect()); o.observe(document.body, { childList: true, subtree: true }); }
+})();</script>
 <!-- Cloudflare Web Analytics: 쿠키 없이 방문 수만 세요 --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4ddea5349bb94a689667508931ca47d8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

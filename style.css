@@ -6743,3 +6743,27 @@ html .topbar .gnav a.gnav-en[href="/guide/"] { --gi: url("data:image/svg+xml,%3C
 html .topbar .gnav a.gnav-en[href="/real-estate/"] { --gi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2020.5h18%22/%3E%3Cpath%20d%3D%22M5%2020.5v-9.5l4-1.8%22/%3E%3Cpath%20d%3D%22M9%2020.5V5.2L15%203v17.5%22/%3E%3Cpath%20d%3D%22M15%209l4%201.6v9.9%22/%3E%3Cpath%20d%3D%22M11.4%207.6h1.2M11.4%2010.8h1.2M11.4%2014h1.2M11.4%2017.2h1.2M6.6%2014.2h.8M6.6%2017.2h.8M16.6%2013.4h.8M16.6%2016.6h.8%22/%3E%3C/svg%3E"); }
 html .topbar .gnav a.gnav-en[href="/budget/"] { --gi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223.5%22%20y%3D%225%22%20width%3D%2217%22%20height%3D%2215.5%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M3.5%2010h17M8%203v4M16%203v4%22/%3E%3C/svg%3E"); }
 @media (max-width: 960px) { html .topbar .gnav a.gnav-en { padding: 6px 5px; gap: 4px; } html .topbar .gnav a.gnav-en small { font-size: 13px !important; } html .topbar .gnav a.gnav-en::before { width: 18px; height: 18px; } }
+
+/* 12-17 일반 계산기 (/calculator/): 아이폰 계산기 모양 + 돈셈 보라(눈이 편한 연한 보라) */
+.calc-card .cc { max-width: 380px; margin: 18px auto 4px; padding: 22px 18px 18px; border-radius: 32px; background: #0E0E10; color: #fff; box-shadow: 0 24px 60px -28px rgba(0, 0, 0, .45); }
+.cc-screen { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; min-height: 136px; padding: 0 8px 12px; overflow: hidden; }
+.cc-exp { min-height: 22px; font-size: 18px; color: rgba(255, 255, 255, .5); text-align: right; word-break: break-all; }
+.cc-num { display: block; max-width: 100%; font-size: 72px; font-weight: 300; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.cc-keys .ck { aspect-ratio: 1; border: 0; border-radius: 50%; background: #333336; color: #fff; font: inherit; font-size: 32px; font-weight: 500; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: filter .12s, background .12s, color .12s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
+.cc-keys .ck.fn, .cc-keys .ck.fn2 { background: #5C5C60; font-size: 28px; }
+.cc-keys .ck.fn2 { background: #333336; font-size: 24px; }
+.cc-keys .ck svg { width: 34px; height: 34px; }
+.cc-keys .ck.op { background: #8B63C7; font-size: 38px; }
+.cc-keys .ck.op.on { background: #EDE4F8; color: #7040A1; }
+.cc-keys .ck:active, .cc-keys .ck.hit { filter: brightness(1.35); }
+.cc-keys .ck.op:active, .cc-keys .ck.op.hit { filter: brightness(1.15); }
+@media (max-width: 380px) { .calc-card .cc { padding: 18px 12px 14px; border-radius: 26px; } .cc-keys { gap: 10px; } .cc-num { font-size: 60px; } .cc-keys .ck { font-size: 28px; } }
+.cc-hero { display: flex; align-items: center; gap: 14px; margin: 14px 0 12px; padding: 16px 18px; border-radius: 20px; background: #0E0E10; color: #fff; text-decoration: none; transition: transform .15s; }
+.cc-hero:hover { text-decoration: none; color: #fff; transform: translateY(-1px); }
+.cc-mini { display: grid; grid-template-columns: repeat(4, 9px); gap: 4px; flex: none; padding: 9px; border-radius: 14px; background: #1E1E22; }
+.cc-mini i, .cc-mini b { width: 9px; height: 9px; border-radius: 50%; background: #4A4A4F; } .cc-mini b { background: #8B63C7; }
+.cc-hero-t { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; } .cc-hero-t b { font-size: 19px; font-weight: 700; } .cc-hero-t small { font-size: 13px; color: rgba(255, 255, 255, .62); }
+.cc-hero-go { flex: none; padding: 8px 14px; border-radius: 980px; background: #8B63C7; font-size: 14px; font-weight: 700; }
+.cb-main > .cc-hero { margin: 0 0 18px; }
+@media (max-width: 480px) { .cc-hero { gap: 12px; padding: 14px; } .cc-mini { grid-template-columns: repeat(4, 7px); gap: 3px; padding: 8px; } .cc-mini i, .cc-mini b { width: 7px; height: 7px; } .cc-hero-go { padding: 7px 12px; } }
