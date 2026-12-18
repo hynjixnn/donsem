@@ -110,7 +110,78 @@
     drawTrend(y, m);
     drawWrap(list, y, m, sumOut);
     drawRank();
+    drawLedger();
   }
+
+  // ── 12-18 가계부 탭 (토스 소비 화면처럼): 월 · 연 보기, 초록 막대, 앱 아이콘 내역 ──
+  let lgView = 'm', lgMore = false;
+  const LG_COL = ['#3B3FEF', '#34B35A', '#FF9F0A', '#E5559E', '#8E8E93'];
+  const lgYm = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
+  function lgFixed(y, m) { // 이 달에 이미 나간 고정지출 (기록처럼 보여요)
+    const last = new Date(y, m, 0).getDate(), ym = lgYm(y, m), now = iso(today).slice(0, 7);
+    const upTo = ym < now ? last : ym > now ? 0 : today.getDate(), fx = fixedByDay(y, m, last), r = [];
+    for (let d = 1; d <= upTo; d++) (fx[d] || []).forEach(x => r.push({ id: '', date: `${ym}-${String(d).padStart(2, '0')}`, type: 'out', amt: Number(x.amt), cat: x.cat || '고정지출', memo: x.name, fx: true }));
+    return r;
+  }
+  const lgOuts = (y, m) => data.entries.filter(e => e.type === 'out' && e.date.startsWith(lgYm(y, m))).concat(lgFixed(y, m));
+  const lgSum = l => l.reduce((t, e) => t + (Number(e.amt) || 0), 0);
+  const lgShort = v => v >= 1e8 ? `${Math.round(v / 1e7) / 10}억` : v >= 1e4 ? `${Math.round(v / 1e4)}만` : v > 0 ? `${Math.round(v / 1e3) || 1}천` : '0';
+  const lgDiff = v => (v >= 1e4 ? `${Math.round(v / 1e4).toLocaleString('ko-KR')}만원` : won(v));
+  const lgName = e => { const n = clean(e.memo); return bIco(n, 40) ? n : (n || e.cat); };
+  const lgAva = e => { const n = clean(e.memo), b = bIco(n, 40); return `<span class="lg-ava${b ? ' br' : ''}">${b || catIcon(e.cat, 24) || '💸'}</span>`; };
+  function lgBars(vals, labels, on, keys) {
+    const mx = Math.max(...vals, 1), many = vals.length > 6;
+    return `<div class="lg-ch${many ? ' many' : ''}">${vals.map((v, i) => `<button type="button" class="lg-b${i === on ? ' on' : ''}" data-lgm="${keys[i]}" aria-label="${labels[i]} ${won(v)}"><div class="lg-bw">${many ? '' : `<span>${lgShort(v)}</span>`}<i style="height:${v ? Math.max(3, Math.round(v / mx * (many ? 100 : 86))) : 1}%"></i></div><em>${labels[i]}</em></button>`).join('')}</div>`;
+  }
+  function drawLedger() {
+    const box = $('lg-main'); if (!box) return;
+    const [y, m] = month.split('-').map(Number), yr = lgView === 'y';
+    $('lg-seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.lv === 'y') === yr));
+    $('b-month').textContent = yr ? `${y}년 소비` : `${y !== today.getFullYear() ? `${y}년 ` : ''}${m}월 소비`;
+    if (!yr) {
+      const cur = lgOuts(y, m), tot = lgSum(cur), pd = new Date(y, m - 2, 1), prev = lgSum(lgOuts(pd.getFullYear(), pd.getMonth() + 1)), d = tot - prev;
+      const sub = !prev ? '지난달 기록이 없어요' : d === 0 ? '지난달과 똑같이 썼어요' : `지난달보다 <em class="${d < 0 ? 'down' : 'up'}">${lgDiff(Math.abs(d))} ${d < 0 ? '덜' : '더'}</em> 썼어요`;
+      const ks = [], vs = [], ls = [];
+      for (let i = 5; i >= 0; i--) { const t = new Date(y, m - 1 - i, 1); ks.push(lgYm(t.getFullYear(), t.getMonth() + 1)); vs.push(lgSum(lgOuts(t.getFullYear(), t.getMonth() + 1))); ls.push(`${t.getMonth() + 1}월`); }
+      box.innerHTML = `<p class="lg-big">${won(tot)} 썼어요</p><p class="lg-sub">${sub}</p>${lgBars(vs, ls, 5, ks)}`;
+      const days = {}; cur.forEach(e => (days[e.date] = days[e.date] || []).push(e));
+      const keys = Object.keys(days).sort().reverse(), td = iso(today), yd = iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1));
+      const show = lgMore ? keys : keys.slice(0, 5);
+      $('lg-list').innerHTML = keys.length ? show.map(k => { const dt = new Date(k + 'T00:00:00'); return `<h3 class="lg-h">${k === td ? '오늘 ' : k === yd ? '어제 ' : ''}${dt.getMonth() + 1}월 ${dt.getDate()}일</h3>` +
+        days[k].slice().reverse().map(e => `<button type="button" class="lg-r"${e.id ? ` data-lgrec="${esc(e.id)}"` : ' data-lgfx'}>${lgAva(e)}<span class="lg-n"><b>${esc(lgName(e))}</b><small>${esc(e.fx ? '고정지출' : e.cat)}</small></span><b class="lg-a">${won(e.amt)}</b></button>`).join(''); }).join('') +
+        (keys.length > 5 && !lgMore ? `<button type="button" class="lg-more" data-lgmore>${m}월 내역 모두 보기</button>` : '')
+        : '<p class="lg-empty">이 달에는 쓴 돈 기록이 없어요.</p>';
+    } else {
+      const ks = [], vs = [], ls = [], all = [];
+      for (let k = 1; k <= 12; k++) { const l = lgOuts(y, k); all.push(...l); ks.push(lgYm(y, k)); vs.push(lgSum(l)); ls.push([1, 3, 6, 9, 12].includes(k) ? `${k}월` : ''); }
+      const tot = lgSum(all), now = today.getFullYear(), n = y < now ? 12 : y > now ? 0 : today.getMonth() + 1;
+      let prev = 0; for (let k = 1; k <= 12; k++) prev += lgSum(lgOuts(y - 1, k));
+      const d = tot - prev, bits = [];
+      if (n) bits.push(`한 달에 평균 <b>${lgDiff(Math.round(tot / n))}</b>`);
+      if (prev) bits.push(d === 0 ? '작년과 똑같이 썼어요' : `작년보다 <em class="${d < 0 ? 'down' : 'up'}">${lgDiff(Math.abs(d))} ${d < 0 ? '덜' : '더'}</em> 썼어요`);
+      box.innerHTML = `<p class="lg-big">${won(tot)} 썼어요</p><p class="lg-sub">${bits.join(' · ') || '올해 기록이 아직 없어요'}</p>${lgBars(vs, ls, m - 1, ks)}`;
+      const cat = {}, app = {};
+      all.forEach(e => { cat[e.cat] = (cat[e.cat] || 0) + e.amt; const nm = clean(e.memo); if (nm && bIco(nm, 40)) { const a = app[nm] = app[nm] || { e, s: 0, c: 0 }; a.s += e.amt; a.c++; } });
+      const cs = Object.entries(cat).sort((a, b) => b[1] - a[1]).slice(0, 5), top = cs.length ? cs[0][1] : 1;
+      const as = Object.entries(app).sort((a, b) => b[1].s - a[1].s).slice(0, 5);
+      $('lg-list').innerHTML = !all.length ? `<p class="lg-empty">${y}년에는 쓴 돈 기록이 없어요.</p>` :
+        `<h3 class="lg-h">가장 많이 쓴 곳</h3>${cs.map(([c, v], i) => `<div class="lg-ct"><span>${esc(c)}</span><i><b style="width:${Math.max(3, Math.round(v / top * 100))}%;background:${LG_COL[i]}"></b></i><strong>${won(v)}</strong></div>`).join('')}` +
+        (as.length ? `<h3 class="lg-h">가장 많이 쓴 앱</h3>${as.map(([nm, a]) => `<div class="lg-r">${lgAva(a.e)}<span class="lg-n"><b>${esc(nm)}</b><small>${a.c}번</small></span><b class="lg-a">${won(a.s)}</b></div>`).join('')}` : '');
+    }
+  }
+  (() => {
+    const sec = $('budget'); if (!sec || !$('lg-main')) return;
+    sec.addEventListener('click', e => {
+      const nav = e.target.closest('.month-nav [data-m]');
+      if (nav && lgView === 'y') { e.stopImmediatePropagation(); const [y, m] = month.split('-').map(Number); goMonth(lgYm(y + Number(nav.dataset.m), m)); return; }
+      const sg = e.target.closest('[data-lv]'); if (sg) { lgView = sg.dataset.lv; lgMore = false; drawLedger(); return; }
+      const b = e.target.closest('[data-lgm]'); if (b) { if (lgView === 'y') lgView = 'm'; lgMore = false; goMonth(b.dataset.lgm); return; }
+      if (e.target.closest('[data-lgmore]')) { lgMore = true; drawLedger(); return; }
+      const r = e.target.closest('[data-lgrec]'); if (r) { openRecEd(r.dataset.lgrec); return; }
+      if (e.target.closest('[data-lgfx]')) { location.hash = '#fixed'; return; }
+      if (e.target.closest('#lg-add')) { const f = document.querySelector('.fab-add'); if (f) f.click(); }
+    }, true);
+  })();
   // 내 자산 흐름 (뱅크샐러드 위젯처럼): 순자산 추이 · 자산 순위 · 투자 비율 · 비상금
   function drawRank() {
     const el = $('a-flow');

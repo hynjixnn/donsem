@@ -92,13 +92,15 @@
   </section>
 
   <section data-tab="book" class="card mh-head mm-hero" id="budget">
-    <img class="mh-ico" src="/img/semi/wallet.png" alt="" width="72" height="72">
-    <h1 class="mh-title"><span class="sr-only">가계부 · </span>이번 달,<br>얼마나 <em>썼을까?</em></h1>
-    <p class="mh-lead">설치도 가입도 없이, 쓴 돈을 바로 적어요.</p>
-    <div class="re-search mh-search"><div class="field"><input id="b-q" type="search" placeholder="커피, 택시, 5000…" aria-label="가계부 내역 찾기" autocomplete="off" enterkeyhint="search"><button type="button" class="re-go" id="b-q-go">찾기</button></div></div>
+    <h1 class="sr-only">가계부 · 이번 달 얼마나 썼을까?</h1>
+    <div class="month-nav lg-nav"><button type="button" data-m="-1" aria-label="이전">‹</button><b id="b-month"></b><button type="button" data-m="1" aria-label="다음">›</button></div>
+    <div class="lg-seg" id="lg-seg" role="group" aria-label="월 또는 연 보기"><button type="button" data-lv="m" class="on">월</button><button type="button" data-lv="y">연</button></div>
+    <div id="lg-main"></div>
+    <button type="button" class="lg-add" id="lg-add"><span>＋ 커피, 택시, 5000…</span><b>적기</b></button>
+    <div class="lg-list" id="lg-list"></div>
+    <div class="re-search mh-search"><div class="field"><input id="b-q" type="search" placeholder="내역 찾기 (예: 스타벅스)" aria-label="가계부 내역 찾기" autocomplete="off" enterkeyhint="search"><button type="button" class="re-go" id="b-q-go">찾기</button></div></div>
     <ul class="items" id="b-hits" hidden></ul>
-    <div class="month-nav"><button type="button" data-m="-1" aria-label="이전 달">‹</button><b id="b-month"></b><button type="button" data-m="1" aria-label="다음 달">›</button></div>
-    <div class="sum">
+    <div class="sum" hidden>
       <div><span>수입</span><b id="b-in"></b></div>
       <div><span>지출</span><b id="b-out"></b></div>
       <div><span>남은 돈</span><b id="b-left"></b></div>
