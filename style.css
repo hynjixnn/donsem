@@ -6865,3 +6865,13 @@ html.fd-open .fab-add { visibility: hidden; }
 .pe-nocol { display: block; width: 100%; margin: 6px 0 10px; padding: 12px; border: 0; border-radius: 12px; background: var(--field); color: var(--muted); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
 /* 지출·수입 칸 유리 */
 #calendar .cal-sum { margin: 0 12px 12px; border-radius: 20px; background: color-mix(in srgb, var(--bg, #fff) 60%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border: 1px solid color-mix(in srgb, var(--bg, #fff) 85%, transparent); box-shadow: 0 8px 22px -12px rgba(30, 20, 50, .3), inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent); }
+
+/* 12-18 다크 모드: 구글 캘린더처럼 색 칩 글자는 검게 (먹색 칩만 흰 글씨) */
+:root[data-theme="dark"] .cal-grid .cal-plan:not(.task), :root[data-theme="dark"] .cal-grid .cal-fx.fxc { color: #16141A; }
+:root[data-theme="dark"] .cal-grid .cal-plan.pc-g26, :root[data-theme="dark"] .cal-grid .cal-fx.pc-g26 { color: #fff; }
+:root[data-theme="dark"] .cal-grid .cal-plan.task:not(.done) { background: #8FD3AE; color: #16141A; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .cal-grid .cal-plan:not(.task), :root[data-theme="auto"] .cal-grid .cal-fx.fxc { color: #16141A; }
+  :root[data-theme="auto"] .cal-grid .cal-plan.pc-g26, :root[data-theme="auto"] .cal-grid .cal-fx.pc-g26 { color: #fff; }
+  :root[data-theme="auto"] .cal-grid .cal-plan.task:not(.done) { background: #8FD3AE; color: #16141A; }
+}
