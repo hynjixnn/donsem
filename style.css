@@ -7078,3 +7078,4 @@ ul.a-groups { margin: 12px 0 0; padding: 0; list-style: none; }
 .fx-grp .fx-cut { padding: 6px 9px; }
 .fx-grp .del { width: 20px; }
 .fx-grp .nw-num, .fx-up .nw-num, .fx-card .nw-num { display: inline !important; margin: 0 !important; font: inherit !important; color: inherit !important; }
+.ds-bar.ds-fx[class*=" pc-"] { background: var(--pc); }

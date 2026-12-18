@@ -849,6 +849,18 @@
       <svg class="pace-g" viewBox="-4 0 ${W + 8} ${H}" aria-hidden="true"><polyline points="${xy.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}"/><circle cx="${xy[xy.length - 1][0].toFixed(1)}" cy="${xy[xy.length - 1][1].toFixed(1)}" r="3.5"/></svg></button>`;
   }
   // 고정지출(넷플릭스 같은 구독)을 결제일 칸에 미리 보여 줘요. 가계부에 기록한 달은 지출 금액으로 보여서 빼요
+  // 12-18 날짜 칸 → 고정지출을 누르면 그 자리에서 달력 색을 골라요 (고정지출 탭과 같은 색 창)
+  function fxColor(id) {
+    let f = null; try { f = JSON.parse(localStorage.getItem('donsem:fixed')); } catch (e) { f = null; }
+    const it = f && Array.isArray(f.items) ? f.items.find(x => x.id === id) : null;
+    if (!it || !window.donsemColorPick) { location.href = '/budget/#fixed'; return; }
+    window.donsemColorPick(it.c || '', it.name, c => {
+      if (c) it.c = c; else delete it.c;
+      try { localStorage.setItem('donsem:fixed', JSON.stringify(f)); } catch (e) { /* 저장 못 해도 괜찮아요 */ }
+      window.dispatchEvent(new Event('donsem:fixed-sync')); render();
+      if (typeof toast === 'function') toast(c ? `${it.name} 달력 색을 바꿨어요.` : `${it.name} 색을 뺐어요.`);
+    });
+  }
   function fixedByDay(y, m, last) {
     let items = [];
     try { const f = JSON.parse(localStorage.getItem('donsem:fixed')); items = f && Array.isArray(f.items) ? f.items : []; } catch (e) { items = []; }
@@ -1050,7 +1062,7 @@
         `${p.files && p.files.length ? '<span class="ds-clip" title="첨부 파일">📎</span>' : ''}${p.alarm && p.alarm !== 'none' ? '<span class="ds-clip" title="알림">🔔</span>' : ''}`, `data-pedit="${esc(p.id)}"`).replace('class="ds-row', `class="ds-row${p.done ? ' done' : ''}`)),
       ...(selDay === payKey ? [row('종일', 'ds-pay', '💰 월급날', '', '')] : []),
       ...mcOn(selDay).map(e => row('종일', `ds-mc ${MC_TAG[e.tag] || ''}`, esc(e.t), `<span class="ds-why">${esc(e.ex || e.who || '')}</span><span class="ds-link">${esc(e.tag)} · ${esc(e.go ? e.go[1] : '돈 달력')}${!e.go || /계산기$/.test(e.go[1]) ? '에서 보기' : ''} ›</span>`, '', `data-mcgo="${esc(e.go ? e.go[0] : '/money-calendar/')}"`).replace('class="ds-row', 'class="ds-row mc')), // 누르면 관련 계산기로
-      ...fs.map(x => row('고정지출', 'ds-fx', esc(x.name || x.cat || '고정지출'), bIco(x.name, 36) ? `${esc(x.cat || '구독')} · 매달 나가는 돈` : '매달 나가는 돈 · 누르면 고정지출에서 바꿔요', `<em class="ds-amt out">-${won(Number(x.amt))}</em>`, 'data-fxgo', bIco(x.name, 36))),
+      ...fs.map(x => row('고정지출', `ds-fx${x.c ? ' pc-' + esc(x.c) : ''}`, esc(x.name || x.cat || '고정지출'), `${esc(x.cat || '구독')} · 색 바꾸기`, `<em class="ds-amt out">-${won(Number(x.amt))}</em>`, `data-fxgo="${esc(x.id)}"`, bIco(x.name, 36))),
       ...es.map(e => { const ic = bIco(e.memo, 36); return row(e.type === 'in' ? '수입' : '지출', e.type === 'in' ? 'ds-in' : 'ds-out', ic ? esc(clean(e.memo)) : esc(e.cat), [ic ? esc(e.cat) : e.memo ? esc(e.memo) : '', e.pay && payName(e.pay) ? esc(payName(e.pay)) : '', e.imp ? '⚡ 충동구매' : ''].filter(Boolean).join(' · '), `<em class="ds-amt ${e.type}">${e.type === 'in' ? '+' : '-'}${won(e.amt)}</em>`, `data-eedit="${esc(e.id)}"`, ic); }),
     ];
     const pop = dsPop && phone.matches, anim = pop && dsIn; dsIn = false;
@@ -1153,7 +1165,7 @@
     if (e.target.closest('[data-dsx]')) { dsPop = false; render(); return; }
     if (onPlan(e) || onDeco(e)) return;
     const ed = e.target.closest('[data-pedit], [data-eedit], [data-fxgo], [data-mcgo]');
-    if (ed) { if (ed.dataset.mcgo) location.href = ed.dataset.mcgo; else if (ed.dataset.pedit) openPlanEd(ed.dataset.pedit); else if (ed.dataset.eedit) openRecEd(ed.dataset.eedit); else location.href = '/fixed/'; return; }
+    if (ed) { if (ed.dataset.mcgo) location.href = ed.dataset.mcgo; else if (ed.dataset.pedit) openPlanEd(ed.dataset.pedit); else if (ed.dataset.eedit) openRecEd(ed.dataset.eedit); else fxColor(ed.dataset.fxgo); return; }
     const d = e.target.closest('[data-eid], [data-dsrec]');
     if (d && d.dataset.eid) {
       const it = data.entries.find(x => x.id === d.dataset.eid);
