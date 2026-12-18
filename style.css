@@ -6855,7 +6855,7 @@ html.fd-open .fab-add { visibility: hidden; }
 .pe-tdone.undo { background: var(--field); color: var(--muted); }
 .cal-plan.task { display: flex; align-items: center; gap: 2px; font-weight: 700; }
 .cal-plan.task .tk-i { flex: none; width: 10px; height: 10px; }
-.cal-plan.task.done { opacity: 1; background: rgba(120, 120, 128, .16); color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.cal-plan.task.done { opacity: .55; text-decoration: line-through; text-decoration-thickness: 1.5px; } /* 12-18 완료해도 고른 색은 그대로, 흐리게만 */
 /* 고정지출 색 */
 .cal-grid .cal-fx.fxc { background: var(--pc); color: var(--pct, #2B2433); font-weight: 700; }
 .fx-col { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; padding: 0; }
@@ -6894,8 +6894,6 @@ html.fd-open .fab-add { visibility: hidden; }
 .cal-mwrap.open .cal-months { opacity: 1; transform: none; }
 .cal-head2 button.cal-title { white-space: nowrap; flex: none; }
 .cal-head2 button.cal-title svg { flex: none; }
-:root[data-theme="dark"] .cal-grid .cal-plan.task.done { color: var(--muted); }
-@media (prefers-color-scheme: dark) { :root[data-theme="auto"] .cal-grid .cal-plan.task.done { color: var(--muted); } }
 
 /* 12-18 가계부 탭: 토스 소비 화면처럼 (월 · 연, 초록 막대, 앱 아이콘 내역) */
 #budget.mh-head { background: var(--card); text-align: left; }
