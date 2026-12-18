@@ -6790,3 +6790,57 @@ html .topbar .gnav a.gnav-en[href="/budget/"] { --gi: url("data:image/svg+xml,%3
 .cb-grid a.cbx > span:last-child { font-weight: 700; color: #6B3FA6; }
 html[data-theme="dark"] .cbx-t { box-shadow: 0 0 0 2px #1C1C1F, 0 0 0 3.5px #A585DC, 0 8px 14px -6px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .14); }
 html[data-theme="dark"] .cb-grid a.cbx > span:last-child { color: #C9B3EA; }
+
+/* 12-18 캘린더: 구글 캘린더처럼 제목 왼쪽 + 검색·오늘 유리 버튼 + 달 고르기 줄 */
+.cal-glass { background: color-mix(in srgb, var(--bg, #fff) 60%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border: 1px solid color-mix(in srgb, var(--bg, #fff) 85%, transparent); box-shadow: 0 8px 22px -12px rgba(30, 20, 50, .3), inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent); }
+.cal-head.cal-head2 { justify-content: space-between; gap: 8px; margin: 2px 2px 8px; }
+.cal-head2 .cal-title { padding: 4px 2px; font-size: 22px; letter-spacing: -.4px; }
+.cal-head2 .cal-title b { font-weight: 800; }
+.cal-pill { flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; }
+.cal-pill button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--text); cursor: pointer; border-radius: 50%; padding: 0; }
+.cal-pill button:active { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.cal-pill svg { width: 23px; height: 23px; }
+.cal-tdy { position: relative; display: flex; align-items: center; justify-content: center; width: 23px; height: 23px; box-sizing: border-box; padding-top: 4px; border: 1.9px solid currentColor; border-radius: 7px; font: 800 12px/1 -apple-system, 'Pretendard', sans-serif; font-style: normal; letter-spacing: -.4px; }
+.cal-tdy::before, .cal-tdy::after { content: ''; position: absolute; top: -3px; width: 2px; height: 4px; border-radius: 2px; background: currentColor; }
+.cal-tdy::before { left: 5px; } .cal-tdy::after { right: 5px; }
+.cal-months { display: flex; align-items: center; gap: 4px; padding: 4px; margin: 0 2px 10px; border-radius: 999px; overflow-x: auto; scrollbar-width: none; }
+.cal-months::-webkit-scrollbar { display: none; }
+.cal-months button { flex: none; padding: 8px 13px; border: 0; border-radius: 999px; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.cal-months button.on { background: #16141A; color: #fff; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .5); }
+[data-theme="dark"] .cal-months button.on { background: #fff; color: #16141A; }
+.cal-months .cm-yr { flex: none; padding: 0 4px 0 8px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.cal-sum .cal-tot { border-bottom: 0; padding-bottom: 0; }
+.cal-sum { padding-bottom: 12px; }
+/* 찾기 */
+.cs-q { width: 100%; box-sizing: border-box; height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--field); color: var(--text); font: inherit; font-size: 16px; }
+.cs-res { margin-top: 10px; }
+.cs-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 4px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cs-row .cs-d { flex: none; width: 64px; font-size: 13px; font-weight: 700; } .cs-row .cs-d small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+.cs-row b { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-row em { font-style: normal; font-size: 14px; font-weight: 700; } .cs-row em.in { color: #7040A1; }
+.cs-none { padding: 24px 0; text-align: center; color: var(--muted); font-size: 14px; }
+/* 일정 색: 이름 목록 두 줄 */
+.pe-pal.pe-gpal { grid-template-columns: 1fr 1fr; gap: 0 10px; padding: 6px 4px 12px; }
+.pe-gpal p { grid-column: 1 / -1; margin: 10px 4px 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.pe-pal.pe-gpal button { justify-self: stretch; display: flex; align-items: center; gap: 10px; width: auto; height: 38px; padding: 0 8px; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 15px; text-align: left; }
+.pe-gpal button i { flex: none; width: 20px; height: 20px; border-radius: 6px; background: var(--pc); }
+.pe-pal.pe-gpal button.on { box-shadow: none; background: color-mix(in srgb, #7040A1 10%, transparent); font-weight: 800; }
+.pe-pal.pe-gpal button.on::after { content: '✓'; margin-left: auto; color: #7040A1; font-weight: 900; }
+/* ＋ 펼침 메뉴 */
+.fd { position: fixed; inset: 0; z-index: 400; }
+.fd[hidden] { display: none; }
+.fd-dim { position: absolute; inset: 0; background: rgba(20, 14, 28, .42); opacity: 0; transition: opacity .2s; }
+.fd.show .fd-dim { opacity: 1; }
+.fd-list { position: absolute; right: 20px; bottom: calc(172px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.fd-it, .fd-x { background: color-mix(in srgb, var(--bg, #fff) 70%, transparent); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border: 1px solid color-mix(in srgb, var(--bg, #fff) 85%, transparent); box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .35), inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent); color: var(--text); cursor: pointer; }
+.fd-it { display: flex; align-items: center; gap: 10px; padding: 13px 20px 13px 16px; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 700; opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .2s, transform .22s; }
+.fd-it.main { font-weight: 800; }
+.fd-it svg, .fd-x svg { width: 22px; height: 22px; }
+.fd.show .fd-it { opacity: 1; transform: none; }
+.fd.show .fd-it:nth-child(3) { transition-delay: .02s; } .fd.show .fd-it:nth-child(2) { transition-delay: .04s; } .fd.show .fd-it:nth-child(1) { transition-delay: .06s; }
+.fd-x { position: absolute; right: 20px; bottom: calc(100px + env(safe-area-inset-bottom)); width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; padding: 0; }
+html.fd-open .fab-add { visibility: hidden; }
+@media (min-width: 641px) { .fd-list { right: max(28px, calc((100vw - 1280px) / 4 - 70px)); bottom: 124px; } .fd-x { right: max(28px, calc((100vw - 1280px) / 4 - 70px)); bottom: 48px; } }
+.cal-head.cal-head2 { margin: 4px 12px 10px; }
+.cal-months { margin: 0 12px 12px; }
+.fd { z-index: 1000; }

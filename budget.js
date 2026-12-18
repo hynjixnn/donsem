@@ -621,8 +621,10 @@
     toast(`'${t}' 일정을 넣었어요.`);
   }
   function onPlan(e) {
-    const b = e.target.closest('[data-pc],[data-padd],[data-pdel],[data-cm],[data-ctoday],[data-popen],[data-pcancel],[data-goanal],[data-goassets],[data-mcday],[data-me],[data-meopen],[data-mcics],[data-mcsub],[data-heat],[data-fold],[data-imp],[data-lossall],[data-gobudget]');
+    const b = e.target.closest('[data-cgo],[data-csearch],[data-pc],[data-padd],[data-pdel],[data-cm],[data-ctoday],[data-popen],[data-pcancel],[data-goanal],[data-goassets],[data-mcday],[data-me],[data-meopen],[data-mcics],[data-mcsub],[data-heat],[data-fold],[data-imp],[data-lossall],[data-gobudget]');
     if (!b) return false;
+    if (b.dataset.cgo) { goMonth(b.dataset.cgo); return true; }
+    if (b.hasAttribute('data-csearch')) { openCalSearch(); return true; }
     if (b.dataset.pc) { pColor = b.dataset.pc; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }
     else if (b.hasAttribute('data-padd')) addPlan();
     else if (b.dataset.mcday) { const k = b.dataset.mcday; if (k.startsWith(month)) { selDay = k; planOpen = false; render(); } else goMonth(k.slice(0, 7), k); }
@@ -654,6 +656,25 @@
   // ── 달력 ──
   const short = n => n < 1e4 ? n.toLocaleString('ko-KR') : (n < 1e5 ? Math.round(n / 1e3) / 10 : Math.round(n / 1e4)).toLocaleString('ko-KR') + '만';
   // 지난달 같은 날까지 쓴 돈과 비교해서, 소비 습관이 유지되는지 한 줄로 알려 줘요
+  function monthChips(y, m) {
+    let h = '';
+    for (let k = -2; k <= 9; k++) { const d = new Date(y, m - 1 + k, 1), yy = d.getFullYear(), mm = d.getMonth() + 1, ym = iso(d).slice(0, 7);
+      if (k === -2 || mm === 1) h += `<span class="cm-yr">${yy}</span>`;
+      h += `<button type="button" data-cgo="${ym}"${k === 0 ? ' class="on" aria-current="true"' : ''}>${mm}월</button>`; }
+    return h;
+  }
+  // 돋보기: 일정·기록 이름으로 찾기 → 누르면 그 달 그 날로 가요
+  function openCalSearch() {
+    showPe(`<div class="pe-top"><button type="button" class="pe-ib" data-pex aria-label="닫기">✕</button><b id="pe-h">찾기</b><span class="pe-ib"></span></div><div class="pe-body"><input type="search" id="cs-q" class="cs-q" placeholder="일정·지출 이름 (예: 월세, 결혼식)" aria-label="찾을 이름" autocomplete="off" enterkeyhint="search"><div id="cs-res" class="cs-res"></div></div>`);
+    const q = $('cs-q'), res = $('cs-res');
+    const run = () => { const k = q.value.trim().toLowerCase(); if (!k) { res.innerHTML = '<p class="cs-none">이름을 적으면 바로 찾아 줘요.</p>'; return; }
+      const hits = [...plans.filter(p => String(p.t).toLowerCase().includes(k)).map(p => ({ d: p.s, t: p.t, c: p.c, a: '' })),
+        ...data.entries.filter(e => String(e.memo || e.cat || '').toLowerCase().includes(k)).map(e => ({ d: e.date, t: e.memo || e.cat, a: (e.type === 'in' ? '+' : '-') + won(e.amt), in: e.type === 'in' }))]
+        .sort((a, b) => b.d < a.d ? -1 : 1).slice(0, 40);
+      res.innerHTML = hits.length ? hits.map(h => `<button type="button" class="cs-row" data-csgo="${h.d}"><span class="cs-d">${Number(h.d.slice(5, 7))}월 ${Number(h.d.slice(8))}일<small>${h.d.slice(0, 4)}</small></span>${h.c ? `<i class="pe-dot pc-${h.c}"></i>` : ''}<b>${esc(h.t)}</b>${h.a ? `<em${h.in ? ' class="in"' : ''}>${h.a}</em>` : ''}</button>`).join('') : '<p class="cs-none">찾은 게 없어요.</p>'; };
+    q.addEventListener('input', run); run(); setTimeout(() => q.focus(), 250);
+    res.addEventListener('click', e => { const r = e.target.closest('[data-csgo]'); if (!r) return; const d = r.dataset.csgo; closePe(); goMonth(d.slice(0, 7), d); });
+  }
   function paceHTML(y, m) {
     const ym = `${y}-${String(m).padStart(2, '0')}`, prev = iso(new Date(y, m - 2, 1)).slice(0, 7);
     const days = new Date(y, m, 0).getDate(), pdays = new Date(y, m - 1, 0).getDate();
@@ -755,7 +776,13 @@
   const PAL_ROWS = [7, 0, 1, 2, 8, 3, 9, 4, 5, 10, 6]; // 보이는 줄 순서
   (() => { if (document.getElementById('pal-css')) return; const st = document.createElement('style'); st.id = 'pal-css'; // 진한 3단계까지는 흰 글씨
     st.textContent = PAL.flat().map((h, i) => `.pc-c${i + 1}{--pc:${h};${i % 5 < 3 ? '--pct:#fff;--pctb:#fff;' : ''}}`).join(''); document.head.append(st); })();
-  const palHTML = cur => `<div class="pe-pal" id="pe-pal" hidden role="group" aria-label="일정 색 고르기">${PAL_ROWS.flatMap(r => [0, 1, 2, 3, 4].map(j => r * 5 + j)).map(i => `<button type="button" class="pc-c${i + 1}${cur === 'c' + (i + 1) ? ' on' : ''}" data-pec="c${i + 1}" aria-label="색 ${i + 1}"></button>`).join('')}</div>`;
+  const GPAL = [['자주', '#AD1457'], ['벚꽃', '#D81B60'], ['플라밍고', '#E67C73'], ['토마토', '#D50000'], ['귤', '#F4511E'], ['호박', '#EF6C00'], ['망고', '#F09300'], ['바나나', '#F6BF26'], ['병아리', '#E4C441'], ['아보카도', '#C0CA33'], ['피스타치오', '#7CB342'], ['바질', '#0B8043'], ['세이지', '#33B679'], ['유칼립투스', '#009688'], ['공작', '#039BE5'], ['코발트', '#4285F4'], ['라벤더', '#7986CB'], ['블루베리', '#3F51B5'], ['바이올렛', '#B39DDB'], ['자수정', '#9E69AF'], ['포도', '#8E24AA'], ['보라', '#7040A1'], ['코코아', '#795548'], ['흑연', '#616161'], ['자작나무', '#A79B8E'], ['먹색', '#2B2B30'],
+    ['연분홍', '#F8BBD0'], ['장미', '#F4C7D4'], ['살구', '#FFCCBC'], ['복숭아', '#FFE0B2'], ['연노랑', '#FFF3B0'], ['레몬', '#F5F0A8'], ['연두', '#D7EFC7'], ['민트', '#BFE8E0'], ['연하늘', '#C6E6FA'], ['하늘', '#B9D7F7'], ['연파랑', '#CDD3F0'], ['연보라', '#DCCCF1'], ['라일락', '#EBCDEF'], ['베이지', '#E3D7CF'], ['모래', '#EDE3CC'], ['연회색', '#E4E4E7']];
+  const GDARK = 26; // 앞 26개는 진한 색(흰 글씨), 뒤 16개는 연한 색(검은 글씨)
+  (() => { if (document.getElementById('gpal-css')) return; const st = document.createElement('style'); st.id = 'gpal-css';
+    st.textContent = GPAL.map(([, h], i) => `.pc-g${i + 1}{--pc:${h};${i < GDARK ? '--pct:#fff;--pctb:#fff;' : '--pct:#2B2433;--pctb:#2B2433;'}}`).join(''); document.head.append(st); })();
+  const gRow = (cur, i) => `<button type="button" class="pc-g${i + 1}${cur === 'g' + (i + 1) ? ' on' : ''}" data-pec="g${i + 1}"><i></i>${GPAL[i][0]}</button>`;
+  const palHTML = cur => `<div class="pe-pal pe-gpal" id="pe-pal" hidden role="group" aria-label="일정 색 고르기"><p>진한 색</p>${GPAL.slice(0, GDARK).map((_, i) => gRow(cur, i)).join('')}<p>연한 색</p>${GPAL.slice(GDARK).map((_, i) => gRow(cur, i + GDARK)).join('')}</div>`;
   let peEl = null, peCur = null, peMode = 'plan';
   const peShell = () => {
     if (peEl) return peEl;
@@ -940,17 +967,46 @@
     const nowYm = iso(today).slice(0, 7);
     // 토스처럼 달력 위에 이달 지출·수입 합계
     const tot = list.reduce((o, e) => (o[e.type] += e.amt, o), { in: 0, out: fixedPaid(y, m) }); // 오늘까지 지난 고정지출(애플뮤직 같은 구독)도 지출에 넣어요. 아직 안 온 날은 빼요
-    const sumHTML = `<div class="cal-sum"><div class="cal-tot"><div><span>지출</span><b>${tot.out ? '-' : ''}${won(tot.out)}</b></div><div><span>수입</span><b>${tot.in ? '+' : ''}${won(tot.in)}</b></div></div>${paceHTML(y, m)}</div>`;
+    const sumHTML = `<div class="cal-sum"><div class="cal-tot"><div><span>지출</span><b>${tot.out ? '-' : ''}${won(tot.out)}</b></div><div><span>수입</span><b>${tot.in ? '+' : ''}${won(tot.in)}</b></div></div></div>`;
     $('b-cal').dataset.th = deco.th;
-    $('b-cal').innerHTML = `<div class="cal-paper"><div class="cal-head"><button type="button" data-cm="-1" aria-label="이전 달">‹</button>
+    $('b-cal').innerHTML = `<div class="cal-paper"><div class="cal-head cal-head2">
         <span class="cal-title"><b>${y}년 ${m}월</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><input type="month" id="b-jump" value="${month}" aria-label="년도와 달 고르기"></span>
-        <button type="button" data-cm="1" aria-label="다음 달">›</button>${month !== nowYm ? '<button type="button" class="cal-today" data-ctoday>오늘</button>' : ''}</div>
+        <span class="cal-pill cal-glass"><button type="button" data-csearch aria-label="일정·기록 찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button type="button" data-cgo="${nowYm}" aria-label="오늘로 돌아가기"><b class="cal-tdy">${today.getDate()}</b></button></span></div>
+      <div class="cal-months cal-glass" role="group" aria-label="달 고르기">${monthChips(y, m)}</div>
       ${sumHTML}${ddayHTML()}<div class="cal-week">${[...W].map(w => `<span>${w}</span>`).join('')}</div><div class="cal-grid">${cells}</div><div class="cal-hint"><img src="/img/semi/calendar.png" alt="" width="46" height="46"><span>셈이가 이번 달 돈 흐름을 날짜마다 정리했어요</span></div><button type="button" class="cal-fold" data-fold aria-expanded="${!fold}">${fold ? '﹀ 달력 펼치기' : '︿ 한 주만 보기'}</button></div>`;
     // 달력 바로 밑: 일정·꾸미기 → (그날 내역) → 놓치면 손해 → 그날 돈 일정
     $('b-cal-mid').innerHTML = daySumHTML(list, y, m, last, payKey);
     document.documentElement.classList.toggle('ds-open', dsPop && phone.matches);
     $('b-cal-more').innerHTML = decoHTML() + lossHTML(month) + mcDayHTML(selDay);
   }
+  // ＋ 버튼: 캘린더에서는 누르면 위로 펼쳐져요 (쓴 돈 적기 · 들어온 돈 · 고정지출 · 일정). 쓴 돈 적기는 예전 기록 창 그대로
+  (() => {
+    const L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    const IT = [['plan', '일정', '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13.5v4M10 15.5h4"/>'],
+      ['fixed', '고정지출', '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>'],
+      ['in', '들어온 돈', '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M12 12.5v4.5M10 15l2 2 2-2"/>'],
+      ['out', '쓴 돈 적기', '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="m14.5 5.5 3 3"/>']];
+    let dial = null, pass = false;
+    const onCal = () => { const t = document.querySelector('[data-ptabs] a.on'); return !t || t.dataset.t === 'cal'; };
+    const close = () => { if (!dial) return; dial.classList.remove('show'); document.documentElement.classList.remove('fd-open'); setTimeout(() => { if (dial && !dial.classList.contains('show')) dial.hidden = true; }, 200); };
+    const fab = () => document.querySelector('.fab-add');
+    const real = then => { pass = true; const f = fab(); if (f) f.click(); pass = false; if (then) setTimeout(then, 80); };
+    const open = () => {
+      if (!dial) {
+        dial = document.createElement('div'); dial.className = 'fd'; dial.hidden = true;
+        dial.innerHTML = `<div class="fd-dim" data-fd="x"></div><div class="fd-list" role="menu" aria-label="무엇을 적을까요">${IT.map(([k, t, d]) => `<button type="button" role="menuitem" class="fd-it${k === 'out' ? ' main' : ''}" data-fd="${k}">${L}${d}</svg>${t}</button>`).join('')}</div><button type="button" class="fd-x" data-fd="x" aria-label="닫기">${L}<path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+        document.body.append(dial);
+        dial.addEventListener('click', e => { const b = e.target.closest('[data-fd]'); if (!b) return; const k = b.dataset.fd; close();
+          if (k === 'plan') openPlanEd();
+          else if (k === 'out') real();
+          else if (k === 'in') real(() => { const d = document.querySelector('.qa [data-mode="direct"]'); if (d) d.click(); const v = document.querySelector('.qa .qa-type [data-v="in"]'); if (v) v.click(); });
+          else if (k === 'fixed') { const t = document.querySelector('[data-ptabs] a[data-t="fixed"]'); if (t) t.click(); setTimeout(() => { const q = $('f-quick'); if (q) { q.scrollIntoView({ block: 'center', behavior: 'smooth' }); q.focus(); } }, 150); } });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && dial && !dial.hidden) close(); });
+      }
+      dial.hidden = false; document.documentElement.classList.add('fd-open'); requestAnimationFrame(() => dial.classList.add('show'));
+    };
+    document.addEventListener('click', e => { if (pass || !e.target.closest('.fab-add') || !onCal()) return; e.preventDefault(); e.stopImmediatePropagation(); open(); }, true);
+  })();
   const calBoxes = ['b-cal', 'b-cal-mid', 'b-cal-more'].map($);
   calBoxes.forEach(box => {
     box.addEventListener('change', e => { if (e.target.id === 'b-jump' && /^\d{4}-\d{2}$/.test(e.target.value)) goMonth(e.target.value); });
@@ -1112,7 +1168,7 @@
       if (Array.isArray(d.plans)) { // 일정도 없는 것만 더해요
         const ids = new Set(plans.map(p => p.id));
         plans = plans.concat(d.plans.filter(p => p && p.id && !ids.has(p.id) && /^\d{4}-\d{2}-\d{2}$/.test(p.s) && p.t)
-          .map(p => ({ id: String(p.id), s: p.s, e: /^\d{4}-\d{2}-\d{2}$/.test(p.e) && p.e > p.s ? p.e : p.s, t: String(p.t).slice(0, 20), c: PCOLORS.includes(p.c) ? p.c : 'pink' })));
+          .map(p => ({ id: String(p.id), s: p.s, e: /^\d{4}-\d{2}-\d{2}$/.test(p.e) && p.e > p.s ? p.e : p.s, t: String(p.t).slice(0, 20), c: PCOLORS.includes(p.c) || /^[cg]\d{1,2}$/.test(p.c) ? p.c : 'pink' })));
         savePlans();
       }
       let more = false; // 고정지출·내 자산은 이 기기에 아무것도 없을 때만 백업으로 채워요
