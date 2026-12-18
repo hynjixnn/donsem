@@ -7083,3 +7083,22 @@ ul.a-groups { margin: 12px 0 0; padding: 0; list-style: none; }
 
 /* 12-18 자산 탭 위쪽 빈칸을 분석 탭과 같게 (제목을 숨긴 뒤 남은 여백) */
 #assets > h2.sr-only + .net { margin-top: 4px; }
+
+/* 12-18 연말정산 마감 준비: 진행 막대 + 지금 넣으면 돌려받는 돈 */
+.ye-prog { display: block; margin: 14px auto 0; max-width: 280px; background: rgba(255, 255, 255, .1); border-radius: 14px; padding: 12px 14px; text-align: left; text-decoration: none; }
+.ye-prog p { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; color: #fff; margin: 0 0 8px; font-weight: 700; }
+.ye-prog p span { color: #c9b3e6; font-weight: 800; }
+.ye-prog i { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.ye-prog i b { display: block; height: 100%; width: 0; background: #a77bdb; border-radius: 3px; transition: width .3s; }
+.yp-chips { display: flex; gap: 6px; margin: 14px 0 4px; }
+.yp-chips button { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer; }
+.yp-chips button.on { border-color: #7040A1; background: color-mix(in srgb, #7040A1 10%, var(--card)); color: #7040A1; }
+:root[data-theme="dark"] .yp-chips button.on { color: #c9a8ee; border-color: #a77bdb; }
+.yp-big { font-size: 30px; font-weight: 800; letter-spacing: -.6px; margin: 16px 0 2px; color: var(--text); }
+.yp-big em { font-style: normal; color: #7040A1; }
+:root[data-theme="dark"] .yp-big em { color: #c9a8ee; }
+.yp-s { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
+.yp-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 9px 0; border-top: 1px solid var(--line); }
+.yp-row span { color: var(--muted); }
+.yp-go { margin-top: 12px; }
+.yp-big .nw-num, .yp-row .nw-num, .ye-prog .nw-num { display: inline !important; margin: 0 !important; font: inherit !important; color: inherit !important; }

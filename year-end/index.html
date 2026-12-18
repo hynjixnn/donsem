@@ -46,6 +46,7 @@
   <h1>올해 연말정산,<br>12월 31일 전에 끝내요.</h1>
   <p class="st-sub">환급액은 내년 1월이 아니라 올해 안에 정해져요.</p>
   <p class="ye-left"><span>12월 31일까지</span><b id="ye-dday">-</b></p>
+  <a class="ye-prog" href="#ye-check" id="ye-prog" hidden><p>마감 전 할 일 <span id="ye-prog-n">5개 중 0개 했어요</span></p><i><b id="ye-prog-b"></b></i></a>
 </section>
 <div class="wrap">
   <nav>
@@ -88,6 +89,16 @@
     <a href="/date/">날짜</a>
   </nav>
 
+  <section class="card ye-card yp-card" aria-label="지금 넣으면 돌려받는 돈">
+    <h2>지금 넣으면 돌려받는 돈</h2>
+    <p class="sub">연금저축·IRP는 12월 31일까지 넣은 돈만 올해 공제돼요.</p>
+    <div class="yp-chips" role="group" aria-label="넣을 금액"><button type="button" data-yp="100">100만</button><button type="button" data-yp="300" class="on">300만</button><button type="button" data-yp="600">600만</button><button type="button" data-yp="900">900만</button></div>
+    <p class="yp-big" aria-live="polite"><em id="yp-won">49만 5천원</em> 돌려받아요</p>
+    <p class="yp-s" id="yp-s">총급여 4,000만 원 예시 · 300만 원 넣으면 16.5%</p>
+    <div class="yp-row"><span>남은 기간</span><b id="yp-left">-</b></div>
+    <div class="yp-row"><span>최대로 넣으면 (900만 원)</span><b id="yp-max">148만 5천원</b></div>
+    <a class="btn fill wide yp-go" href="/pension/">연금저축 자세히 계산하기</a>
+  </section>
   <section class="card ye-card">
     <h2>내 카드 공제 기준 바로 보기</h2>
     <p class="sub">총급여를 넣으면 카드 공제가 시작되는 금액을 알려 드려요.</p>
@@ -100,7 +111,7 @@
   <section class="card ye-card" id="ye-check">
     <h2 class="ye-check-h"><img src="/img/semi/checklist.png" alt="" width="56" height="56">12월 31일 전 체크리스트</h2>
     <p class="sub">체크한 내용은 이 기기에만 저장돼요. <b id="ye-count">0 / 5</b></p>
-    <ul class="ye-list">
+    <ul class="ye-list" id="ye-check">
       <li><label><input type="checkbox" data-ye="0"><span><b>연금저축·IRP 납입 정하기</b><small>12월 31일까지 넣은 돈만 올해 공제돼요. 1년 900만 원까지, 총급여 5,500만 원 이하는 16.5%, 초과는 13.2%를 돌려받아요.</small></span></label><a href="/pension/">계산해 보기 ›</a></li>
       <li><label><input type="checkbox" data-ye="1"><span><b>카드 25% 기준 확인하기</b><small>총급여의 25%까지는 공제가 0원이에요. 넘은 뒤에는 체크카드·현금영수증이 신용카드의 2배예요.</small></span></label><a href="/guide/card-deduction/">가이드 보기 ›</a></li>
       <li><label><input type="checkbox" data-ye="2"><span><b>월세 세액공제 조건 확인하기</b><small>무주택 세대주이고 총급여 8,000만 원 이하면 1년 월세 1,000만 원까지 15~17%를 돌려받아요. 전입신고가 돼 있어야 해요.</small></span></label><a href="/guide/missed-deductions/">가이드 보기 ›</a></li>
@@ -129,6 +140,7 @@
   </footer>
 </div>
 <script src="/app.js"></script>
+<script src="/year-end/ye-plus.js?v=1"></script>
 <!-- Cloudflare Web Analytics: 쿠키 없이 방문 수만 세요 --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4ddea5349bb94a689667508931ca47d8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
