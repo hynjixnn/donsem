@@ -184,21 +184,19 @@
   </section>
 
   <section data-tab="assets" class="card sub-card has-semi" id="assets">
-    <img class="sec-semi sm" src="/img/semi/diamond.png" alt="" width="56" height="56">
-    <h2>내 자산 <small class="h2-note">통장 · 투자 · 대출</small></h2>
+    <h2 class="sr-only">내 자산 <small class="h2-note">통장 · 투자 · 대출</small></h2>
     <div class="net">
       <span>순자산</span>
       <b id="a-net"></b>
-      <small id="a-net-kr"></small>
+      <small id="a-net-kr" hidden></small>
+      <span class="a-chg" id="a-chg" hidden></span>
     </div>
-    <div class="sum two">
+    <div class="sum two" hidden>
       <div><span>자산</span><b id="a-total"></b></div>
       <div><span>부채</span><b id="a-debt"></b></div>
     </div>
-    <div class="a-flow" id="a-flow"></div>
-    <div id="a-insight"></div>
-    <p class="mm-note">금액을 누르면 바로 고칠 수 있어요. 한 달에 한 번 잔액을 고치면 캘린더 위 그래프가 따라 움직여요.</p>
-    <ul class="items" id="a-items"></ul>
+    <div class="a-mixbar" id="a-bar"></div>
+    <ul class="items a-groups" id="a-items"></ul>
     <details class="mm-in">
       <summary>＋ 자산 · 부채 추가하기</summary>
       <div class="seg" id="a-kind"><button type="button" data-v="asset" class="on">자산</button><button type="button" data-v="debt">부채</button></div>
@@ -211,7 +209,9 @@
       <p class="err" id="a-err" role="alert"></p>
       <button type="button" class="btn fill wide" id="a-save">자산 추가하기</button>
     </details>
-    <details class="mm-in">
+    <div class="a-flow" id="a-flow"></div>
+    <div id="a-insight"></div>
+    <details class="mm-in" hidden>
       <summary>자산 구성 · 월별 순자산 보기</summary>
       <h3>자산 구성</h3>
       <div id="a-mix"></div>

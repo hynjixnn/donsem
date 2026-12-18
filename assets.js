@@ -73,6 +73,7 @@
     $('a-total').textContent = won(t.a);
     $('a-debt').textContent = won(t.d);
     drawInsight(t);
+    drawBar(t);
     drawList();
     drawMix(t);
     drawHistory();
@@ -94,25 +95,40 @@
     box.innerHTML = parts.length ? `<p class="insight"><b>한 줄 정리</b>${parts.join(' ')}</p>` : '';
   }
 
+  // 12-18 토스처럼 종류별 하얀 카드 + 맨 위 비율 막대
+  const GROUPS = [
+    { t: '입출금·예적금', k: 'asset', c: ['현금·입출금', '예금·적금'], col: '#5BC8C0', bar: '현금·예금' },
+    { t: '주식·투자', k: 'asset', c: ['주식·펀드', '연금'], col: '#4E8EF0', bar: '투자' },
+    { t: '부동산·자동차', k: 'asset', c: ['보증금·부동산', '자동차'], col: '#8E9AAF', bar: '부동산' },
+    { t: '기타 자산', k: 'asset', c: null, col: '#C9B3E6', bar: '기타' },
+    { t: '대출·카드값', k: 'debt', c: null, col: '#F07A7A', bar: '부채' },
+  ];
+  const ICO = { '현금·입출금': '💵', '예금·적금': '🏦', '주식·펀드': '📈', '연금': '🪙', '보증금·부동산': '🏠', '자동차': '🚗', '기타 자산': '💎', '신용대출': '🏦', '주택담보대출': '🏠', '전세대출': '🔑', '카드값': '💳', '기타 대출': '📄' };
+  const inGroup = (g, x) => x.kind === g.k && (g.c ? g.c.includes(x.cat) : !GROUPS.some(o => o !== g && o.k === x.kind && o.c && o.c.includes(x.cat)));
+  const ava = x => { const b = window.donsemBrandIco ? window.donsemBrandIco(x.name, 36) : ''; return `<span class="a-ava${b ? ' br' : ''}">${b || ICO[x.cat] || '💰'}</span>`; };
+  function drawBar(t) {
+    const box = $('a-bar'), chg = $('a-chg');
+    const months = Object.keys(data.history).sort(), prevKey = months.filter(m => m < thisMonth).pop();
+    if (chg) { const p = prevKey && data.history[prevKey], d = p ? t.net - (p.a - p.d) : 0; chg.hidden = !p || !d; chg.className = `a-chg${d < 0 ? ' down' : ''}`; chg.textContent = p && d ? `${d > 0 ? '↗ +' : '↘ -'}${won(Math.abs(d))} · 지난달보다` : ''; }
+    if (!box) return;
+    if (!t.a) { box.innerHTML = ''; return; }
+    const segs = GROUPS.map(g => ({ g, v: data.items.filter(x => inGroup(g, x)).reduce((s, x) => s + x.amt, 0) })).filter(o => o.v > 0);
+    box.innerHTML = `<div class="a-bar">${segs.map(o => `<i style="flex:${o.v};background:${o.g.col}"></i>`).join('')}</div><div class="a-lgd">${segs.map(o => `<div><span><i style="background:${o.g.col}"></i>${o.g.bar}</span><b>${o.g.k === 'debt' ? '-' : ''}${Math.round(o.v / t.a * 100)}%</b></div>`).join('')}</div>`;
+  }
   function drawList() {
     const ul = $('a-items');
     if (!data.items.length) {
       ul.innerHTML = '<li class="empty">통장, 투자, 대출을 하나씩 추가해 보세요. 정확하지 않아도 괜찮아요. 대략적인 금액만 적어도 흐름이 보여요.</li>';
       return;
     }
-    const block = k => {
-      const list = data.items.filter(x => x.kind === k);
+    ul.innerHTML = GROUPS.map(g => {
+      const list = data.items.filter(x => inGroup(g, x));
       if (!list.length) return '';
-      return `<li class="day"><span>${k === 'asset' ? '자산' : '부채'}</span><span>${won(list.reduce((s, x) => s + x.amt, 0))}</span></li>` +
+      return `<li class="a-grp"><div class="a-gh"><b>${g.t}</b><b>${won(list.reduce((s, x) => s + x.amt, 0))}</b></div>` +
         list.map(x => x.id === editing
-          ? `<li class="item editing"><div><b>${esc(x.name)}</b><span>${esc(x.cat)}</span></div>
-              <div class="field mini"><input id="a-edit" inputmode="numeric" value="${x.amt.toLocaleString('ko-KR')}" aria-label="${esc(x.name)} 금액"><span>원</span></div>
-              <button type="button" class="link" data-ok="${esc(x.id)}">저장</button></li>`
-          : `<li class="item"><div><b>${esc(x.name)}</b><span>${esc(x.cat)}</span></div>
-              <button type="button" class="amt-btn ${x.kind}" data-edit="${esc(x.id)}" aria-label="${esc(x.name)} 금액 고치기">${x.kind === 'debt' ? '-' : ''}${won(x.amt)}</button>
-              <button type="button" class="del" data-id="${esc(x.id)}" aria-label="${esc(x.name)} 지우기">×</button></li>`).join('');
-    };
-    ul.innerHTML = block('asset') + block('debt');
+          ? `<div class="a-r editing">${ava(x)}<span class="a-n"><b>${esc(x.name)}</b></span><div class="field mini"><input id="a-edit" inputmode="numeric" value="${x.amt.toLocaleString('ko-KR')}" aria-label="${esc(x.name)} 금액"><span>원</span></div><button type="button" class="link" data-ok="${esc(x.id)}">저장</button></div>`
+          : `<div class="a-r">${ava(x)}<span class="a-n"><b>${esc(x.name)}</b>${x.name !== x.cat ? `<small>${esc(x.cat)}</small>` : ''}</span><button type="button" class="a-amt" data-edit="${esc(x.id)}" aria-label="${esc(x.name)} 금액 고치기">${won(x.amt)}</button><button type="button" class="a-del" data-id="${esc(x.id)}" aria-label="${esc(x.name)} 지우기">×</button></div>`).join('') + '</li>';
+    }).join('');
     const ed = $('a-edit');
     if (ed) {
       ed.focus(); ed.select();
