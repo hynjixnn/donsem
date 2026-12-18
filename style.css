@@ -6886,3 +6886,14 @@ html.fd-open .fab-add { visibility: hidden; }
   :root[data-theme="auto"] .cal-grid .cal-fx:not(.fxc) { background: #A1A1A8; color: #16141A; }
   :root[data-theme="auto"] .cal-grid .cal-fx.paid.inc { background: #C3A8E6; color: #16141A; }
 }
+/* 12-18 제목을 누르면 달 줄이 접혔다 펼쳐져요 (구글 캘린더처럼) */
+.cal-head2 button.cal-title { border: 0; background: none; color: var(--text); font-family: inherit; }
+.cal-head2 .cal-title svg { transition: transform .25s ease; }
+.cal-head2 .cal-title[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cal-mwrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease; }
+.cal-mwrap > div { overflow: hidden; min-height: 0; }
+.cal-mwrap.open { grid-template-rows: 1fr; }
+.cal-mwrap .cal-months { opacity: 0; transform: translateY(-6px); transition: opacity .2s ease, transform .28s ease; }
+.cal-mwrap.open .cal-months { opacity: 1; transform: none; }
+.cal-head2 button.cal-title { white-space: nowrap; flex: none; }
+.cal-head2 button.cal-title svg { flex: none; }
