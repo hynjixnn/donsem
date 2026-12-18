@@ -6875,3 +6875,14 @@ html.fd-open .fab-add { visibility: hidden; }
   :root[data-theme="auto"] .cal-grid .cal-plan.pc-g26, :root[data-theme="auto"] .cal-grid .cal-fx.pc-g26 { color: #fff; }
   :root[data-theme="auto"] .cal-grid .cal-plan.task:not(.done) { background: #8FD3AE; color: #16141A; }
 }
+/* 다크 모드: 돈 일정·고정지출·기록 칩도 채운 바탕 + 검은 글씨 */
+:root[data-theme="dark"] .cal-grid .cal-mc { background: #8cc4ff; color: #16141A; }
+:root[data-theme="dark"] .cal-grid .cal-mc.tax { background: #ffb36b; } :root[data-theme="dark"] .cal-grid .cal-mc.pay { background: #5fd97f; } :root[data-theme="dark"] .cal-grid .cal-mc.aid { background: #d39bf0; } :root[data-theme="dark"] .cal-grid .cal-mc.shop { background: #ff8fab; } :root[data-theme="dark"] .cal-grid .cal-mc.rate { background: #6fd6e8; }
+:root[data-theme="dark"] .cal-grid .cal-fx:not(.fxc) { background: #A1A1A8; color: #16141A; }
+:root[data-theme="dark"] .cal-grid .cal-fx.paid.inc { background: #C3A8E6; color: #16141A; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .cal-grid .cal-mc { background: #8cc4ff; color: #16141A; }
+  :root[data-theme="auto"] .cal-grid .cal-mc.tax { background: #ffb36b; } :root[data-theme="auto"] .cal-grid .cal-mc.pay { background: #5fd97f; } :root[data-theme="auto"] .cal-grid .cal-mc.aid { background: #d39bf0; } :root[data-theme="auto"] .cal-grid .cal-mc.shop { background: #ff8fab; } :root[data-theme="auto"] .cal-grid .cal-mc.rate { background: #6fd6e8; }
+  :root[data-theme="auto"] .cal-grid .cal-fx:not(.fxc) { background: #A1A1A8; color: #16141A; }
+  :root[data-theme="auto"] .cal-grid .cal-fx.paid.inc { background: #C3A8E6; color: #16141A; }
+}
