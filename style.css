@@ -671,7 +671,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .cal-week span:first-child, .cal-day.sun:not(.today) .cal-n { color: #ff3b30; }
 .cal-week span:last-child, .cal-day.sat:not(.today) .cal-n { color: #007aff; }
 :root[data-theme="dark"] .cal-week span:first-child, :root[data-theme="dark"] .cal-day.sun:not(.today) .cal-n { color: #ff6961; }
-:root[data-theme="dark"] .cal-week span:last-child, :root[data-theme="dark"] .cal-day.sat:not(.today) .cal-n { color: #A07ADB; }
+:root[data-theme="dark"] .cal-week span:last-child, :root[data-theme="dark"] .cal-day.sat:not(.today) .cal-n { color: #4A9DFF; }
 .cal-day.out { opacity: .38; }
 .cal-head { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0 8px; }
 .cal-head > button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--field); color: var(--text); font: inherit; font-size: 19px; cursor: pointer; }
