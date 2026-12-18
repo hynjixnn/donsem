@@ -111,6 +111,7 @@
     drawWrap(list, y, m, sumOut);
     drawRank();
     drawLedger();
+    drawAnalAsset();
   }
 
   // ── 12-18 가계부 탭 (토스 소비 화면처럼): 월 · 연 보기, 초록 막대, 앱 아이콘 내역 ──
@@ -182,6 +183,51 @@
       if (e.target.closest('#lg-add')) { const f = document.querySelector('.fab-add'); if (f) f.click(); }
     }, true);
   })();
+
+  // ── 12-18 분석 탭 맨 위: 토스 자산 분석처럼 (순자산 6달 막대 · 포트폴리오 비율 · 또래 비교 · 변동 요인 · 건강 점수) ──
+  let anAge = (() => { try { return localStorage.getItem('donsem:age-grp') || ''; } catch (e) { return ''; } })();
+  function drawAnalAsset() {
+    const el = $('an-asset'); if (!el) return;
+    let a = null; try { a = JSON.parse(localStorage.getItem('donsem:assets')); } catch (e) { a = null; }
+    const items = a && Array.isArray(a.items) ? a.items : [];
+    if (!items.length) { el.innerHTML = `<p class="lab">이번 달 순자산</p><div class="an-card an-empty"><b>자산을 적으면 분석해 드려요</b><p>통장·투자·대출 금액을 자산 탭에 적으면 순자산 흐름과 비율, 또래 비교를 보여 드려요.</p><a href="#assets" class="an-go">자산 적으러 가기 ›</a></div>`; return; }
+    const sum = f => items.filter(f).reduce((s, x) => s + (Number(x.amt) || 0), 0), A = x => x.kind !== 'debt';
+    const as = sum(A), de = sum(x => x.kind === 'debt'), net = as - de;
+    const cash = sum(x => A(x) && ['현금·입출금', '예금·적금'].includes(x.cat)), inv = sum(x => A(x) && ['주식·펀드', '연금'].includes(x.cat)), real = sum(x => A(x) && ['보증금·부동산', '자동차'].includes(x.cat)), etc = as - cash - inv - real;
+    const h = a.history && typeof a.history === 'object' ? { ...a.history } : {}, nowK = iso(today).slice(0, 7);
+    h[nowK] = { a: as, d: de };
+    const ks = Object.keys(h).sort(), netAt = k => { const p = ks.filter(x => x <= k).pop(); return p ? (h[p].a || 0) - (h[p].d || 0) : null; };
+    const slots = []; for (let i = 5; i >= 0; i--) { const t = new Date(today.getFullYear(), today.getMonth() - i, 1), k = iso(t).slice(0, 7); slots.push({ k, m: t.getMonth() + 1, v: netAt(k) }); }
+    const first = slots.find(x => x.v !== null), grow = first && first.k !== nowK ? net - first.v : null;
+    const mx = Math.max(1, ...slots.map(x => Math.abs(x.v || 0)));
+    const sh = v => v === null ? '' : (v < 0 ? '-' : '') + (Math.abs(v) >= 1e8 ? `${(Math.abs(v) / 1e8).toFixed(1).replace(/\.0$/, '')}억` : `${Math.round(Math.abs(v) / 1e4).toLocaleString('ko-KR')}만`);
+    const bars = `<div class="an-nb">${slots.map((x, i) => `<div class="${i === 5 ? 'on' : ''}"><small>${sh(x.v)}</small><i style="height:${x.v ? Math.max(3, Math.round(Math.abs(x.v) / mx * 82)) : 1}%"></i><span>${x.m}월</span></div>`).join('')}</div>`;
+    const segs = [['투자', inv, '#1FB57A'], ['부동산', real, '#4E8EF0'], ['예적금', cash, '#F5C342'], ['기타', etc, '#C9B3E6'], ['대출', de, '#F07A7A']].filter(x => x[1] > 0);
+    const pct = v => as ? Math.round(v / as * 100) : 0;
+    const port = as ? `<div class="an-card"><b class="an-t">자산 포트폴리오 비율</b><div class="an-bar">${segs.map(x => `<i style="flex:${x[1]};background:${x[2]}"></i>`).join('')}</div><div class="an-lgd">${segs.map(x => `<div><span><i style="background:${x[2]}"></i>${x[0]}</span><b>${x[0] === '대출' ? '-' : ''}${pct(x[1])}%</b></div>`).join('')}</div></div>` : '';
+    // 또래 비교: 순위는 전체 가구 기준 (나이별 순위 통계는 없어서 나이별 평균과 견줘요)
+    const top = typeof assetTop === 'function' ? assetTop(Math.max(0, net)) : null, AG = typeof NET_AGE === 'object' ? NET_AGE : null, ag = AG && AG[anAge];
+    const avgDiff = ag ? net - ag[1] * 1e4 : 0;
+    const peer = top === null ? '' : `<a class="an-card an-peer" href="/asset-rank/"><span class="an-e">${top <= 30 ? '🎉' : '📊'}</span><p>우리나라 가구 중 상위 <em>${typeof topText === 'function' ? topText(top) : Math.round(top) + '%'}</em> 자산이에요<small>${ag ? `${ag[0]} 가구 평균보다 ${typeof korean === 'function' && Math.abs(avgDiff) >= 1e4 ? korean(Math.abs(avgDiff)) : won(Math.abs(avgDiff))} ${avgDiff >= 0 ? '많아요' : '적어요'}` : '아래에서 나이를 고르면 또래 평균과 견줘 드려요'}</small></p><i>›</i></a>
+      ${AG ? `<div class="an-age" role="group" aria-label="내 나이">${Object.entries(AG).map(([k, v]) => `<button type="button" data-anage="${k}"${k === anAge ? ' class="on"' : ''}>${v[0]}</button>`).join('')}</div>` : ''}`;
+    const big = [['현금성 자산', cash], ['투자 자산', inv], ['기타', real + etc]], mxi = big.reduce((m, x, i) => (x[1] > big[m][1] ? i : m), 0);
+    const comp = as ? `<div class="an-card"><b class="an-t">자산 구성 분석</b><div class="an-chips">${big.map((x, i) => `<span${i === mxi ? ' class="on"' : ''}>${x[0]} ${pct(x[1])}%</span>`).join('')}</div></div>` : '';
+    // 이번 달 변동 요인
+    const prevK = Object.keys(a.history || {}).filter(k => k < nowK).sort().pop(), p = prevK && a.history[prevK];
+    const [y, m] = nowK.split('-').map(Number), mon = data.entries.filter(e => e.date.startsWith(nowK));
+    const left = mon.filter(e => e.type === 'in').reduce((s, e) => s + e.amt, 0) - mon.filter(e => e.type === 'out').reduce((s, e) => s + e.amt, 0) - fixedPaid(y, m);
+    const row = (t, v, good) => `<div class="an-fr"><span>${t}</span><b class="${v > 0 && good ? 'up' : ''}">${v > 0 ? '+' : v < 0 ? '-' : ''}${won(Math.abs(v))}${v > 0 && good ? ' ↑' : ''}</b></div>`;
+    const fac = `<div class="an-card"><b class="an-t">이번 달 자산 변동 요인</b>${p ? row(`자산 변화 (${Number(prevK.slice(5))}월보다)`, as - (p.a || 0), true) + row('부채 변화', -(de - (p.d || 0)), true).replace('부채 변화</span>', '부채 줄어든 금액</span>') : '<p class="an-note">다음 달에 잔액을 고치면 지난달과 비교해 드려요.</p>'}${mon.length ? row('가계부 남은 돈 (수입 − 지출)', left, true) : ''}</div>`;
+    // 자산 건강 점수 (비상금 40 · 부채 비율 30 · 투자 비율 30)
+    const from = iso(new Date(today.getFullYear(), today.getMonth() - 3, 1)), to = iso(new Date(today.getFullYear(), today.getMonth(), 0));
+    const spent = data.entries.filter(e => e.type === 'out' && e.date >= from && e.date <= to).reduce((s, e) => s + e.amt, 0) / 3, em = spent ? cash / spent : null;
+    const dr = as ? de / as : 1, ir = as ? inv / as : 0;
+    const sc = Math.round((em === null ? 20 : 40 * Math.min(em / 6, 1)) + 30 * (1 - Math.min(dr / 0.6, 1)) + 30 * Math.min(ir / 0.3, 1));
+    const health = `<div class="an-card an-score"><div class="an-ring" style="--p:${sc}"></div><div><b>자산 건강 점수 ${sc}점 · ${sc >= 80 ? '좋아요' : sc >= 60 ? '괜찮아요' : '점검이 필요해요'}</b><small>${em === null ? '비상금 계산 전' : `비상금 ${em >= 24 ? '24개월+' : em.toFixed(1) + '개월'}`} · 부채 비율 ${Math.round(dr * 100)}% · 투자 ${Math.round(ir * 100)}%</small></div></div>`;
+    el.innerHTML = `<p class="lab">이번 달 순자산</p><p class="an-big">${net < 0 ? '-' : ''}${won(Math.abs(net))}</p>${grow ? `<p class="an-sub">지난 ${6 - slots.indexOf(first)}개월간 <em class="${grow > 0 ? '' : 'dn'}">${grow > 0 ? '+' : '-'}${won(Math.abs(grow))}</em> ${grow > 0 ? '늘었어요' : '줄었어요'}</p>` : '<p class="an-sub">매달 자산 잔액을 고치면 흐름이 쌓여요</p>'}${bars}${port}${peer}${comp}${fac}${health}`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-anage]'); if (!b) return; anAge = b.dataset.anage === anAge ? '' : b.dataset.anage; try { localStorage.setItem('donsem:age-grp', anAge); } catch (err) { /* 괜찮아요 */ } drawAnalAsset(); });
+  window.addEventListener('donsem:data', () => drawAnalAsset());
   // 내 자산 흐름 (뱅크샐러드 위젯처럼): 순자산 추이 · 자산 순위 · 투자 비율 · 비상금
   function drawRank() {
     const el = $('a-flow');

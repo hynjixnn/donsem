@@ -6979,3 +6979,48 @@ ul.a-groups { margin: 12px 0 0; padding: 0; list-style: none; }
 .a-mixbar:not(:empty), .a-grp { background: var(--field); }
 .a-ava { background: rgba(120, 120, 128, .1); }
 .a-chg { width: max-content; max-width: 100%; }
+
+/* 12-18 분석 탭: 토스 자산 분석 느낌 */
+#an-asset .lab { margin: 4px 4px 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.an-big { margin: 6px 4px 0; font-size: 30px; font-weight: 800; letter-spacing: -.6px; color: var(--text); }
+.an-sub { margin: 6px 4px 0; font-size: 14px; color: var(--muted); }
+.an-sub em { font-style: normal; font-weight: 700; color: #1F9D55; } .an-sub em.dn { color: var(--text); }
+.an-nb { display: flex; align-items: flex-end; gap: 10px; height: 180px; margin: 22px 4px 6px; }
+.an-nb > div { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+.an-nb i { width: 100%; max-width: 44px; border-radius: 8px 8px 3px 3px; background: #BFE8CD; }
+.an-nb small { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.an-nb span { font-size: 12px; color: var(--muted); }
+.an-nb .on i { background: #34C759; } .an-nb .on span { color: #1F9D55; font-weight: 800; } .an-nb .on small { color: var(--text); font-weight: 800; }
+[data-theme="dark"] .an-nb i { background: #2C5A3C; } [data-theme="dark"] .an-nb .on i { background: #34C759; }
+.an-card { display: block; margin-top: 12px; padding: 18px; border-radius: 22px; background: var(--field); color: var(--text); text-decoration: none; }
+.an-t { display: block; font-size: 16px; font-weight: 800; }
+.an-bar { display: flex; gap: 3px; height: 12px; margin-top: 14px; border-radius: 9px; overflow: hidden; }
+.an-bar i { display: block; height: 100%; border-radius: 3px; }
+.an-lgd { display: flex; justify-content: space-between; gap: 6px; margin-top: 12px; }
+.an-lgd span { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.an-lgd span i { width: 8px; height: 8px; border-radius: 50%; }
+.an-lgd b { display: block; margin-top: 3px; font-size: 15px; }
+.an-peer { display: flex; align-items: center; gap: 12px; }
+.an-e { font-size: 28px; }
+.an-peer p { flex: 1; margin: 0; font-size: 16px; font-weight: 800; }
+.an-peer p em { font-style: normal; color: #1F9D55; }
+.an-peer p small { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.an-peer > i { font-style: normal; font-size: 20px; color: var(--muted); }
+.an-age { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 2px 0; }
+.an-age button { padding: 6px 11px; border: 0; border-radius: 999px; background: var(--field); color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.an-age button.on { background: #16141A; color: #fff; }
+[data-theme="dark"] .an-age button.on { background: #fff; color: #16141A; }
+.an-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.an-chips span { padding: 7px 11px; border-radius: 999px; background: rgba(120, 120, 128, .1); font-size: 13px; font-weight: 600; }
+.an-chips span.on { background: #E3EEFF; color: #2E6BE6; }
+.an-fr { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 15px; }
+.an-fr span { color: var(--muted); } .an-fr b { font-weight: 700; white-space: nowrap; } .an-fr b.up { color: #1F9D55; }
+.an-note { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); }
+.an-score { display: flex; align-items: center; gap: 14px; }
+.an-ring { flex: none; width: 64px; height: 64px; border-radius: 50%; background: conic-gradient(#34C759 calc(var(--p) * 1%), rgba(120, 120, 128, .15) 0); display: grid; place-items: center; }
+.an-ring::after { content: ''; width: 44px; height: 44px; border-radius: 50%; background: var(--field); }
+.an-score b { font-size: 16px; } .an-score small { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.an-empty b { font-size: 16px; } .an-empty p { margin: 6px 0 12px; font-size: 14px; color: var(--muted); }
+.an-go { font-weight: 700; color: #7040A1; text-decoration: none; }
+#anal.an-spend .an-h { margin: 4px 4px 0; font-size: 20px; font-weight: 800; }
+#anal.an-spend .an-sub { margin-bottom: 10px; }
