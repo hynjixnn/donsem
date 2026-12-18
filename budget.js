@@ -656,6 +656,7 @@
   // ── 달력 ──
   const short = n => n < 1e4 ? n.toLocaleString('ko-KR') : (n < 1e5 ? Math.round(n / 1e3) / 10 : Math.round(n / 1e4)).toLocaleString('ko-KR') + '만';
   // 지난달 같은 날까지 쓴 돈과 비교해서, 소비 습관이 유지되는지 한 줄로 알려 줘요
+  const TK_ICO = '<svg class="tk-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.6 2.6 5-5"/></svg>';
   function monthChips(y, m) {
     let h = '';
     for (let k = -2; k <= 9; k++) { const d = new Date(y, m - 1 + k, 1), yy = d.getFullYear(), mm = d.getMonth() + 1, ym = iso(d).slice(0, 7);
@@ -799,28 +800,30 @@
   };
   const closePe = () => { if (!peEl) return; peEl.classList.remove('show'); document.documentElement.classList.remove('qa-open'); setTimeout(() => { peEl.hidden = true; }, 220); peCur = null; };
   const swHTML = (id, on, label) => `<label class="pe-sw"><input type="checkbox" id="${id}"${on ? ' checked' : ''} aria-label="${label}"><i></i></label>`;
-  function openPlanEd(id) {
+  function openPlanEd(id, kind) {
     peMode = 'plan';
     const src = id && plans.find(p => p.id === id);
-    peCur = src ? JSON.parse(JSON.stringify(src)) : { id: '', s: selDay || iso(today), e: selDay || iso(today), t: '', c: pColor || 'pink', allDay: true, st: '09:00', et: '10:00', rep: 'none', place: '', memo: '', files: [], alarm: 'none', done: false, dday: false };
+    peCur = src ? JSON.parse(JSON.stringify(src)) : { id: '', s: selDay || iso(today), e: selDay || iso(today), t: '', c: pColor || 'pink', allDay: true, st: '09:00', et: '10:00', rep: 'none', place: '', memo: '', files: [], alarm: 'none', done: false, dday: false, kind: kind === 'task' ? 'task' : undefined };
     const p = peCur; if (p.allDay === undefined) p.allDay = true; p.files = p.files || [];
-    showPe(`<div class="pe-top"><button type="button" class="pe-ib" data-pex aria-label="닫기">✕</button><b id="pe-h">${src ? '일정' : '새 일정'}</b><button type="button" class="pe-ib ok" data-pesave aria-label="저장">✓</button></div>
-      <div class="pe-body">
-        <div class="pe-name"><i class="pe-dot pc-${p.c}"></i><input id="pe-t" maxlength="30" placeholder="일정 이름 (예: 제주도 여행)" value="${esc(p.t)}" autocomplete="off" enterkeyhint="done"></div>
+    const tk = p.kind === 'task';
+    showPe(`<div class="pe-top"><button type="button" class="pe-ib" data-pex aria-label="닫기">✕</button><b id="pe-h">${src ? (tk ? '할 일' : '일정') : (tk ? '새 할 일' : '새 일정')}</b><button type="button" class="pe-ib ok" data-pesave aria-label="저장">✓</button></div>
+      <div class="pe-body${tk ? ' is-task' : ''}">
+        <div class="pe-name"><i class="pe-dot pc-${p.c}"></i><input id="pe-t" maxlength="30" placeholder="${tk ? '할 일 (예: 동생 픽업)' : '일정 이름 (예: 제주도 여행)'}" value="${esc(p.t)}" autocomplete="off" enterkeyhint="done"></div>
+        <div class="pe-kind" role="group" aria-label="일정 또는 할 일"><button type="button" data-pekind="plan"${tk ? '' : ' class="on"'}>일정</button><button type="button" data-pekind="task"${tk ? ' class="on"' : ''}>할 일</button></div>
         <div class="pe-line"><span class="pe-ico">${PI.clock}</span><b>종일</b>${swHTML('pe-all', p.allDay !== false, '종일')}</div>
         <div class="pe-when"><label><input type="date" id="pe-s" value="${p.s}"><input type="time" id="pe-st" value="${p.st || '09:00'}"${p.allDay !== false ? ' hidden' : ''}></label><span class="pe-arr">›</span><label><input type="date" id="pe-e" value="${p.e || p.s}"><input type="time" id="pe-et" value="${p.et || '10:00'}"${p.allDay !== false ? ' hidden' : ''}></label></div>
         <label class="pe-line"><span class="pe-ico">${PI.rep}</span><b>반복</b><select id="pe-rep">${Object.entries(PL_REP).map(([k, v]) => `<option value="${k}"${p.rep === k ? ' selected' : ''}>${v}</option>`).join('')}</select><span class="pe-chev">›</span></label>
-        <label class="pe-line"><span class="pe-ico">${PI.pin}</span><input id="pe-place" maxlength="40" placeholder="장소" value="${esc(p.place || '')}" autocomplete="off"></label>
+        <label class="pe-line pe-nt"><span class="pe-ico">${PI.pin}</span><input id="pe-place" maxlength="40" placeholder="장소" value="${esc(p.place || '')}" autocomplete="off"></label>
         <label class="pe-line top"><span class="pe-ico">${PI.note}</span><textarea id="pe-memo" rows="2" maxlength="500" placeholder="설명">${esc(p.memo || '')}</textarea></label>
-        <div class="pe-line"><span class="pe-ico">${PI.clip}</span><b>파일</b><label class="pe-add">＋ 사진 넣기<input type="file" id="pe-file" accept="image/*" multiple hidden></label></div>
-        <div class="pe-files" id="pe-files">${peFilesHTML()}</div>
+        <div class="pe-line pe-nt"><span class="pe-ico">${PI.clip}</span><b>파일</b><label class="pe-add">＋ 사진 넣기<input type="file" id="pe-file" accept="image/*" multiple hidden></label></div>
+        <div class="pe-files pe-nt" id="pe-files">${peFilesHTML()}</div>
         <label class="pe-line"><span class="pe-ico">${PI.bell}</span><b>알림</b><select id="pe-alarm">${Object.entries(PALARM).map(([k, v]) => `<option value="${k}"${(p.alarm || 'none') === k ? ' selected' : ''}>${v}</option>`).join('')}</select><span class="pe-chev">›</span></label>
         <p class="pe-hint" id="pe-ahint"${!p.alarm || p.alarm === 'none' ? ' hidden' : ''}>돈셈을 켜 두거나 열면 알려 드려요. 휴대폰 알림을 허락하면 알림으로도 와요.</p>
-        <button type="button" class="pe-line pe-cline" data-pecol aria-expanded="false"><span class="pe-ico">${PI.pal}</span><b>색</b><i class="pe-dot pc-${p.c}"></i><span class="pe-chev">›</span></button>
+        <button type="button" class="pe-line pe-cline pe-nt" data-pecol aria-expanded="false"><span class="pe-ico">${PI.pal}</span><b>색</b><i class="pe-dot pc-${p.c}"></i><span class="pe-chev">›</span></button>
         ${palHTML(p.c)}
-        <div class="pe-line"><span class="pe-ico">${PI.done}</span><b>완료</b>${swHTML('pe-done', p.done, '완료')}</div>
-        <div class="pe-line"><span class="pe-ico">${PI.dday}</span><b>D-day 보기</b><small>달력 위에 남은 날을 보여 줘요</small>${swHTML('pe-dday', p.dday, 'D-day 보기')}</div>
-        <div class="pe-foot">${src ? `<button type="button" class="pe-fb" data-peics>${PI.cal}휴대폰 달력에 넣기</button><button type="button" class="pe-fb del" data-pedel>${PI.trash}지우기</button>` : ''}</div>
+        <div class="pe-line pe-nt"><span class="pe-ico">${PI.done}</span><b>완료</b>${swHTML('pe-done', p.done, '완료')}</div>
+        <div class="pe-line pe-nt"><span class="pe-ico">${PI.dday}</span><b>D-day 보기</b><small>달력 위에 남은 날을 보여 줘요</small>${swHTML('pe-dday', p.dday, 'D-day 보기')}</div>
+        ${src && tk ? `<button type="button" class="pe-tdone${p.done ? ' undo' : ''}" data-petdone>${p.done ? '안 한 걸로 되돌리기' : '완료로 표시'}</button>` : ''}<div class="pe-foot">${src ? `<button type="button" class="pe-fb" data-peics>${PI.cal}휴대폰 달력에 넣기</button><button type="button" class="pe-fb del" data-pedel>${PI.trash}지우기</button>` : ''}</div>
       </div>`);
     if (!src) setTimeout(() => { const t = $('pe-t'); if (t) t.focus(); }, 250);
   }
@@ -835,9 +838,10 @@
   }
   function savePlanEd() {
     const p = readPlanForm();
-    if (!p.t) { toast('일정 이름을 적어 주세요.'); $('pe-t').focus(); return; }
+    if (!p.t) { toast(p.kind === 'task' ? '할 일을 적어 주세요.' : '일정 이름을 적어 주세요.'); $('pe-t').focus(); return; }
+    if (p.kind !== 'task') delete p.kind;
     if (!p.id) { p.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); plans.push(p); } else plans = plans.map(x => x.id === p.id ? p : x);
-    pColor = p.c; savePlans(); closePe(); render(); toast(`「${p.t}」 일정을 저장했어요.`);
+    if (p.kind !== 'task') pColor = p.c; savePlans(); closePe(); render(); toast(`「${p.t}」 ${p.kind === 'task' ? '할 일' : '일정'}을 저장했어요.`);
   }
   // ── 지출·수입 기록 고치기 ──
   function openRecEd(id) {
@@ -872,7 +876,9 @@
     if (save()) { closePe(); render(); toast('기록을 고쳤어요.'); }
   }
   function onPe(e) {
-    const b = e.target.closest('[data-pex],[data-pesave],[data-pedel],[data-peics],[data-pec],[data-pefx],[data-pet],[data-pecat],[data-pecol],[data-pepay]'); if (!b) return;
+    const b = e.target.closest('[data-pekind],[data-petdone],[data-pex],[data-pesave],[data-pedel],[data-peics],[data-pec],[data-pefx],[data-pet],[data-pecat],[data-pecol],[data-pepay]'); if (!b) return;
+    if (b.dataset.pekind) { peCur.kind = b.dataset.pekind === 'task' ? 'task' : undefined; const tk = !!peCur.kind; peEl.querySelectorAll('[data-pekind]').forEach(x => x.classList.toggle('on', x === b)); peEl.querySelector('.pe-body').classList.toggle('is-task', tk); const h = $('pe-h'); if (h) h.textContent = (h.textContent.startsWith('새') ? '새 ' : '') + (tk ? '할 일' : '일정'); $('pe-t').placeholder = tk ? '할 일 (예: 동생 픽업)' : '일정 이름 (예: 제주도 여행)'; return; }
+    if (b.hasAttribute('data-petdone')) { const p = readPlanForm(); p.done = !p.done; plans = plans.map(x => x.id === p.id ? p : x); savePlans(); closePe(); render(); toast(p.done ? `「${p.t}」 완료!` : `「${p.t}」을 안 한 걸로 되돌렸어요.`); return; }
     if (b.hasAttribute('data-pecol')) { const pal = $('pe-pal'); pal.hidden = !pal.hidden; b.setAttribute('aria-expanded', String(!pal.hidden)); if (!pal.hidden) pal.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if (b.hasAttribute('data-pepay')) { peCur.pay = b.dataset.pepay; $('pe-pays').innerHTML = pePaysHTML(); return; }
     if (b.hasAttribute('data-pex')) closePe();
@@ -960,9 +966,9 @@
       const chips = ps.map(p => { const st = p.s === key || dow === 0, en = (p.e || p.s) === key || dow === 6;
         // 여러 날 일정은 이름이 이번 주 끝(또는 일정 끝)까지 이어지게 폭을 넓혀요
         const span = st ? Math.min(Math.round((new Date((p.e || p.s) + 'T00:00:00') - dt) / 864e5), 6 - dow) + 1 : 1;
-        return `<span class="cal-plan pc-${p.c}${p.done ? ' done' : ''}${st ? ' st' : ''}${en ? ' en' : ''}${span > 1 ? ' long' : ''}"${span > 1 ? ` style="--span:${span}"` : ''}>${st ? esc(p.t) : '&nbsp;'}</span>`; });
+        return `<span class="cal-plan ${p.kind === 'task' ? 'task' : 'pc-' + p.c}${p.done ? ' done' : ''}${st ? ' st' : ''}${en ? ' en' : ''}${span > 1 ? ' long' : ''}"${span > 1 ? ` style="--span:${span}"` : ''}>${st ? (p.kind === 'task' ? TK_ICO : '') + esc(p.t) : '&nbsp;'}</span>`; });
       cells += `<button type="button"${hv ? ` style="--heat:${hv.toFixed(2)}"` : ''} class="cal-day${hv ? ' hot' : ''}${hol ? ' hol' : ''}${own ? '' : ' out'}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}${key === iso(today) ? ' today' : ''}${key === selDay ? ' sel' : ''}" data-day="${key}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일${hol ? ' ' + hol : ''}${ps.length ? ' 일정 ' + ps.map(p => p.t).join(', ') : ''}${fs.length ? ' 고정지출 ' + fs.map(x => `${x.name || x.cat} ${won(Number(x.amt))}`).join(', ') : ''}${ms.length ? ' 돈 일정 ' + ms.map(e => e.t).join(', ') : ''}${t && t.out ? ` 지출 ${won(t.out)}` : ''}${t && t.in ? ` 수입 ${won(t.in)}` : ''}">
-        <span class="cal-n">${dt.getDate()}</span>${hol ? `<span class="cal-hol">${hol}</span>` : wkHol ? '<span class="cal-hol" aria-hidden="true">&nbsp;</span>' : ''}${calTags([...chips, ...(key === payKey ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key).map(e => `<span class="cal-fx paid${e.type === 'in' ? ' inc' : ''}">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
+        <span class="cal-n">${dt.getDate()}</span>${hol ? `<span class="cal-hol">${hol}</span>` : wkHol ? '<span class="cal-hol" aria-hidden="true">&nbsp;</span>' : ''}${calTags([...chips, ...(key === payKey ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx${x.c ? ' fxc pc-' + esc(x.c) : ''}">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key).map(e => `<span class="cal-fx paid${e.type === 'in' ? ' inc' : ''}">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
     }
     const nowYm = iso(today).slice(0, 7);
     // 토스처럼 달력 위에 이달 지출·수입 합계
@@ -983,8 +989,7 @@
   (() => {
     const L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     const IT = [['plan', '일정', '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13.5v4M10 15.5h4"/>'],
-      ['fixed', '고정지출', '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>'],
-      ['in', '들어온 돈', '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M12 12.5v4.5M10 15l2 2 2-2"/>'],
+      ['task', '할 일', '<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.5 2.5 4.9-5"/>'],
       ['out', '쓴 돈 적기', '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="m14.5 5.5 3 3"/>']];
     let dial = null, pass = false;
     const onCal = () => { const t = document.querySelector('[data-ptabs] a.on'); return !t || t.dataset.t === 'cal'; };
@@ -998,6 +1003,7 @@
         document.body.append(dial);
         dial.addEventListener('click', e => { const b = e.target.closest('[data-fd]'); if (!b) return; const k = b.dataset.fd; close();
           if (k === 'plan') openPlanEd();
+          else if (k === 'task') openPlanEd(null, 'task');
           else if (k === 'out') real();
           else if (k === 'in') real(() => { const d = document.querySelector('.qa [data-mode="direct"]'); if (d) d.click(); const v = document.querySelector('.qa .qa-type [data-v="in"]'); if (v) v.click(); });
           else if (k === 'fixed') { const t = document.querySelector('[data-ptabs] a[data-t="fixed"]'); if (t) t.click(); setTimeout(() => { const q = $('f-quick'); if (q) { q.scrollIntoView({ block: 'center', behavior: 'smooth' }); q.focus(); } }, 150); } });
@@ -1007,6 +1013,13 @@
     };
     document.addEventListener('click', e => { if (pass || !e.target.closest('.fab-add') || !onCal()) return; e.preventDefault(); e.stopImmediatePropagation(); open(); }, true);
   })();
+  // 고정지출 색 고르기: 일정과 같은 42색 목록 (fixed.js가 불러요)
+  window.donsemColorPick = (cur, name, done) => {
+    peMode = 'color';
+    showPe(`<div class="pe-top"><button type="button" class="pe-ib" data-pex aria-label="닫기">‹</button><b id="pe-h">${esc(name)} 색</b><span class="pe-ib"></span></div><div class="pe-body">${palHTML(cur).replace(' hidden role', ' role')}<button type="button" class="pe-nocol" data-pec="">색 없이 (회색)</button></div>`);
+    const pal = peEl.querySelector('.pe-body'); const on = pal.querySelector('.on'); if (on) setTimeout(() => on.scrollIntoView({ block: 'center' }), 60);
+    pal.addEventListener('click', e => { const b = e.target.closest('[data-pec]'); if (!b) return; e.stopPropagation(); closePe(); done(b.dataset.pec); render(); });
+  };
   const calBoxes = ['b-cal', 'b-cal-mid', 'b-cal-more'].map($);
   calBoxes.forEach(box => {
     box.addEventListener('change', e => { if (e.target.id === 'b-jump' && /^\d{4}-\d{2}$/.test(e.target.value)) goMonth(e.target.value); });

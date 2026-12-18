@@ -181,6 +181,7 @@
               <div class="field mini"><input id="f-edit" inputmode="numeric" value="${x.amt.toLocaleString('ko-KR')}" aria-label="${esc(x.name)} 금액"><span>원</span></div>
               <button type="button" class="link" data-ok="${esc(x.id)}">저장</button></li>`
           : `<li class="item">${window.donsemBrandIco ? window.donsemBrandIco(x.name, 32) : ''}<div><b>${esc(x.name)}</b><span>${when}</span></div>
+              ${window.donsemColorPick ? `<button type="button" class="fx-col" data-col="${esc(x.id)}" aria-label="${esc(x.name)} 달력 색 고르기"><i class="${x.c ? 'pc-' + esc(x.c) : ''}"></i></button>` : ''}
               <button type="button" class="amt-btn" data-edit="${esc(x.id)}" aria-label="${esc(x.name)} 금액 고치기">${won(x.amt)}</button>
               <button type="button" class="del" data-id="${esc(x.id)}" aria-label="${esc(x.name)} 지우기">×</button></li>`;
       }).join('')).join('');
@@ -238,6 +239,8 @@
   }
   $('f-items').addEventListener('click', e => {
     const d = e.target.dataset || {};
+    const cb = e.target.closest('[data-col]');
+    if (cb) { const it = data.items.find(x => x.id === cb.dataset.col); if (it) window.donsemColorPick(it.c || '', it.name, c => { if (c) it.c = c; else delete it.c; save(); render(); toast(c ? `${it.name} 달력 색을 바꿨어요.` : `${it.name} 색을 뺐어요.`); }); return; }
     if (d.edit) { editing = d.edit; render(); }
     else if (d.ok) commitEdit();
     else if (d.id) {
