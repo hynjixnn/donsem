@@ -7080,3 +7080,6 @@ ul.a-groups { margin: 12px 0 0; padding: 0; list-style: none; }
 /* 12-18 여러 날 일정: 주 끝·주 시작·일정 끝 어디서든 양쪽 모서리 둥글게 */
 .cal-grid .cal-plan.long { margin-left: 2px; margin-right: 0; width: calc(var(--span) * 100% - 4px); border-radius: 4px; }
 @media (max-width: 640px) { .cal-grid .cal-plan.long { margin-left: 1.5px; width: calc(var(--span) * 100% - 3px); } }
+
+/* 12-18 자산 탭 위쪽 빈칸을 분석 탭과 같게 (제목을 숨긴 뒤 남은 여백) */
+#assets > h2.sr-only + .net { margin-top: 4px; }
