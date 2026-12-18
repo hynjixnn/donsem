@@ -6946,3 +6946,4 @@ html.fd-open .fab-add { visibility: hidden; }
 .lg-bw { flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
 /* 12-18 가계부 탭: 내역 찾기 밑의 칸들은 빼요 (사용자 요청) */
 #budget > #bf-open, #budget > .mm-trust, #budget > #b-budget, #budget > #b-week, #budget > #b-pays, #budget > #b-payday, #budget > #b-streak, #budget > .ns-link, #b-up-card { display: none !important; }
+section[data-tab="book"]:has(#b-export) { display: none !important; }
