@@ -7070,3 +7070,11 @@ ul.a-groups { margin: 12px 0 0; padding: 0; list-style: none; }
 .fx-grp .item.fx-s > div span, .fx-grp .item > div span:has(.fx-samt) { white-space: normal; }
 .fx-ava { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(120, 120, 128, .12); font-size: 18px; }
 .fx-yr { display: inline-block; font-style: normal; white-space: nowrap; }
+/* 12-18 구독 줄: 처음 켤 때도 「월 ○원 · 1년 ○원」 한 줄로 */
+.fx-grp .item > div span.fx-sl { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; overflow: hidden; font-size: 12px; }
+.fx-sl .fx-samt { flex: none; white-space: nowrap; font-size: 12px; line-height: 1.4; }
+.fx-sl .fx-yr { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: block; }
+.fx-grp .item { gap: 8px; }
+.fx-grp .fx-cut { padding: 6px 9px; }
+.fx-grp .del { width: 20px; }
+.fx-grp .nw-num, .fx-up .nw-num, .fx-card .nw-num { display: inline !important; margin: 0 !important; font: inherit !important; color: inherit !important; }

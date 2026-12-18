@@ -166,7 +166,7 @@
     const left = data.items.filter(x => { const d = dateThisMonth(x); return d && d >= today; }).length;
     el.innerHTML = `<div class="fx-gh"><b>곧 나갈 돈</b><small>${left ? `이번 달 남은 ${left}건` : '이번 달은 다 나갔어요'}</small></div>` + list.map(({ x, d }, i) => {
       const n = Math.round((d - today) / 86400000);
-      return `<div class="fx-up"><span class="fx-dd${i === 0 ? ' hot' : ''}">${n === 0 ? '오늘' : 'D-' + n}</span><div><b>${esc(x.name)}</b><small>${d.getMonth() + 1}월 ${d.getDate()}일 · ${esc(x.cat)}</small></div><b class="fx-a">${won(x.amt)}</b></div>`;
+      return `<div class="fx-up"><span class="fx-dd${i === 0 ? ' hot' : ''}">${n === 0 ? '오늘' : 'D-' + n}</span>${(window.donsemBrandIco && window.donsemBrandIco(x.name, 36)) || `<span class="fx-ava" aria-hidden="true">${FX_ICO[x.cat] || '💳'}</span>`}<div><b>${esc(x.name)}</b><small>${d.getMonth() + 1}월 ${d.getDate()}일 · ${esc(x.cat)}</small></div><b class="fx-a">${won(x.amt)}</b></div>`;
     }).join('');
   }
   function drawMix() {
@@ -204,7 +204,7 @@
           ? `<li class="item editing"><div><b>${esc(x.name)}</b><span>${when}</span></div>
               <div class="field mini"><input id="f-edit" inputmode="numeric" value="${x.amt.toLocaleString('ko-KR')}" aria-label="${esc(x.name)} 금액"><span>원</span></div>
               <button type="button" class="link" data-ok="${esc(x.id)}">저장</button></li>`
-          : `<li class="item${off ? ' cut' : ''}">${(window.donsemBrandIco && window.donsemBrandIco(x.name, 36)) || `<span class="fx-ava" aria-hidden="true">${FX_ICO[x.cat] || '💳'}</span>`}<div><b>${esc(x.name)}</b><span>${sub ? `<button type="button" class="fx-samt" data-edit="${esc(x.id)}" aria-label="${esc(x.name)} 금액 고치기">${x.cycle === 'year' ? '1년 ' : '월 '}${won(x.amt)}</button> <em class="fx-yr">· 1년 ${won(monthly(x) * 12)}</em>` : when}</span></div>
+          : `<li class="item${off ? ' cut' : ''}">${(window.donsemBrandIco && window.donsemBrandIco(x.name, 36)) || `<span class="fx-ava" aria-hidden="true">${FX_ICO[x.cat] || '💳'}</span>`}<div><b>${esc(x.name)}</b><span${sub ? ' class="fx-sl"' : ''}>${sub ? `<button type="button" class="fx-samt" data-edit="${esc(x.id)}" aria-label="${esc(x.name)} 금액 고치기">${x.cycle === 'year' ? '1년 ' : '월 '}${won(x.amt)}</button> <em class="fx-yr">· 1년&nbsp;${won(monthly(x) * 12)}</em>` : when}</span></div>
               ${window.donsemColorPick && !sub ? `<button type="button" class="fx-col" data-col="${esc(x.id)}" aria-label="${esc(x.name)} 달력 색 고르기"><i class="${x.c ? 'pc-' + esc(x.c) : ''}"></i></button>` : ''}
               ${sub ? '' : `<button type="button" class="amt-btn" data-edit="${esc(x.id)}" aria-label="${esc(x.name)} 금액 고치기">${won(x.amt)}</button>`}
               ${sub ? `<button type="button" class="fx-cut${off ? ' on' : ''}" data-fcut="${esc(x.id)}" aria-pressed="${off}">${off ? '✓ 안 써요' : '안 써요'}</button>` : ''}
