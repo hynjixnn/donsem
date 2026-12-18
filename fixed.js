@@ -84,9 +84,11 @@
     setRoll($('f-month-total'), won(perMonth));
     $('f-year-total').textContent = won(perMonth * 12);
     $('f-count').textContent = `${data.items.length}개`;
-    { const a = $('f-ans'); if (a) { a.hidden = !data.items.length; a.innerHTML = `<span>한 달에</span><b class="w-out">${won(perMonth)}</b><small>1년이면 ${won(perMonth * 12)} · ${data.items.length}개</small>`; } }
+    { const a = $('f-ans'); if (a) { a.hidden = !data.items.length; a.innerHTML = `<p class="fx-lab">한 달 고정지출</p><p class="fx-big">${won(perMonth)} 나가요</p><p class="fx-sub">1년이면 ${won(perMonth * 12)} · ${data.items.length}개</p>`; } }
     drawInsight(perMonth);
     drawUpcoming();
+    drawNext();
+    drawMix();
     drawList();
     drawSync();
     drawCal();
@@ -153,6 +155,27 @@
     }).join('');
   }
 
+
+  // 12-18 토스 느낌: 곧 나갈 돈 (가까운 결제일 3개) · 어디에 나가요? (종류별 비율 막대)
+  const MIX_COL = { '주거·관리비': '#8E9AAF', '통신': '#4E8EF0', '보험': '#1FB57A', '구독': '#F5A3C7', '대출 상환': '#F5C342', '교육': '#C9B3E6', '기타': '#B8B8C0' };
+  const FX_ICO = { '구독': '📺', '통신': '📱', '보험': '🛡️', '주거·관리비': '🏠', '대출 상환': '🏦', '교육': '📚', '기타': '💳' };
+  const shortCat = c => ({ '주거·관리비': '주거', '대출 상환': '대출' }[c] || c);
+  function drawNext() {
+    const el = $('fx-next'); el.hidden = !data.items.length; if (!data.items.length) return;
+    const list = data.items.map(x => ({ x, d: nextDate(x) })).sort((a, b) => a.d - b.d).slice(0, 3);
+    const left = data.items.filter(x => { const d = dateThisMonth(x); return d && d >= today; }).length;
+    el.innerHTML = `<div class="fx-gh"><b>곧 나갈 돈</b><small>${left ? `이번 달 남은 ${left}건` : '이번 달은 다 나갔어요'}</small></div>` + list.map(({ x, d }, i) => {
+      const n = Math.round((d - today) / 86400000);
+      return `<div class="fx-up"><span class="fx-dd${i === 0 ? ' hot' : ''}">${n === 0 ? '오늘' : 'D-' + n}</span><div><b>${esc(x.name)}</b><small>${d.getMonth() + 1}월 ${d.getDate()}일 · ${esc(x.cat)}</small></div><b class="fx-a">${won(x.amt)}</b></div>`;
+    }).join('');
+  }
+  function drawMix() {
+    const el = $('fx-mix'), by = {}; data.items.forEach(x => { by[x.cat] = (by[x.cat] || 0) + monthly(x); });
+    const tot = Object.values(by).reduce((a, b) => a + b, 0), seg = Object.entries(by).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    el.hidden = !tot; if (!tot) return;
+    el.innerHTML = `<div class="fx-gh"><b>어디에 나가요?</b></div><div class="fx-bar">${seg.map(([c, v]) => `<i style="flex:${v};background:${MIX_COL[c] || '#B8B8C0'}"></i>`).join('')}</div>
+      <div class="fx-lgd">${seg.map(([c, v]) => `<div><span><i style="background:${MIX_COL[c] || '#B8B8C0'}"></i>${esc(shortCat(c))}</span><b>${Math.round(v / tot * 100)}%</b></div>`).join('')}</div>`;
+  }
   // 맨 위 칸에 이름만 적고 「추가」: 종류를 알아맞혀 고르고, 금액 칸으로 데려가요
   const GUESS = [['보험', /보험|실비/], ['통신', /휴대폰|핸드폰|통신|인터넷|알뜰폰|SKT|KT|LG ?U/i], ['주거·관리비', /월세|관리비|전기|가스|수도|난방|임대/], ['대출 상환', /대출|이자|할부/], ['교육', /학원|학비|과외|수강|학습|등록금/]];
   const quick = () => {
@@ -172,19 +195,22 @@
     }
     const groups = {};
     data.items.forEach(x => (groups[x.cat] = groups[x.cat] || []).push(x));
-    ul.innerHTML = CATS.filter(c => groups[c]).map(c =>
-      `<li class="day"><span>${esc(c)}</span><span>월 ${won(groups[c].reduce((s, x) => s + monthly(x), 0))}</span></li>` +
+    ul.innerHTML = CATS.filter(c => groups[c]).map(c => {
+      const sub = c === '구독', cut = sub ? groups[c].filter(x => cutSet.has(x.id)).reduce((s, x) => s + monthly(x), 0) : 0;
+      return `<li class="fx-grp"><div class="fx-gh"><b>${esc(c)}</b><span>${won(groups[c].reduce((s, x) => s + monthly(x), 0))}</span></div>${sub ? '<p class="fx-hint">안 쓰는 구독에 「안 써요」를 눌러 보세요</p>' : ''}<ul>` +
       groups[c].map(x => {
-        const when = x.cycle === 'year' ? `매년 ${x.month}월 ${x.day}일` : `매달 ${x.day}일`;
+        const when = x.cycle === 'year' ? `매년 ${x.month}월 ${x.day}일` : `매달 ${x.day}일`, off = sub && cutSet.has(x.id);
         return x.id === editing
           ? `<li class="item editing"><div><b>${esc(x.name)}</b><span>${when}</span></div>
               <div class="field mini"><input id="f-edit" inputmode="numeric" value="${x.amt.toLocaleString('ko-KR')}" aria-label="${esc(x.name)} 금액"><span>원</span></div>
               <button type="button" class="link" data-ok="${esc(x.id)}">저장</button></li>`
-          : `<li class="item">${window.donsemBrandIco ? window.donsemBrandIco(x.name, 32) : ''}<div><b>${esc(x.name)}</b><span>${when}</span></div>
-              ${window.donsemColorPick ? `<button type="button" class="fx-col" data-col="${esc(x.id)}" aria-label="${esc(x.name)} 달력 색 고르기"><i class="${x.c ? 'pc-' + esc(x.c) : ''}"></i></button>` : ''}
-              <button type="button" class="amt-btn" data-edit="${esc(x.id)}" aria-label="${esc(x.name)} 금액 고치기">${won(x.amt)}</button>
+          : `<li class="item${off ? ' cut' : ''}">${(window.donsemBrandIco && window.donsemBrandIco(x.name, 36)) || `<span class="fx-ava" aria-hidden="true">${FX_ICO[x.cat] || '💳'}</span>`}<div><b>${esc(x.name)}</b><span>${sub ? `<button type="button" class="fx-samt" data-edit="${esc(x.id)}" aria-label="${esc(x.name)} 금액 고치기">${x.cycle === 'year' ? '1년 ' : '월 '}${won(x.amt)}</button> <em class="fx-yr">· 1년 ${won(monthly(x) * 12)}</em>` : when}</span></div>
+              ${window.donsemColorPick && !sub ? `<button type="button" class="fx-col" data-col="${esc(x.id)}" aria-label="${esc(x.name)} 달력 색 고르기"><i class="${x.c ? 'pc-' + esc(x.c) : ''}"></i></button>` : ''}
+              ${sub ? '' : `<button type="button" class="amt-btn" data-edit="${esc(x.id)}" aria-label="${esc(x.name)} 금액 고치기">${won(x.amt)}</button>`}
+              ${sub ? `<button type="button" class="fx-cut${off ? ' on' : ''}" data-fcut="${esc(x.id)}" aria-pressed="${off}">${off ? '✓ 안 써요' : '안 써요'}</button>` : ''}
               <button type="button" class="del" data-id="${esc(x.id)}" aria-label="${esc(x.name)} 지우기">×</button></li>`;
-      }).join('')).join('');
+      }).join('') + `</ul>${sub && cut ? `<div class="fx-save"><span>✂️</span><p>체크한 구독을 끊으면<br><em>1년 ${won(cut * 12)}</em>을 아껴요</p></div>` : ''}</li>`;
+    }).join('');
     const ed = $('f-edit');
     if (ed) {
       ed.focus(); ed.select();
@@ -239,6 +265,8 @@
   }
   $('f-items').addEventListener('click', e => {
     const d = e.target.dataset || {};
+    const fc = e.target.closest('[data-fcut]');
+    if (fc) { cutSet.has(fc.dataset.fcut) ? cutSet.delete(fc.dataset.fcut) : cutSet.add(fc.dataset.fcut); drawList(); return; }
     const cb = e.target.closest('[data-col]');
     if (cb) { const it = data.items.find(x => x.id === cb.dataset.col); if (it) window.donsemColorPick(it.c || '', it.name, c => { if (c) it.c = c; else delete it.c; save(); render(); toast(c ? `${it.name} 달력 색을 바꿨어요.` : `${it.name} 색을 뺐어요.`); }); return; }
     if (d.edit) { editing = d.edit; render(); }

@@ -7024,3 +7024,49 @@ ul.a-groups { margin: 12px 0 0; padding: 0; list-style: none; }
 .an-go { font-weight: 700; color: #7040A1; text-decoration: none; }
 #anal.an-spend .an-h { margin: 4px 4px 0; font-size: 20px; font-weight: 800; }
 #anal.an-spend .an-sub { margin-bottom: 10px; }
+
+/* 12-18 고정지출 탭: 토스 느낌 */
+#fixed.mh-head { background: var(--card); text-align: left; }
+#f-subs-card { display: none !important; }
+#fixed .mm-ans { display: block; margin: 0; padding: 0; background: none; text-align: left; }
+.fx-lab { margin: 4px 4px 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.fx-big { margin: 6px 4px 0; font-size: 28px; font-weight: 800; letter-spacing: -.6px; color: var(--text); }
+.fx-sub { margin: 6px 4px 0; font-size: 14px; color: var(--muted); }
+#fixed .mh-search { margin: 18px 0 0; }
+#fixed .mh-search .field { border: 0; border-radius: 16px; background: var(--field); box-shadow: none; padding: 6px 6px 6px 16px; }
+#fixed .mh-search .field::before { display: none; }
+#fixed .mh-search input { font-size: 15px; }
+#fixed .mh-search button { padding: 8px 14px; border-radius: 11px; background: #7040A1; font-size: 14px; min-height: 0; }
+.fx-card, .fx-grp { display: block; margin-top: 12px; padding: 18px; border-radius: 22px; background: var(--field); list-style: none; }
+.fx-gh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.fx-gh b { font-size: 16px; font-weight: 800; } .fx-gh span { font-size: 16px; font-weight: 800; } .fx-gh small { font-size: 13px; color: var(--muted); font-weight: 600; }
+.fx-up { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.fx-dd { flex: none; width: 50px; padding: 5px 0; border-radius: 8px; background: rgba(120, 120, 128, .12); text-align: center; font-size: 12.5px; font-weight: 800; }
+.fx-dd.hot { background: #16141A; color: #fff; } [data-theme="dark"] .fx-dd.hot { background: #fff; color: #16141A; }
+.fx-up > div { flex: 1; min-width: 0; } .fx-up > div b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-up small { display: block; font-size: 12px; color: var(--muted); } .fx-a { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.fx-bar { display: flex; gap: 3px; height: 12px; margin-top: 14px; border-radius: 9px; overflow: hidden; } .fx-bar i { display: block; border-radius: 3px; }
+.fx-lgd { display: flex; flex-wrap: wrap; gap: 10px 6px; margin-top: 12px; } .fx-lgd > div { flex: 1 0 22%; }
+.fx-lgd span { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); } .fx-lgd span i { width: 8px; height: 8px; border-radius: 50%; }
+.fx-lgd b { display: block; margin-top: 3px; font-size: 15px; }
+#f-items.items { border: 0; margin-top: 0; }
+.fx-grp > ul { margin: 0; padding: 0; list-style: none; }
+.fx-grp .item { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 0; border: 0; min-height: 0; }
+.fx-grp .item > div:not(.field) { flex: 1; min-width: 0; }
+.fx-grp .item > div b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-grp .item > div span { display: block; font-size: 12px; color: var(--muted); }
+.fx-grp .amt-btn { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.fx-grp .del { flex: none; width: 24px; padding: 0; font-size: 18px; color: var(--muted); }
+.fx-hint { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.fx-cut { flex: none; padding: 6px 10px; border: 1px solid var(--line, #DCDAE2); border-radius: 999px; background: none; color: var(--text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.fx-cut.on { border-color: #16141A; background: #16141A; color: #fff; } [data-theme="dark"] .fx-cut.on { border-color: #fff; background: #fff; color: #16141A; }
+.fx-grp .item.cut > div b { color: var(--muted); text-decoration: line-through; } .fx-grp .item.cut .amt-btn { color: var(--muted); }
+.fx-save { display: flex; gap: 10px; align-items: center; margin-top: 16px; padding: 14px; border-radius: 16px; background: rgba(52, 199, 89, .12); }
+.fx-save span { font-size: 22px; } .fx-save p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.45; } .fx-save em { font-style: normal; color: #1F9D55; font-weight: 800; }
+#f-ans .fx-big span, #f-ans .fx-sub span { display: inline; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }
+.fx-samt { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 700; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.fx-grp .item.cut .fx-samt { color: var(--muted); }
+.fx-grp .item > div span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-grp .item.fx-s > div span, .fx-grp .item > div span:has(.fx-samt) { white-space: normal; }
+.fx-ava { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(120, 120, 128, .12); font-size: 18px; }
+.fx-yr { display: inline-block; font-style: normal; white-space: nowrap; }
