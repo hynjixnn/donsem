@@ -7102,3 +7102,8 @@ ul.a-groups { margin: 12px 0 0; padding: 0; list-style: none; }
 .yp-row span { color: var(--muted); }
 .yp-go { margin-top: 12px; }
 .yp-big .nw-num, .yp-row .nw-num, .ye-prog .nw-num { display: inline !important; margin: 0 !important; font: inherit !important; color: inherit !important; }
+/* 12-19 자동 모드(폰이 어두울 때)에도 같은 밝은 보라 */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .yp-chips button.on { color: #c9a8ee; border-color: #a77bdb; }
+  :root[data-theme="auto"] .yp-big em { color: #c9a8ee; }
+}
