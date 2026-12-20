@@ -7155,6 +7155,7 @@ html .gd h2.gp { display: flow-root; text-align: left; font-size: 20px; line-hei
 /* ── 12-20 글자 넘침 막기: 사파리는 「디에이치·아크로·써밋」처럼 가운뎃점으로 이은 말을 안 끊어서, 칸이 글자 길이만큼 늘어나 화면 전체가 작아졌어요. 칸은 화면 폭을 넘지 않고, 너무 긴 말은 끊어요 ── */
 .gd .gd-sum ul, .g2 .g-sum ul, .gd ul.tx-dots, .guide ul.tx-dots { grid-template-columns: minmax(0, 1fr); }
 .gd, .guide, .rz, .tx-page { overflow-wrap: anywhere; }
-/* 급여명세서: PC 오른쪽 칸(400px)은 좁아서 받는 돈·빠지는 돈을 위아래로 놓아요. 아주 큰 금액은 줄을 바꿔요 */
+/* 급여명세서: PC 오른쪽 칸(400px)은 좁아서 받는 돈·빠지는 돈을 위아래로 놓아요. */
 .cs .slip-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.slip-row b, .slip-sum b { min-width: 0; white-space: normal; overflow-wrap: anywhere; } .slip-row span, .slip-sum span { flex: none; max-width: 60%; }
+/* 금액은 숫자 중간에서 끊지 않아요. 감면 전 세금(취소선)은 윗줄, 실제 세금은 아랫줄 */
+.cs .slip-row span, .cs .slip-sum span { min-width: 0; } .cs .slip-row b > * { display: block; }
