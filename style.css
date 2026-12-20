@@ -7107,3 +7107,48 @@ ul.a-groups { margin: 12px 0 0; padding: 0; list-style: none; }
   :root[data-theme="auto"] .yp-chips button.on { color: #c9a8ee; border-color: #a77bdb; }
   :root[data-theme="auto"] .yp-big em { color: #c9a8ee; }
 }
+/* ── 12-20 연봉 계산기: 답 먼저, 조건은 접기 (휴대폰) · 왼쪽 입력, 오른쪽 결과 (PC) ── */
+.cs { display: flex; flex-direction: column; }
+.cs > .cs-in { order: 1; } .cs > .result { order: 2; margin-top: 18px; } .cs > .cs-slip { order: 3; } .cs > .cs-cond { order: 4; } .cs > * { order: 5; min-width: 0; }
+.cs .cs-h { display: none; }
+.cs-chips { display: none; }
+@media (max-width: 760px) {
+  .cs .cs-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+  .cs .cs-h b { font-weight: 700; } .cs .cs-h em { flex: none; font-style: normal; font-weight: 700; font-size: 14px; color: #7040A1; } .cs .cs-h em::after { content: ' ›'; }
+  .cs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+  .cs-chips button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 99px; background: var(--seg-bg); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .cs-cond:not(.open) .cs-body { display: none; } .cs-cond.open .cs-chips { display: none; }
+  .cs > .result { padding: 18px 20px; }
+  /* 접었을 때는 금액과 1년 금액만 보여요 */
+  #salary:not(.slip-open) .slip { margin: 0; padding: 0; border: 0; background: none; overflow: visible; }
+  #salary:not(.slip-open) :is(.slip::before, .slip-h, .slip-cols, .slip-net span, .slip-net b, .result .insight) { display: none; }
+  #salary:not(.slip-open) .slip::before { display: none; }
+  #salary:not(.slip-open) .slip-net { display: block; margin: 0 0 6px; padding: 0; background: none; color: var(--muted); }
+  #salary:not(.slip-open) .slip-net em { font-size: 14px; opacity: 1; }
+  :root[data-theme="dark"] .cs .cs-h em { color: #c9a8ee; }
+}
+@media (max-width: 760px) and (prefers-color-scheme: dark) { :root[data-theme="auto"] .cs .cs-h em { color: #c9a8ee; } }
+@media (min-width: 1000px) {
+  .wrap.cs-wide { max-width: 1080px; } .wrap.cs-wide > :not(#salary) { max-width: 640px; margin-left: auto; margin-right: auto; }
+  .cs { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto 1fr; column-gap: 36px; align-items: start; }
+  .cs > .cs-in { grid-area: 1 / 1; } .cs > .cs-cond { grid-area: 2 / 1; } .cs > .result { grid-area: 1 / 2 / span 2; margin-top: 0; } .cs > :not(.cs-in, .cs-cond, .result) { grid-column: 1 / -1; }
+}
+/* ── 12-20 계산기 목록: 많이 찾는 계산에 예시 답 ── */
+.cb-top { display: grid; margin: 0 0 22px; }
+.cb-top-h { font-size: 17px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; color: var(--text); }
+.cb-top a { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.cb-top a:last-child { border-bottom: 0; } .cb-top img { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.cb-top a span { min-width: 0; } .cb-top small { display: block; font-size: 13.5px; font-weight: 600; color: var(--muted); } .cb-top a b { display: block; margin-top: 1px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; word-break: keep-all; }
+@media (min-width: 761px) { .cb-top { grid-template-columns: 1fr 1fr; column-gap: 32px; } .cb-top-h { grid-column: 1 / -1; font-size: 19px; } .cb-top a:nth-last-child(2) { border-bottom: 0; } .cb-top a b { font-size: 18px; } }
+/* ── 12-20 매거진: 따라다니는 차례, 금액 먼저, 표 ── */
+.gd-toc { position: fixed; left: 0; right: 0; z-index: 30; background: #111; visibility: hidden; opacity: 0; transition: opacity .15s; }
+.gd-toc.on { visibility: visible; opacity: 1; }
+.gd-toc > div { position: relative; display: flex; gap: 20px; max-width: 760px; margin: 0 auto; padding: 0 18px; overflow-x: auto; scrollbar-width: none; } .gd-toc > div::-webkit-scrollbar { display: none; }
+.gd-toc button { flex: none; min-height: 46px; padding: 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: #a0a0a8; font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.gd-toc button.on { color: #fff; border-bottom-color: #fff; }
+html .gd h2.gp { display: flow-root; text-align: left; font-size: 20px; line-height: 1.35; } html .gd h2.gp::before { float: right; width: 76px; height: 76px; margin: 0 0 0 10px; }
+.gd h2.gp small { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: 0; } .gd h2.gp em { display: block; font-size: 28px; line-height: 1.25; word-break: keep-all; }
+.gd .gp-t { margin: 14px 0; padding: 2px 16px; border-radius: 16px; background: var(--field); }
+.gd .gp-t > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.4; color: var(--muted); word-break: keep-all; } .gd .gp-t > div:last-child { border-bottom: 0; }
+.gd .gp-t b { flex: none; max-width: 60%; text-align: right; font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -.02em; } .gd .gp-t small { font-size: 13px; font-weight: 500; color: var(--muted); }
+@media (min-width: 761px) { html .gd h2.gp { font-size: 22px; } .gd h2.gp em { font-size: 34px; } .gd .gp-t > div { font-size: 16px; } }

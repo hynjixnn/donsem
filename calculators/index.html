@@ -191,7 +191,11 @@
 <script>(() => { // 일반 계산기 칸 넣기 + 목록 정리
   // 일반 계산기를 아이콘 목록 맨 위 묶음의 첫 칸에 넣어요 (12-17 시안 B-2)
   const CBX = `<a class="cbx" href="/calculator/"><span class="cb-ico cbx-i" aria-hidden="true"><span class="cbx-t">${'<i></i><i></i><i></i><b></b>'.repeat(3)}</span></span><span>계산기</span></a>`;
-  const go = () => { const m = document.querySelector('.cb-main'), g = m && m.querySelector('.cb-grid'); if (!g) return false; if (!m.querySelector('.cbx')) g.insertAdjacentHTML('afterbegin', CBX); trim(m); return true; };
+  // 12-20: 많이 찾는 계산 4개는 맨 위에 예시 답을 붙여요. 해가 바뀌면 숫자도 확인해요
+  const Y27 = Date.now() >= Date.UTC(2026, 11, 31, 15);
+  const TOP = [['/salary/', '연봉 4,000만 원이면', Y27 ? '한 달 292만 원' : '한 달 293만 원'], ['/unemployment/', '실업급여는 하루에', Y27 ? '내 금액 계산하기' : '최대 68,100원'], ['/pension/', '연금저축 300만 원 넣으면', '최대 49만 5천 원 환급'], ['/loan/', '1억 원을 연 4%, 30년 빌리면', '한 달 47만 7천 원']];
+  const top4 = m => { const s = m.querySelector('.cb-sec'); if (!s || s.querySelector('.cb-top')) return; s.insertAdjacentHTML('afterbegin', '<div class="cb-top"><b class="cb-top-h">많이 찾는 계산</b>' + TOP.map(([h, q, a]) => { const i = m.querySelector(`.cb-grid a[href="${h}"] img`); return `<a href="${h}">${i ? `<img src="${i.getAttribute('src')}" alt="" width="44" height="44">` : ''}<span><small>${q}</small><b>${a}</b></span></a>`; }).join('') + '</div>'); };
+  const go = () => { const m = document.querySelector('.cb-main'), g = m && m.querySelector('.cb-grid'); if (!g) return false; if (!m.querySelector('.cbx')) g.insertAdjacentHTML('afterbegin', CBX); top4(m); trim(m); return true; };
   // 12-17: 계산기와 어울리지 않는 「챌린지·테스트」(홈·마이에 있음)와 「돈 가이드」(상단 매거진)는 숨겨요
   const trim = m => { m.querySelectorAll('.cb-sec').forEach(sec => { const t = (sec.querySelector('h2') || {}).textContent || ''; if (/챌린지/.test(t)) { sec.hidden = true; const s = document.querySelector(`.cb-side [data-to="${sec.id}"], .cb-side [href="#${sec.id}"]`); if (s) s.hidden = true; [...document.querySelectorAll('.cb-side button, .cb-side a')].forEach(b => { if (/챌린지/.test(b.textContent)) b.hidden = true; }); } }); m.querySelectorAll('.cb-grid a[href="/guide/"]').forEach(a => { a.hidden = true; }); };
   if (!go()) { const o = new MutationObserver(() => go() && o.disconnect()); o.observe(document.body, { childList: true, subtree: true }); }

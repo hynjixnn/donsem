@@ -122,9 +122,34 @@ document.addEventListener('DOMContentLoaded', () => {
   roots.forEach(r => { try { job(r); } catch (e) { /* 꾸미기가 안 돼도 글은 그대로 보여요 */ } });
 });
 
+// ── 매거진 글 차례 (12-20): 첫 소제목부터 위에 따라다니고, 누르면 그 부분으로 가요 ──
+document.addEventListener('DOMContentLoaded', () => {
+  if (!/^\/guide\/./.test(location.pathname)) return;
+  const hs = [...document.querySelectorAll('.card.gd h2')].filter(h => !/^매거진 다른/.test(h.textContent.trim()));
+  if (hs.length < 3) return;
+  const name = h => h.dataset.toc || (/^자주 묻는/.test(h.textContent.trim()) ? '질문' : h.textContent.trim().replace(/^\d+[.)]\s*/, '').split(/ [—–] /)[0].replace(/\s*\([^)]*\)/g, ''));
+  const nav = document.createElement('nav'), row = document.createElement('div'); nav.className = 'gd-toc'; nav.setAttribute('aria-label', '이 글의 차례'); nav.inert = true; nav.append(row);
+  const bs = hs.map(h => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name(h); row.append(b); return b; });
+  document.body.append(nav);
+  const bar = document.querySelector('.topbar'); let cur = -1, until = 0, run = 0, lock = 0;
+  const tick = () => {
+    const top = bar ? Math.max(0, Math.round(bar.getBoundingClientRect().bottom)) : 0, line = top + nav.offsetHeight + 40, tops = hs.map(h => h.getBoundingClientRect().top);
+    nav.style.top = top + 'px';
+    const on = tops[0] < line; nav.classList.toggle('on', on); nav.inert = !on;
+    let i = tops.filter(y => y < line).length - 1; if (performance.now() < lock) i = cur;
+    if (i !== cur || !bs[Math.max(i, 0)].classList.contains('on')) { cur = i; bs.forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); if (i >= 0) row.scrollTo({ left: bs[i].offsetLeft - (row.clientWidth - bs[i].offsetWidth) / 2, behavior: 'smooth' }); }
+    if (performance.now() < until) requestAnimationFrame(tick); else run = 0;
+  };
+  const ask = () => { until = performance.now() + 400; if (!run) { run = 1; requestAnimationFrame(tick); } };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); ask();
+  const go = (i, how) => { const y = hs[i].getBoundingClientRect().top, h = (y < 0 || innerWidth > 760) && bar ? bar.offsetHeight : 0; scrollTo({ top: y + scrollY - h - nav.offsetHeight - 16, behavior: how }); };
+  // 가까우면 부드럽게, 멀면 바로 가요 (긴 글에서 중간에 멈추지 않게)
+  bs.forEach((b, i) => b.addEventListener('click', () => { lock = performance.now() + 900; cur = i; bs.forEach((x, j) => x.classList.toggle('on', j === i)); row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2 }); go(i, Math.abs(hs[i].getBoundingClientRect().top) < innerHeight * 1.5 ? 'smooth' : 'instant'); setTimeout(ask, 950); }));
+});
+
 // ── 휴대폰 계산기: 결과 금액이 화면 안에 있어도 아래 메뉴에 가려져 있으면, 떠 있는 결과 줄을 보여 줘요 (12-16: 해외주식 화면에서 답이 안 보이던 것) ──
 document.addEventListener('DOMContentLoaded', () => {
-  const res = document.querySelector('.card > .result');
+  const res = document.querySelector('.card > .result, .cs > .result');
   if (!res || !window.matchMedia) return;
   const phone = matchMedia('(max-width: 640px)');
   let wait = 0;
