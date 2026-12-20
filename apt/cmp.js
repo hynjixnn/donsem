@@ -57,7 +57,7 @@
     const lastLabel = (P, cls, up) => { if (!P.length) return ''; const p = P[P.length - 1]; return `<text class="${cls}" x="${Math.min(x(p[0]), W - Rr)}" y="${y(p[1]) + (up ? -9 : 16)}" text-anchor="end">${sh(p[1])}</text>`; };
     const aLast = A.length ? A[A.length - 1][1] : 0, bLast = B && B.length ? B[B.length - 1][1] : 0;
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="월 평균 거래가 흐름">` +
-      ticks.map(v => `<line class="g" x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${sh(v).replace(/ .*/, '')}</text>`).join('') +
+      ticks.map(v => `<line class="g" x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${hi - lo < 40000 && hi >= 10000 ? (v / 10000).toFixed(1) + '억' : sh(v).replace(/ .*/, '')}</text>`).join('') +
       months.map((ym, i) => (months.length <= 7 || i % 2 === 0 || i === months.length - 1) ? `<text class="ax" x="${x(ym)}" y="${H - 8}" text-anchor="middle">${ym % 100}월</text>` : '').join('') +
       (B ? line(B, 'b') : '') + line(A, 'a') + (B ? lastLabel(B, 'b', bLast >= aLast) : '') + lastLabel(A, 'a', aLast >= bLast) + '</svg>';
   };

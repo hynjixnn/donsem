@@ -18,6 +18,7 @@
     return { items: [], history: {} };
   }
   let data = load();
+  window.addEventListener('donsem:assets-sync', () => { data = load(); if (!editing) render(); }); // 다른 탭·뒤로 가기에서 바뀐 자산을 덮어쓰지 않게 다시 읽어요
   const totals = () => {
     const a = data.items.filter(x => x.kind === 'asset').reduce((s, x) => s + x.amt, 0);
     const d = data.items.filter(x => x.kind === 'debt').reduce((s, x) => s + x.amt, 0);

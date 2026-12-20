@@ -1961,7 +1961,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
     '반려동물': '사료 간식캔 동물병원 강아지 고양이 반려 펫 애견 애묘 미용비 펫보험',
     '경조사': '축의금 조의금 부조 경조사 결혼식 장례식 돌잔치 선물',
   };
-  const IN_WORDS = { '월급': '월급 급여 봉급 상여 보너스 성과급 인센티브', '용돈': '용돈', '이자·배당': '이자 배당', '예·적금': '적금 예금 만기 해지 매칭 청년도약 장병', '지원금·환급': '지원금 장려금 환급 보조금 수당 바우처 근로장려금', '중고판매': '중고판매 중고 당근 번개장터 판매', '부수입': '부업 알바 알바비 부수입 캐시백 리워드 앱테크', '기타': '수입 입금' };
+  const IN_WORDS = { '월급': '월급 급여 봉급 상여 보너스 성과급 인센티브', '용돈': '용돈', '이자·배당': '이자 배당', '예·적금': '적금 예금 만기 해지 매칭 청년도약 장병', '지원금·환급': '지원금 장려금 환급 환불 보조금 수당 바우처 근로장려금', '중고판매': '중고판매 중고 당근 번개장터 판매', '부수입': '부업 알바 알바비 부수입 캐시백 리워드 앱테크', '기타': '수입 입금' };
   const CAT_ALIAS = { '식비': '식비 밥', '카페·간식': '카페 간식 카페·간식', '교통': '교통', '쇼핑': '쇼핑 의류', '생활': '생활', '주거·통신': '주거 통신 주거·통신', '구독': '구독', '의료': '의료 병원', '문화·여가': '문화 여가 문화·여가', '경조사': '경조사', '자동차': '자동차 차 주유', '미용': '미용 헤어', '보험': '보험', '교육': '교육 학원', '여행': '여행', '반려동물': '반려동물 펫 강아지 고양이', '기타': '기타' };
   const norm = s => String(s).toLowerCase().replace(/[\s·.\-_']/g, '');
   const LEARN = 'donsem:qa-learn'; // '카테고리 바꾸기'로 고른 분류를 기억해요 (다음부터 같은 이름은 그 분류로)
@@ -2836,7 +2836,7 @@ const MENU = [
   sBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   right.prepend(sBtn);
   // 무신사처럼: 검은 메뉴바 아래에 넓은 흰 검색창 한 줄 (누르면 계산기 검색이 열려요)
-  const PH = ['12월 31일 지나면 못 받는 돈 5가지', '연봉 4천이면 실수령액은?', '연말정산 환급 미리 계산', '적금 이자 얼마나 받을까?', '전세를 월세로 바꾸면?', '퇴직금 얼마 받을까?', '대출 이자 계산'];
+  const PH = ['12월 31일 지나면 못 받는 돈 5가지', '연봉 4천이면 실수령액은?', '연말정산 환급 미리 계산', '적금 이자 얼마나 받을까?', '전세를 월세로 바꾸면?', '퇴직금 얼마 받을까?', '대출 이자 계산'].slice(Date.now() >= Date.UTC(2026, 11, 31, 15) ? 1 : 0); // 2027년부터는 지난 안내(첫 문구)를 안 보여 줘요
   const row = document.createElement('div');
   row.className = 'top-search';
   // 12-10 위 검색창에 바로 글자를 쳐요 (예전엔 누르면 아래에서 검색창이 따로 올라왔어요). 결과는 검색창 바로 밑에 펼쳐져요
@@ -3771,7 +3771,7 @@ function semiTodos() {
   const pi = typeof paydayInfo === 'function' ? paydayInfo(b) : null;
   if (pi) out.push(['💸', pi.days ? `월급날까지 ${pi.days}일 남았어요.` : '오늘은 월급날이에요!', `${pi.next.getMonth() + 1}월 ${pi.next.getDate()}일이에요. 들어오면 실수령액이 맞는지 확인해 드릴게요.`, { href: '/salary/' }]);
   const f = rd('donsem:fixed'), fx = f && Array.isArray(f.items) ? f.items.filter(x => +x.amt > 0 && +x.day > 0) : [];
-  const soon = fx.map(x => [x, +x.day - n.getDate()]).filter(([, d]) => d >= 0 && d <= 3).sort((a, c) => a[1] - c[1])[0];
+  const soon = fx.filter(x => x.cycle !== 'year' || +x.month === m).map(x => [x, Math.min(+x.day, new Date(n.getFullYear(), m, 0).getDate()) - n.getDate()]).filter(([, d]) => d >= 0 && d <= 3).sort((a, c) => a[1] - c[1])[0];
   if (soon) out.push(['🔔', `${soon[1] ? `${soon[1]}일 뒤` : '오늘'} ${esc(soon[0].name || soon[0].cat)} ${won(+soon[0].amt)}이 빠져나가요.`, '통장에 돈이 있는지 미리 확인해 두세요.', { href: '/budget/#fixed' }]);
   if (!fx.length) out.push(['🏠', '월세·통신비 같은 고정지출을 대신 등록해 드릴게요.', '"월세 50만 매달 25일"처럼 말만 하면 캘린더에 매달 자동으로 들어가요.', { q: '월세 50만 매달 25일' }]);
   if (m >= 10 || m <= 1) out.push(['🧮', '연말정산 환급액을 미리 계산해 드릴 수 있어요.', '올해 카드 쓴 돈과 월세만 넣으면, 13월의 월급이 얼마일지 미리 볼 수 있어요.', { href: '/year-end-tax/' }]);
@@ -3943,7 +3943,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     if (/^(안녕|하이|hi|hello|헬로|반가|ㅎㅇ)/i.test(t)) return '<b>안녕하세요! 셈이예요 🌱</b><p>계산 방법, 세금·금융 상식, 돈셈 쓰는 법을 찾아 드려요. "연봉 4천 실수령액", "이번 달 얼마 썼어?"처럼 물어보세요.</p>';
     if (/(고마워|고맙|감사|땡큐|thank)/i.test(t)) return '<b>천만에요! 😊</b><p>또 궁금한 게 생기면 언제든 불러 주세요.</p>';
     if (/(누구|이름이뭐|너뭐야|넌뭐|정체)/.test(t)) return '<b>저는 돈셈 도우미 셈이예요</b><p>연보라 새싹 털뭉치예요. 돈셈에 정리된 설명과 내 기록(이 기기에 저장된 가계부)을 찾아서 알려 드려요.</p>';
-    if (/(뭐먹|메뉴|점심|저녁|배고|맛집)/.test(t) && !/\d|원|썼|먹었|샀|결제|냈|기록|적어|얼마/.test(t)) return '<b>메뉴는 못 골라 드려요 🍚</b><p>대신 식비 아끼는 건 도와드릴 수 있어요. 오늘 쓴 밥값을 캘린더에 적어 두면, 이번 달 식비가 얼마인지 알려 드려요.</p>' + go('/budget/', '캘린더에 적기');
+    if (/(뭐먹|메뉴|점심|저녁|배고|맛집)/.test(t) && !/\d|원|썼|먹었|샀|결제|냈|기록|적어|얼마|약속|일정|예약|모임/.test(t)) return '<b>메뉴는 못 골라 드려요 🍚</b><p>대신 식비 아끼는 건 도와드릴 수 있어요. 오늘 쓴 밥값을 캘린더에 적어 두면, 이번 달 식비가 얼마인지 알려 드려요.</p>' + go('/budget/', '캘린더에 적기');
     if (/(심심|놀아|재밌는거)/.test(t)) return '<b>그럼 돈 퀴즈 한 판 어때요? 🎯</b><p>하루 한 문제 풀면 돈나무가 자라요.</p>' + go('/quiz/', '오늘의 돈 퀴즈');
     return null;
   }
@@ -3960,10 +3960,19 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       const as = it.filter(x => x.kind !== 'debt').reduce((s, x) => s + (+x.amt || 0), 0), de = it.filter(x => x.kind === 'debt').reduce((s, x) => s + (+x.amt || 0), 0);
       return `<b>순자산은 ${won(as - de)}이에요</b><p>자산 ${won(as)}, 부채 ${won(de)}예요.${typeof assetTop === 'function' && as - de >= 0 ? ` 우리나라 가구 중 상위 ${topText(assetTop(as - de))}예요.` : ''}</p>` + go('/budget/#assets', '내 자산 보기');
     }
+    if (/(내|나의|오늘|내일|모레|이번주|다음주)의?(일정|약속)|^(일정|약속).{0,3}(뭐|있|알려|보여)/.test(t)) { // 캘린더에 적어 둔 내 일정 (반복 포함, 앞으로 30일)
+      const pl = rd('donsem:plans'), ps = pl && Array.isArray(pl.items) ? pl.items.filter(p => p && p.s && !p.done).sort((a, c) => (a.allDay === false ? a.st || '' : '').localeCompare(c.allDay === false ? c.st || '' : '')) : [], w0 = (n.getDay() + 6) % 7, out = [];
+      const [from, to] = /오늘/.test(t) ? [0, 0] : /내일/.test(t) ? [1, 1] : /모레/.test(t) ? [2, 2] : /이번주/.test(t) ? [0, 6 - w0] : /다음주/.test(t) ? [7 - w0, 13 - w0] : [0, 30];
+      for (let k = from; k <= to && out.length < 6; k++) { const d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + k), ds = plK(d); ps.forEach(p => { const o = planOcc(p, ds); if (o && (o.s === ds || k === from) && out.length < 6) out.push(`${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})${p.allDay === false && p.st ? ` ${p.st}` : ''} · ${esc(p.t)}`); }); }
+      const when = from === to ? ['오늘', '내일', '모레'][from] : /이번주/.test(t) ? '이번 주' : /다음주/.test(t) ? '다음 주' : '앞으로 30일';
+      return (out.length ? `<b>${when} 일정이에요</b><p>${out.join('<br>')}</p>` : `<b>${when} 적어 둔 일정이 없어요</b><p>"내일 오후 3시 치과 예약"처럼 말하면 바로 넣어 드려요.</p>`) + go('/budget/', '캘린더 보기');
+    }
     if (/결제|고정지출|구독|빠져나가/.test(t)) {
       const f = rd('donsem:fixed'), it = f && Array.isArray(f.items) ? f.items.filter(x => +x.amt > 0 && +x.day > 0) : [];
       if (!it.length) return none('고정지출') + go('/budget/#fixed', '고정지출 적기');
-      const d0 = n.getDate(), next = it.map(x => ({ x, d: +x.day >= d0 ? +x.day - d0 : +x.day + new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() - d0 })).sort((a, c) => a.d - c.d);
+      // 매년 내는 건 그 달이 돌아와야 해요 (12-20: 예전엔 매달 내는 것처럼 세었어요)
+      const t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()), left = x => { const yr = x.cycle === 'year' && +x.month; for (let k = 0; k < 25; k++) { const y = n.getFullYear(), mo = yr ? yr - 1 + 12 * k : n.getMonth() + k, d = new Date(y, mo, Math.min(+x.day, new Date(y, mo + 1, 0).getDate())); if (d >= t0) return Math.round((d - t0) / 864e5); } return 999; };
+      const next = it.map(x => ({ x, d: left(x) })).sort((a, c) => a.d - c.d);
       const month = it.reduce((s, x) => s + (x.cycle === 'year' ? x.amt / 12 : +x.amt), 0);
       return `<b>다음 결제는 ${next[0].d ? `${next[0].d}일 뒤` : '오늘'} ${esc(next[0].x.name || next[0].x.cat)} ${won(+next[0].x.amt)}이에요</b><p>고정지출은 한 달에 약 ${won(Math.round(month))}이에요.${next[1] ? ` 그다음은 ${esc(next[1].x.name || next[1].x.cat)} (${next[1].d}일 뒤)예요.` : ''}</p>` + go('/budget/#fixed', '고정지출 보기');
     }
@@ -4007,7 +4016,71 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
   }
   const CAT_WORDS = [['카페·간식', /커피|카페|스벅|스타벅스|라떼|아메리카노|간식|빵|디저트|아이스크림|편의점/], ['식비', /점심|저녁|아침|밥|식비|식사|배달|치킨|피자|햄버거|국밥|라면|마라탕|술|회식|장보|마트/], ['교통', /택시|버스|지하철|교통|기름|주유|주차|KTX|기차|톨게이트/i], ['주거·통신', /월세|관리비|전기|가스|수도|통신|휴대폰|핸드폰|인터넷/], ['구독', /넷플|유튜브|구독|멜론|스포티|쿠팡와우|디즈니|티빙|웨이브/], ['쇼핑', /옷|신발|쇼핑|쿠팡|무신사|올리브영|화장품/], ['의료', /병원|약국|약값|치과|한의원/], ['문화·여가', /영화|공연|여행|숙소|호텔|게임|책|헬스|운동/], ['경조사', /축의|부의|조의|선물|경조/], ['생활', /다이소|생활|세탁|미용|헤어|미용실/]];
   const catOf = t => (CAT_WORDS.find(([, re]) => re.test(t)) || ['기타'])[0];
-  const memoOf = t => t.replace(/[\d,.]+\s*(억|천만|백만|만|천|백)?\s*원?/g, ' ').replace(/(오늘|어제|썼어요?|썼다|썼음|씀|샀어요?|결제했?어?|냈어요?|지출|기록해?줘?|적어줘|받았어요?|들어왔어|매달|매월|고정지출?|등록해?줘?|에|으로|로|을|를)\s*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20);
+  // 12-20: 날짜·시간·개수(「12월 3일」「7시」「2잔」)는 금액이 아니에요 → 먼저 빼고 금액을 골라요
+  const bare = t => String(t).replace(/(\d),(?=\d{3})/g, '$1').replace(/(?:\d{4}\s*년\s*)?\d{1,2}\s*월\s*\d{1,2}\s*일(?:에|날)?/g, ' ').replace(/(^|\s)\d{1,2}\/\d{1,2}(?:에)?(?=\s|$)/g, '$1 ').replace(/\d{1,2}\s*시(?!간)(?:\s*\d{1,2}\s*분|\s*반)?(?:에)?/g, ' ')
+    .replace(/\d{1,3}\s*일\s*(?:전|뒤|후)(?:에)?/g, ' ').replace(/\d{1,2}\s*일(?:에|날)?(?![가-힣])/g, ' ').replace(/\d{1,2}\s*월(?:에)?(?![가-힣])/g, ' ').replace(/\d+\s*(?:개월|잔|개|명|인분|사람|병|장|권|마리|그릇|판|박스|봉지|켤레|시간|분|번(?!가))(?:에|이서|이)?(?![가-힣])/g, ' ');
+  const AMT = /\d+(?:\.\d+)?(?:\s*(?:억|천만|백만|만|천|백)(?:\s*\d+(?:\.\d+)?(?=\s*(?:천만|백만|만|천|백|원)|\s|$))?)*\s*원?/g;
+  const amtList = t => (bare(t).match(AMT) || []).filter(x => /[억만천백원]/.test(x));
+  const amtOf = t => { const a = bare(t).match(AMT) || []; return money(a.find(x => /원/.test(x)) || a.find(x => /[억만천백]/.test(x)) || a.find(x => parseFloat(x) >= 100) || ''); };
+  const MEMO_STOP = /^(오늘|어제|그제|그저께|엊그제|아까|방금|지난주|이번주|지난|이번|주|[월화수목금토일]요일(?:에|날)?|썼어요?|썼다|썼음|씀|쓴|샀어요?|샀다|샀음|결제|결제했어요?|결제함|냈어요?|냈다|먹었어요?|사먹었어요?|지출|지출했어요?|기록|기록해|기록해줘요?|적어|적어줘요?|적어둬|받았어요?|받음|들어왔어요?|매달|매월|고정|고정지출|고정지출로|등록|등록해|등록해줘요?|해줘요?|줘|좀|원)$/;
+  const memoOf = t => bare(t).replace(AMT, ' ').replace(/[!?~.]+(?=\s|$)/g, ' ').split(/\s+/).filter(w => w && !MEMO_STOP.test(w)).map(w => w.length > 2 ? w.replace(/(에서|으로|에|을|를)$/, '') : w).join(' ').trim().slice(0, 20);
+  // 「12월 3일」「3일」「어제」「금요일」 → 이미 지난 날짜 (가계부는 앞날로 적지 않아요)
+  const dayPlus = (d, k) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
+  const realDay = (y, m, d) => { const x = new Date(y, m, d); return d >= 1 && x.getDate() === d ? x : null; };
+  function pastDay(t) {
+    const n = dayPlus(new Date(), 0); let m, d;
+    if (/그제|그저께|엊그제/.test(t)) return dayPlus(n, -2);
+    if (/어제/.test(t)) return dayPlus(n, -1);
+    if ((m = t.match(/(\d{1,3})\s*일\s*전/))) return dayPlus(n, -m[1]);
+    if ((m = t.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/) || t.match(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$|에)/)) && m[1] >= 1 && m[1] <= 12) { d = realDay(n.getFullYear(), m[1] - 1, +m[2]); return d && d > n ? realDay(n.getFullYear() - 1, m[1] - 1, +m[2]) || n : d || n; }
+    if ((m = t.match(/(\d{1,2})\s*일(?:에|날)?(?![가-힣])/))) { d = realDay(n.getFullYear(), n.getMonth(), +m[1]); return d && d <= n ? d : realDay(n.getFullYear(), n.getMonth() - 1, +m[1]) || n; }
+    if ((m = t.match(/([월화수목금토일])요일/))) { const w = '월화수목금토일'.indexOf(m[1]), now = (n.getDay() + 6) % 7; return dayPlus(n, /지난\s*주/.test(t) ? w - now - 7 : -((now - w + 7) % 7)); }
+    return n;
+  }
+  // 앞날 읽기: 「내일」「다음 주 화요일」「1월 5일」「25일」「3일 뒤」 → { d, rep }
+  function nextDay(t) {
+    const n = dayPlus(new Date(), 0), now = (n.getDay() + 6) % 7, y = n.getFullYear(), mo = n.getMonth(); let m, d;
+    const rep = /매주/.test(t) ? 'week' : /매달|매월/.test(t) ? 'month' : /매년|해마다/.test(t) ? 'year' : /매일/.test(t) ? 'day' : 'none', R = x => x && { d: x, rep };
+    if (/글피/.test(t)) return R(dayPlus(n, 3));
+    if (/모레/.test(t)) return R(dayPlus(n, 2));
+    if (/내일/.test(t)) return R(dayPlus(n, 1));
+    if ((m = t.match(/(\d{1,3})\s*(일|주)\s*(?:뒤|후)/))) return R(dayPlus(n, m[1] * (m[2] === '주' ? 7 : 1)));
+    if ((m = t.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/) || t.match(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$|에)/)) && m[1] >= 1 && m[1] <= 12) { d = realDay(y, m[1] - 1, +m[2]); return R(!d || d < n ? realDay(y + 1, m[1] - 1, +m[2]) : d); }
+    if ((m = t.match(/(\d{1,2})\s*일(?:에|날)?(?![가-힣])/))) { d = /다음\s*달/.test(t) ? null : realDay(y, mo, +m[1]); for (let k = 1; (!d || d < n) && k < 4; k++) d = realDay(y, mo + k, +m[1]); return R(d); }
+    if ((m = t.match(/([월화수목금토일])(?:요일|욜)/))) { const w = '월화수목금토일'.indexOf(m[1]), wk = /다다음\s*주/.test(t) ? 14 : /다음\s*주|담\s*주/.test(t) ? 7 : 0; d = dayPlus(n, w - now + wk); return R(d < n ? dayPlus(d, 7) : d); }
+    if (/오늘|매일/.test(t)) return R(n);
+    return null;
+  }
+  const KH = { 한: 1, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 열한: 11, 열두: 12 };
+  const TIME_RE = /(오전|오후|아침|점심|저녁|밤|새벽|낮)?\s*(?:(\d{1,2})\s*시(?!간)|(열한|열두|다섯|여섯|일곱|여덟|아홉|한|두|세|네|열)\s*시(?=\s|에|반|$)|(\d{1,2}):(?=\d{2}))\s*(?:(\d{1,2})\s*분?|(반))?(?:에|까지|부터)?(?=\s|$)/;
+  // 일정 넣기: 「다음 주 화요일 저녁 7시에 치과 일정 넣어줘」 → 캘린더 (되돌리기 가능). 일정 말이 아니면 null
+  function planAct(t) {
+    if (/\?|언제|뭐|무슨|얼마|며칠|알려|보여|어때|될까|어떻게|방법|계획|정리|추천|계산|비교|하면|왜|가계부|예산|고정지출|지워|삭제|취소|바꿔|변경|고쳐|옮겨|미뤄|[갔왔했봤샀썼났]어|었어|였어|이었/.test(t)) return null;
+    const word = /일정|약속|예약|회의|미팅|모임|생일|결혼식|돌잔치|면접|시험|기념일|검진|동창회|회식/.test(t), add = /(넣어|추가해|등록해|잡아|적어|만들어|저장해|기억해)/.test(t), tm = t.match(TIME_RE);
+    if (!/일정|약속/.test(t) && (amtOf(t) || /매달|매월/.test(t))) return null;
+    if (!word && !(tm && (add || nextDay(t))) ) return null;
+    let w = nextDay(t);
+    if (!w && !tm) return add ? { face: 'default', html: '<b>언제로 넣을까요? 📅</b><p>「내일 오후 3시 치과 예약」처럼 날짜까지 같이 말해 주시면 바로 캘린더에 넣어 드려요.</p>' } : null;
+    let st = '', et = '';
+    if (tm) {
+      let h = tm[2] ? +tm[2] : tm[3] ? KH[tm[3]] : +tm[4]; const mi = tm[6] ? 30 : +(tm[5] || 0), ap = tm[1] || '';
+      if (h > 23 || mi > 59) return null;
+      if (h < 12 && (/오후|저녁|낮|점심/.test(ap) ? !(ap === '점심' && h > 5) && !(ap === '낮' && h > 6) : ap === '밤' ? h >= 6 : !ap && h >= 1 && h <= 6)) h += 12; // 아무 말 없이 「3시」면 오후로 봐요
+      else if (h === 12 && /오전|밤|새벽/.test(ap)) { h = 0; if (ap === '밤' && w) w = { d: dayPlus(w.d, 1), rep: w.rep }; }
+      const p2 = x => String(x).padStart(2, '0'); st = `${p2(h)}:${p2(mi)}`; et = h >= 23 ? '23:59' : `${p2(h + 1)}:${p2(mi)}`;
+      if (!w) { const n = new Date(); w = { d: dayPlus(n, h * 60 + mi <= n.getHours() * 60 + n.getMinutes() ? 1 : 0), rep: 'none' }; }
+    }
+    const title = t.replace(TIME_RE, ' ').replace(/(?:\d{4}\s*년\s*)?\d{1,2}\s*월\s*\d{1,2}\s*일(?:에|날)?|(^|\s)\d{1,2}\/\d{1,2}(?:에)?(?=\s|$)|\d{1,3}\s*(?:일|주)\s*(?:뒤|후)(?:에)?|\d{1,2}\s*일(?:에|날)?(?![가-힣])/g, ' ')
+      .replace(/(다다음|다음|이번|담)\s*(주|달)(?:에)?|매주|매달|매월|매년|해마다|매일|내일모레|내일|모레|글피|오늘|[월화수목금토일](요일|욜)(?:에|날|마다)?/g, ' ').replace(/(일정|약속)(?:을|으로|도)?\s*(?=(넣어|추가해|등록해|잡아|적어|만들어|저장해|기억해)|$)/, m => (/약속/.test(m) ? '약속 ' : ' '))
+      .replace(/(캘린더|달력)(?:에|에다)?/g, ' ').replace(/(넣어|추가해|등록해|잡아|적어|만들어|저장해|기억해)\s*(줘요?|주세요|둬|놔|줄래)?/g, ' ').replace(/가야\s*(해|돼|함)요?/g, ' ').replace(/[!~.]+(?=\s|$)/g, ' ')
+      .split(/\s+/).filter(x => x && !/^(에|좀|꼭|있어요?|있음|오전|오후)$/.test(x)).map(x => x.length > 2 ? x.replace(/[을를]$/, '') : x).join(' ').slice(0, 40) || '일정';
+    const s = plK(w.d), p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s, e: s, t: title, c: 'pink', allDay: !st, st: st || '09:00', et: et || '10:00', rep: w.rep, place: '', memo: '', files: [], alarm: 'none', done: false, dday: false };
+    let g = rdJ('donsem:plans'); if (!g || !Array.isArray(g.items)) g = { items: [] };
+    g.items.push(p); try { wrJ('donsem:plans', g); } catch (e) { return null; }
+    const when = `${w.d.getMonth() + 1}월 ${w.d.getDate()}일(${'일월화수목금토'[w.d.getDay()]})`, clock = st ? ` ${+st.slice(0, 2) < 12 ? '오전' : '오후'} ${(+st.slice(0, 2) + 11) % 12 + 1}시${+st.slice(3) ? ` ${+st.slice(3)}분` : ''}` : '';
+    semiDid(`일정 「${title}」을 ${when}에 넣었어요`);
+    return { face: 'happy', html: `<span class="ai-src">대신 넣었어요</span><b>「${esc(title)}」 일정을 넣었어요 ✓</b><p>${when}${clock}${{ week: ' · 매주 반복', month: ' · 매달 반복', year: ' · 매년 반복', day: ' · 매일 반복' }[w.rep] || ''}이에요.</p><div class="ai-btns"><a class="ai-ok" href="/budget/">캘린더 보기</a>${undoBtn(() => { const k = rdJ('donsem:plans'); if (k && Array.isArray(k.items)) { k.items = k.items.filter(x => x.id !== p.id); wrJ('donsem:plans', k); } return '되돌렸어요. 일정을 지웠어요.'; })}</div>` };
+  }
   const KD = { 일: 1, 이: 2, 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9 }, KU = { 십: 10, 백: 100, 천: 1000 };
   const korNum = s => s.replace(/(^|[^가-힣\d.,])([일이삼사오육칠팔구십백천만억]+)\s*원/g, (m0, pre, w) => { let tot = 0, sec = 0, n = 0;
     for (const c of w) { if (KD[c]) n = KD[c]; else if (KU[c]) { sec += (n || 1) * KU[c]; n = 0; } else { tot += ((sec + n) || 1) * (c === '만' ? 1e4 : 1e8); sec = 0; n = 0; } }
@@ -4032,6 +4105,8 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     if (b && Array.isArray(b.entries)) { b.entries = b.entries.filter(x => x.id !== u.dataset.undoRec); try { localStorage.setItem('donsem:budget', JSON.stringify(b)); } catch (er) { /* 괜찮아요 */ } }
     const card = u.closest('.ai-a') || u.parentElement; if (card) card.innerHTML = '<b>되돌렸어요. 기록을 지웠어요.</b>';
   });
+  // 12-20: 캘린더를 켜 둔 채 셈이가 적으면 화면이 옛 기록을 들고 있다가 덮어써서 기록이 사라졌어요 → 셈이가 저장하면 화면도 바로 다시 읽어요
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-undo],[data-undo-rec],[data-ok],[data-scan-save]')) setTimeout(donsemFresh, 0); }, true);
   // 셈이가 바로 한 일(고정지출 등록·기록 고치기·지우기)을 「되돌리기」로 되돌려요
   const UNDO = new Map(); let undoN = 0;
   const undoBtn = fn => { const k = 'u' + (++undoN); UNDO.set(k, fn); return `<button type="button" class="ai-no" data-undo="${k}">되돌리기</button>`; };
@@ -4067,7 +4142,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     return `<span class="ai-src">대신 고쳤어요</span><b>기록을 고쳤어요 ✓</b><dl class="ai-do"><div><dt>전</dt><dd>${recRow(e)}</dd></div><div><dt>후</dt><dd>${recRow(nx)}</dd></div></dl><div class="ai-btns"><a class="ai-ok" href="/budget/">캘린더 보기</a>${undoBtn(() => { const g = rdJ('donsem:budget'); if (g && Array.isArray(g.entries)) { g.entries = g.entries.map(x => (x.id === e.id ? e : x)); wrJ('donsem:budget', g); } return '되돌렸어요. 고치기 전으로 돌려놨어요.'; })}</div>`;
   }
   function act(q) {
-    const t = korNum(q.replace(/\s+/g, ' ').trim()), amt = money(t);
+    const t = korNum(q.replace(/\s+/g, ' ').trim()), amt = amtOf(t);
     // ① 실수령액: "연봉 4천 실수령" "월급 300 세후"
     const sal = t.match(/(연봉|월급)\s*([\d,.]+\s*(?:억|천만|백만|만|천)?(?:\s*\d+\s*(?:천만|백만|만|천)?)?)/);
     if (sal && /실수령|세후|얼마|손에|통장/.test(t) && typeof takeHome === 'function') {
@@ -4083,12 +4158,13 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     // ② 더치페이: "12만원 4명 나눠줘"
     const ppl = t.match(/(\d+)\s*(명|사람|인)/);
     if (ppl && amt && /나눠|나누|더치|엔빵|n빵|N빵|정산|1인당|각자/.test(t)) {
-      const N = +ppl[1], tot = money(t.replace(ppl[0], ' '));
+      const N = +ppl[1], tot = amtOf(t.replace(ppl[0], ' '));
       if (N < 2 || N > 50 || !tot) return null;
       const per = Math.ceil(tot / N / 10) * 10, memo = memoOf(t.replace(ppl[0], ' ').replace(/나눠줘|나눠|나누기|더치페이|더치|엔빵|n빵|정산|1인당|각자/gi, '')) || '더치페이';
       const url = `${location.origin}/?split=${tot}&n=${N}&w=${encodeURIComponent(memo)}`;
       return { face: 'happy', html: `<span class="ai-src">대신 나눴어요</span><b>${won(tot)}을 ${N}명이 나누면 1인당 ${won(per)}이에요</b><p>${per * N > tot ? `10원 단위로 올려서, 다 모으면 ${won(per * N - tot)}이 남아요.` : '딱 나누어떨어져요. 남는 돈 없이 정산돼요.'}</p><div class="ai-btns"><button type="button" class="ai-ok" data-share="${esc(url)}" data-st="${esc(`[돈셈 정산] ${memo} 1인당 ${won(per)} 보내 줘!`)}">친구들에게 정산 요청 보내기</button></div>` };
     }
+    { const pl = planAct(t); if (pl) return pl; }
     if (!amt || amt > 1e11) return null;
     // 예산 정하기: 부탁하면 셈이가 바로 정해요 (되돌리기 쉬워서 확인 버튼 없이)
     if (/예산/.test(t) && /정해|설정|잡아|으로|로 해|바꿔|변경/.test(t) && !/\?|얼마|남았|추천/.test(t)) {
@@ -4104,16 +4180,26 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
     // ③ 고정지출 등록: "월세 50만 매달 25일" "넷플릭스 13500원 매월 3일"
     const day = t.match(/(\d{1,2})\s*일/);
     if (/매달|매월|고정|달마다|정기/.test(t) && day && +day[1] >= 1 && +day[1] <= 31) {
-      const v = money(t.replace(day[0], ' ')), name = memoOf(t.replace(day[0], ' ')) || '고정지출', cat = catOf(t) === '기타' ? '주거·통신' : catOf(t);
+      const v = amt, name = memoOf(t.replace(day[0], ' ')) || '고정지출', cat = catOf(t) === '기타' ? '주거·통신' : catOf(t);
       if (!v) return null;
       const h = fixNow(name, cat, v, +day[1]); if (h) return { face: 'happy', html: h };
       return null;
     }
     // ④ 가계부 기록: "커피 4500원 썼어" "점심 12000원" "용돈 5만원 받았어"
-    const inc = /받았|들어왔|입금|월급 들어|용돈 받/.test(t), spent = /썼|샀|결제|냈|지출|사먹|먹었/.test(t) || catOf(t) !== '기타';
+    const inc = /받았|들어왔|입금|월급 들어|용돈 받|환불|환급|캐시백/.test(t), spent = /썼|샀|결제|냈|지출|사먹|먹었/.test(t) || catOf(t) !== '기타';
+    if (/내일|모레|다음\s*(주|달)/.test(t)) return null; // 앞날 이야기는 가계부에 적지 않아요
+    if (amtList(t).length > 1) { // 「점심 8000원 커피 4500원」 → 한 건씩 나눠 적어요. 이름을 모르는 조각이 있으면 AI가 알아들어요
+      const seg = (bare(t).match(/.*?\d+(?:\.\d+)?(?:\s*(?:억|천만|백만|만|천|백)(?:\s*\d+(?:\.\d+)?(?=\s*(?:천만|백만|만|천|백|원)))?)*\s*원?/g) || []).map(x => ({ amt: amtOf(x), cat: catOf(x), memo: memoOf(x.replace(/^\s*(하고|이랑|랑|그리고|에|,)\s*/, '')) }));
+      if (inc || seg.length !== amtList(t).length || /얼마|언제|\?|어디|중에?\s|남/.test(t) || seg.some(x => !x.amt || x.cat === '기타')) return null;
+      let g = rdJ('donsem:budget'); if (!g || !Array.isArray(g.entries)) g = { entries: [], budget: (g && g.budget) || 0 };
+      const date = plK(pastDay(t)), rows = seg.map((x, i) => ({ id: Date.now().toString(36) + i + Math.random().toString(36).slice(2, 6), type: 'out', cat: x.cat, amt: x.amt, date, memo: x.memo })), ids = rows.map(x => x.id);
+      g.entries.push(...rows); try { wrJ('donsem:budget', g); } catch (e) { return null; }
+      semiDid(`가계부에 ${rows.length}건을 적었어요`);
+      return { face: 'happy', html: `<span class="ai-src">대신 적었어요</span><b>${rows.length}건 ${won(rows.reduce((s, x) => s + x.amt, 0))} 적었어요 ✓</b><p>${rows.map(recRow).join('<br>')}</p><div class="ai-btns"><a class="ai-ok" href="/budget/">캘린더 보기</a>${undoBtn(() => { const k = rdJ('donsem:budget'); if (k && Array.isArray(k.entries)) { k.entries = k.entries.filter(x => !ids.includes(x.id)); wrJ('donsem:budget', k); } return '되돌렸어요. 기록을 지웠어요.'; })}</div>` };
+    }
     if ((inc || spent) && !/얼마|언제|\?|어디/.test(t)) {
-      const type = inc ? 'in' : 'out', cat = inc ? (/월급|급여|상여|보너스/.test(t) ? '월급' : /용돈/.test(t) ? '용돈' : /이자|배당/.test(t) ? '이자·배당' : /적금|예금|만기|매칭/.test(t) ? '예·적금' : /지원금|장려금|환급|보조금|수당/.test(t) ? '지원금·환급' : /중고|당근/.test(t) ? '중고판매' : '부수입') : catOf(t);
-      const date = /어제/.test(t) ? (() => { const d = new Date(Date.now() - 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })() : today();
+      const type = inc ? 'in' : 'out', cat = inc ? (/월급|급여|상여|보너스/.test(t) ? '월급' : /용돈/.test(t) ? '용돈' : /이자|배당/.test(t) ? '이자·배당' : /적금|예금|만기|매칭/.test(t) ? '예·적금' : /지원금|장려금|환급|환불|보조금|수당/.test(t) ? '지원금·환급' : /중고|당근/.test(t) ? '중고판매' : '부수입') : catOf(t);
+      const date = plK(pastDay(t));
       const memo = memoOf(t);
       const h = recNow(type, cat, amt, date, memo); return h ? { face: 'happy', html: h } : null;
     }
@@ -4162,7 +4248,7 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       const fr = document.createElement('iframe'); let done = false;
       fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.style.cssText = 'position:fixed;left:-9999px;top:0;width:420px;height:900px;border:0;opacity:0;pointer-events:none';
       const fin = t => { if (done) return; done = true; fr.remove(); res(t); };
-      fr.onload = () => setTimeout(() => { try { const o = fr.contentDocument.getElementById(c.out); fin(o ? o.innerText.replace(/\n{2,}/g, '\n').trim().slice(0, 1500) : '결과를 찾지 못했어요'); } catch (e) { fin('계산기를 열지 못했어요'); } }, 700);
+      fr.onload = () => setTimeout(() => { try { const o = fr.contentDocument.getElementById(c.out); fr.contentDocument.querySelectorAll('.cs-fold, #salary').forEach(x => x.classList.add('slip-open')); fin(o ? o.innerText.replace(/\n{2,}/g, '\n').trim().slice(0, 1500) : '결과를 찾지 못했어요'); } catch (e) { fin('계산기를 열지 못했어요'); } }, 700);
       setTimeout(() => fin('계산기가 늦게 열려서 결과를 못 받았어요'), 9000);
       fr.src = c.path + '?' + qs.toString(); document.body.append(fr);
     });
@@ -4205,12 +4291,13 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       const { b, es } = budgetData(), n = new Date(), ym = ISO(n).slice(0, 7), mo = es.filter(e => e.date.startsWith(ym));
       const outs = mo.filter(e => e.type === 'out'), ins = mo.filter(e => e.type === 'in');
       const f = RD('donsem:fixed'), fx = f && Array.isArray(f.items) ? f.items : [], as = RD('donsem:assets'), ai = as && Array.isArray(as.items) ? as.items : [];
-      const pl = RD('donsem:plans'), plans = pl && Array.isArray(pl.items) ? pl.items.filter(p => String(p.date || p.d || '') >= ISO(n)).slice(0, 5) : [];
+      const pl = RD('donsem:plans'), pi0 = pl && Array.isArray(pl.items) ? pl.items.filter(p => p && p.s && !p.done) : [], plans = []; // 오늘부터 60일, 반복 일정도 날짜마다 (12-20)
+      for (let k = 0; k <= 60 && plans.length < 12; k++) { const ds = ISO(new Date(n.getFullYear(), n.getMonth(), n.getDate() + k)); pi0.forEach(p => { const o = planOcc(p, ds); if (o && (o.s === ds || k === 0) && plans.length < 12) plans.push({ date: ds, title: String(p.t || '').slice(0, 40), time: p.allDay === false ? p.st : '하루 종일', place: p.place || undefined }); }); }
       const sum = l => l.reduce((s, e) => s + e.amt, 0);
       return { today: ISO(n), thisMonth: { spent: sum(outs), income: sum(ins), budget: (b && b.budget) || 0, byCat: sumBy(outs), records: mo.length },
         fixed: fx.slice(0, 15).map(x => ({ name: x.name || x.cat, amt: +x.amt, when: x.cycle === 'year' ? '매년' : `매달 ${x.day}일` })),
         assets: ai.length ? { total: sum(ai.filter(x => x.kind !== 'debt').map(x => ({ amt: +x.amt || 0 }))), debt: sum(ai.filter(x => x.kind === 'debt').map(x => ({ amt: +x.amt || 0 }))), items: ai.slice(0, 12).map(x => ({ name: x.name, kind: x.kind, amt: +x.amt || 0 })) } : '자산 기록 없음',
-        plans: plans.length ? plans.map(p => JSON.stringify(p).slice(0, 120)) : '일정 없음', hasRecords: es.length > 0, ...budgetTip(es, b, n) };
+        plans: plans.length ? plans : '일정 없음', hasRecords: es.length > 0, ...budgetTip(es, b, n) };
     }
     if (name === 'get_records') {
       const { es } = budgetData(), q = String(a.q || '').trim();
@@ -4466,10 +4553,10 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       await Promise.all([!kb || !kb.length ? loadKb() : 0, new Promise(r => setTimeout(r, 650)), needTax ? new Promise(r => { const s = document.createElement('script'); s.src = '/salary/table.js'; s.onload = s.onerror = r; document.head.append(s); }) : 0]);
       // 짧고 단순한 말은 바로 처리하고, 여러 단계가 필요한 말(계획·비교·"~하면")은 셈이 에이전트가 도구를 써서 해요
       const multi = q.length > 26 || /하면|줄이면|비교|계획|어떻게|추천|분석|정리|그리고|랑 |고쳐|지워|수정|삭제/.test(q);
-      const talk0 = multi ? null : smallTalk(q), did0 = talk0 || multi ? null : act(q), my0 = talk0 || did0 || multi ? null : mine(q);
+      const talk0 = multi ? null : smallTalk(q), did0 = talk0 ? null : multi ? planAct(korNum(q.replace(/\s+/g, ' ').trim())) : act(q), my0 = talk0 || did0 || multi ? null : mine(q);
       const step = s => { const sp = thinking.querySelector('span'); if (sp) sp.innerHTML = `${esc(s)}<i>.</i><i>.</i><i>.</i>`; };
       const ai = talk0 || did0 || my0 ? null : await askAI(q, step); // 바로 못 한 말은 셈이 에이전트가 (실패하면 아래 설명 찾기)
-      thinking.remove();
+      thinking.remove(); if (did0 || ai) donsemFresh();
       const talk = talk0, did = did0 || ai, hits = talk || did ? [] : search(q), calc = talk || did ? null : calcFor(q), my = talk || did ? null : my0;
       let html = '';
       if (talk) html = `<div class="ai-a">${talk}</div>`;
@@ -4648,7 +4735,8 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
         const log = box.querySelector('.ai-log'), w = (sp.get('w') || '더치페이').slice(0, 20), per = Math.ceil(tot / N / 10) * 10;
         box.classList.add('chatting');
         log.insertAdjacentHTML('beforeend', tot ? `<div class="ai-a ai-did"><span class="ai-src">친구가 보낸 정산 요청</span><b>${esc(w)} 1인당 ${won(per)}이에요</b><p>총 ${won(tot)}을 ${N}명이 나눴어요. 보내고 나면 가계부에도 적어 둘까요?</p></div>` : `<div class="ai-a"><b>친구가 셈이를 소개했어요 🌱</b><p>"커피 4500원 썼어", "월세 50만 매달 25일"처럼 말만 하면 제가 대신 적고, 계산하고, 챙겨 드려요. 가입도 필요 없어요.</p></div>`);
-        const rec = tot ? act(`${w.replace(/[?？]/g, '')} ${per}원 썼어`) : null;
+        // 12-20: 링크를 열기만 해도 가계부에 적히던 것을 고쳤어요 → 「적어 두기」를 눌러야 적어요
+        const rec = tot ? { html: confirmCard('내 몫을 가계부에 적어 둘까요?', [['메모', esc(w)], ['금액', won(per)], ['분류', esc(catOf(w))]], () => recNow('out', catOf(w), per, today(), w), '적어 두기') } : null;
         if (rec) log.insertAdjacentHTML('beforeend', `<div class="ai-a">${rec.html}</div>`);
         history.replaceState(null, '', location.pathname);
       }, 500);
@@ -4758,6 +4846,10 @@ function withFixed(entries) {
   });
   return out.length ? entries.concat(out) : entries;
 }
+// 12-20: 다른 곳(셈이·다른 탭·뒤로 가기)에서 바뀐 기록을 지금 화면이 다시 읽게 해요. 안 그러면 옛 기록으로 덮어써요
+function donsemFresh() { ['donsem:fixed-sync', 'donsem:assets-sync', 'donsem:data'].forEach(n => window.dispatchEvent(new Event(n))); }
+addEventListener('storage', e => { if (!e.key || /^donsem:(budget|plans|fixed|assets)$/.test(e.key)) donsemFresh(); });
+addEventListener('pageshow', e => { if (e.persisted) donsemFresh(); });
 // ── 내 일정 (캘린더) 반복·알림: 가계부 달력과 알림(종)에서 같이 써요 ──
 const plK = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const plD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -4813,6 +4905,13 @@ function planAlarmsDue() {
   };
   setTimeout(check, 1500); setInterval(check, 60000);
 })();
+// 12-20: 아이폰 사파리는 data: 주소로 연 달력 파일을 막아요(눌러도 아무 일도 안 일어났어요) → 파일 주소(blob)로 열어서 「캘린더에 추가」 창을 띄워요
+function icsIOS(ics) {
+  if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return false;
+  const u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  location.href = u; setTimeout(() => URL.revokeObjectURL(u), 60000);
+  return true;
+}
 // 내 일정 → 휴대폰 달력 파일 (.ics)
 function planIcs(p) {
   const esc2 = t => String(t || '').replace(/[\;,]/g, m => '\\' + m).replace(/\n/g, '\\n'), ymd = d => d.replace(/-/g, '');
@@ -4823,7 +4922,7 @@ function planIcs(p) {
     timed ? `DTSTART:${t2(p.s, p.st)}` : `DTSTART;VALUE=DATE:${ymd(p.s)}`, timed ? `DTEND:${t2(p.e || p.s, p.et || p.st)}` : `DTEND;VALUE=DATE:${nx(p.e || p.s)}`,
     ...(rr ? [`RRULE:FREQ=${rr}`] : []), `SUMMARY:${esc2(p.t)}`, ...(p.place ? [`LOCATION:${esc2(p.place)}`] : []), ...(p.memo ? [`DESCRIPTION:${esc2(p.memo)}`] : []), 'END:VEVENT'];
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//doncalculator.com//donsem//KO', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
-  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); return; }
+  if (icsIOS(ics)) return;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = `돈셈-${p.t}.ics`;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   if (typeof toast === 'function') toast('달력 파일을 저장했어요. 파일을 열면 휴대폰 달력에 들어가요.');
@@ -4833,10 +4932,10 @@ function mcIcs(list, name) {
   const next = d => { const [y, m, dd] = d.split('-').map(Number), x = new Date(y, m - 1, dd + 1); return `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`; };
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const ev = list.map(e => ['BEGIN:VEVENT', `UID:${ymd(e.d)}-${encodeURIComponent(e.t).slice(0, 40)}@doncalculator.com`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(e.d)}`, `DTEND;VALUE=DATE:${next(e.d)}`,
-    `SUMMARY:${esc2((e.from ? '[마감] ' : '') + e.t)}`, `DESCRIPTION:${esc2(e.who + (e.when ? `\n(날짜: ${e.when})` : ''))}`, `URL:https://doncalculator.com${e.go ? e.go[0] : '/money-calendar/'}`, 'TRANSP:TRANSPARENT',
+    `SUMMARY:${esc2((e.from ? '[마감] ' : '') + e.t)}`, `DESCRIPTION:${esc2(e.who + (e.when ? `\n(날짜: ${e.when})` : '') + `\nhttps://doncalculator.com${e.go ? e.go[0] : '/money-calendar/'}`)}`, 'TRANSP:TRANSPARENT',
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc2(`내일 ${e.t}`)}`, 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT'].join('\r\n')).join('\r\n');
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//doncalculator.com//donsem money calendar//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:돈셈 돈 달력', ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
-  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); return; }
+  if (icsIOS(ics)) return;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -4877,25 +4976,30 @@ function mcIcs(list, name) {
 })();
 
 // ── 월급날 D-day: donsem:budget.payday = { day: 1~31 (32는 말일), early: 주말이면 금요일로 앞당겨요 } ──
+// 12-20: 평일 공휴일도 앞당겨요 (예: 12월 25일 크리스마스 → 24일). 해마다 새 해를 더해요 (가계부 달력의 공휴일 목록과 같게)
+const PAY_OFF = { 2026: '0101 0216 0217 0218 0302 0501 0505 0525 0603 0717 0817 0924 0925 1005 1009 1225', 2027: '0101 0208 0209 0301 0503 0505 0513 0719 0816 0914 0915 0916 1004 1011 1227' };
+function payEarly(d) {
+  const off = x => x.getDay() === 0 || x.getDay() === 6 || (PAY_OFF[x.getFullYear()] || '').includes(String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0'));
+  while (off(d)) d.setDate(d.getDate() - 1);
+  return d;
+}
 function paydayInfo(b) {
   const p = b && b.payday;
   if (!p || !(p.day >= 1 && p.day <= 32)) return null;
   const n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
   const dateFor = (y, m) => {
     const last = new Date(y, m + 1, 0).getDate(), d = new Date(y, m, p.day === 32 ? last : Math.min(p.day, last));
-    if (p.early !== false) while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1);
-    return d;
+    return p.early !== false ? payEarly(d) : d;
   };
-  let next = dateFor(t0.getFullYear(), t0.getMonth());
-  if (next < t0) next = dateFor(t0.getFullYear(), t0.getMonth() + 1);
-  const prev = dateFor(next.getFullYear(), next.getMonth() - 1);
+  const y0 = t0.getFullYear(); let m0 = t0.getMonth(); while (dateFor(y0, m0) < t0) m0++; // 1일 월급이 지난달 말로 당겨져도 앞뒤 달이 꼬이지 않게 달을 따로 세요
+  const next = dateFor(y0, m0), prev = dateFor(y0, m0 - 1), prev2 = dateFor(y0, m0 - 2), after = dateFor(y0, m0 + 1);
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const from = ymd(prev), days = Math.round((next - t0) / 864e5), es = Array.isArray(b.entries) ? b.entries : [];
   const inc = es.filter(e => e.type === 'in' && e.date >= from).reduce((a, e) => a + e.amt, 0);
   const out = es.filter(e => e.type === 'out' && e.date >= from).reduce((a, e) => a + e.amt, 0);
   // 지난 월급날부터 들어온 수입이 있으면 그 돈으로, 없으면 한 달 예산으로 계산해요
   const how = inc > 0 ? 'income' : b.budget ? 'budget' : '', left = how === 'income' ? inc - out : how === 'budget' ? b.budget - out : null;
-  return { next, prev, days, inc, out, how, left, perDay: left != null && days > 0 ? Math.floor(Math.max(0, left) / days) : null };
+  return { next, prev, prev2, after, days, inc, out, how, left, perDay: left != null && days > 0 ? Math.floor(Math.max(0, left) / days) : null };
 }
 const paydayLabel = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})`;
 // 첫 화면: 월급날을 정해 두면 '오늘의 돈셈' 위에 한 줄로 보여 줘요
@@ -6055,7 +6159,7 @@ function mountDateAlerts(box) {
 })();
 
 // 아파트 단지 페이지: 「다른 단지와 비교」 차트는 필요할 때만 따로 불러와요 (/apt/cmp.js)
-if (/^\/apt\/\d+-[0-9a-f]{6}\/$/.test(location.pathname)) { const s = document.createElement("script"); s.src = "/apt/cmp.js?v=6"; s.defer = true; document.body.appendChild(s); }
+if (/^\/apt\/\d+-[0-9a-f]{6}\/$/.test(location.pathname)) { const s = document.createElement("script"); s.src = "/apt/cmp.js?v=7"; s.defer = true; document.body.appendChild(s); }
 
 // ── 관심 단지 ☆ (단지 페이지에서 저장, donsem:apt-fav): 새로 신고된 실거래를 6시간마다 확인해서 알림함에 보여 줘요 (마이 화면에는 아무것도 넣지 않아요) ──
 function aptWon(v) { const t = aptMan(v); return t.endsWith('만') ? t + ' 원' : t + (v % 10000 ? '만 원' : ' 원'); }

@@ -497,7 +497,7 @@
       const p = data.payday || { day: 25, early: true };
       box.innerHTML = `<label for="b-pd-day">월급날</label>
         <div class="field"><select id="b-pd-day">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${p.day === i + 1 ? ' selected' : ''}>매달 ${i + 1}일</option>`).join('')}<option value="32"${p.day === 32 ? ' selected' : ''}>매달 말일</option></select></div>
-        <label class="pd-check"><input type="checkbox" id="b-pd-early"${p.early !== false ? ' checked' : ''}> 주말이면 금요일에 미리 받아요</label>
+        <label class="pd-check"><input type="checkbox" id="b-pd-early"${p.early !== false ? ' checked' : ''}> 주말·공휴일이면 그 전 평일에 미리 받아요</label>
         <div class="row-btns"><button type="button" class="btn fill" id="b-pd-ok">저장</button><button type="button" class="btn line" id="b-pd-cancel">취소</button></div>
         ${data.payday ? '<button type="button" class="link danger" id="b-pd-del">월급날 지우기</button>' : ''}`;
       $('b-pd-ok').addEventListener('click', () => { data.payday = cleanPay({ day: Number($('b-pd-day').value), early: $('b-pd-early').checked }); editingPay = false; save(); render(); toast('월급날을 저장했어요.'); });
@@ -876,12 +876,11 @@
     let sum = 0; for (let d = 1; d <= upTo; d++) (fx[d] || []).forEach(x => { sum += Number(x.amt); });
     return sum;
   }
-  function payDayOf(y, m) { // 이 달 월급날 (주말이면 금요일로 당겨요, 32는 말일)
+  function payDayOf(y, m) { // 이 달 월급날 (주말·공휴일이면 그 전 평일로 당겨요, 32는 말일)
     const p = data.payday;
     if (!p) return '';
     const last = new Date(y, m, 0).getDate(), d = new Date(y, m - 1, p.day === 32 ? last : Math.min(p.day, last));
-    if (p.early !== false) while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1);
-    return iso(d);
+    return iso(p.early !== false ? payEarly(d) : d);
   }
   // 토스 가계부처럼: 칸 아래에 그날 수입(보라)·지출(회색) 금액. 일정이 많으면 첫 번째만 보이고 「+n개」로 줄여요
   const calWon = n => n < 1e6 ? n.toLocaleString('ko-KR') : short(n);
@@ -1084,7 +1083,7 @@
     const heatMax = Math.max(1, ...Object.values(by).map(d => d.out));
     // 12-13 공휴일이 있는 주는 모든 칸에 이름 줄 자리를 비워 둬서, 여러 날 일정 막대가 공휴일 이름을 덮지 않게 해요
     // 월급날엔 💰 표시 (12-13 무지출 빨간 점은 헷갈려서 없앰)
-    const payKey = payDayOf(y, m);
+    const payKeys = [payDayOf(y, m), payDayOf(y, m + 1)], payKey = payKeys.includes(selDay) ? selDay : payKeys[0]; // 1일 월급은 쉬는 날이면 이 달 말로 당겨져요
     let cells = '';
     const focus = selDay && selDay.startsWith(month) ? Number(selDay.slice(8)) : month === iso(today).slice(0, 7) ? today.getDate() : 1;
     const row0 = fold ? Math.floor((first + focus - 1) / 7) : 0, row1 = fold ? row0 + 1 : rows;
@@ -1097,7 +1096,7 @@
         const span = st ? Math.min(Math.round((new Date((p.e || p.s) + 'T00:00:00') - dt) / 864e5), 6 - dow) + 1 : 1;
         return `<span class="cal-plan ${p.kind === 'task' ? 'task ' : ''}pc-${p.c}${p.done ? ' done' : ''}${st ? ' st' : ''}${en ? ' en' : ''}${span > 1 ? ' long' : ''}"${span > 1 ? ` style="--span:${span}"` : ''}>${st ? (p.kind === 'task' ? TK_ICO : '') + esc(p.t) : '&nbsp;'}</span>`; });
       cells += `<button type="button"${hv ? ` style="--heat:${hv.toFixed(2)}"` : ''} class="cal-day${hv ? ' hot' : ''}${hol ? ' hol' : ''}${own ? '' : ' out'}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}${key === iso(today) ? ' today' : ''}${key === selDay ? ' sel' : ''}" data-day="${key}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일${hol ? ' ' + hol : ''}${ps.length ? ' 일정 ' + ps.map(p => p.t).join(', ') : ''}${fs.length ? ' 고정지출 ' + fs.map(x => `${x.name || x.cat} ${won(Number(x.amt))}`).join(', ') : ''}${ms.length ? ' 돈 일정 ' + ms.map(e => e.t).join(', ') : ''}${t && t.out ? ` 지출 ${won(t.out)}` : ''}${t && t.in ? ` 수입 ${won(t.in)}` : ''}">
-        <span class="cal-n">${dt.getDate()}</span>${hol ? `<span class="cal-hol">${hol}</span>` : wkHol ? '<span class="cal-hol" aria-hidden="true">&nbsp;</span>' : ''}${calTags([...chips, ...(key === payKey ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx${x.c ? ' fxc pc-' + esc(x.c) : ''}">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key).map(e => `<span class="cal-fx paid${e.type === 'in' ? ' inc' : ''}">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
+        <span class="cal-n">${dt.getDate()}</span>${hol ? `<span class="cal-hol">${hol}</span>` : wkHol ? '<span class="cal-hol" aria-hidden="true">&nbsp;</span>' : ''}${calTags([...chips, ...(payKeys.includes(key) ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx${x.c ? ' fxc pc-' + esc(x.c) : ''}">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key).map(e => `<span class="cal-fx paid${e.type === 'in' ? ' inc' : ''}">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
     }
     const nowYm = iso(today).slice(0, 7);
     // 토스처럼 달력 위에 이달 지출·수입 합계
@@ -1344,7 +1343,7 @@
   });
 
   // 같은 화면의 고정지출·내 자산에서 바꾸면 달력도 바로 다시 그려요
-  window.addEventListener('donsem:data', () => { data = load(); try { const k = sessionStorage.getItem('donsem:selday'); if (k && /^\d{4}-\d{2}-\d{2}$/.test(k)) { selDay = k; month = k.slice(0, 7); } sessionStorage.removeItem('donsem:selday'); } catch (e) { /* 괜찮아요 */ } render(); });
+  window.addEventListener('donsem:data', () => { data = load(); plans = loadPlans(); try { const k = sessionStorage.getItem('donsem:selday'); if (k && /^\d{4}-\d{2}-\d{2}$/.test(k)) { selDay = k; month = k.slice(0, 7); } sessionStorage.removeItem('donsem:selday'); } catch (e) { /* 괜찮아요 */ } render(); });
 
   drawCats();
   render();

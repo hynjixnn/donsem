@@ -53,7 +53,7 @@
   const md = d => `${d.getMonth() + 1}월 ${d.getDate()}일`, box = document.getElementById('pd-res');
   let b = rd('donsem:budget'); if (!b || typeof b !== 'object') b = { entries: [], budget: 0 };
   const setter = (cur) => {
-    box.innerHTML = `<div class="nf-res"><b class="pd-q">월급날이 언제예요?</b><p class="nf-note" style="margin-top:4px">정해 두면 그날 아침 알림함에 정산서가 나와요. 주말이면 금요일로 앞당겨요.</p>
+    box.innerHTML = `<div class="nf-res"><b class="pd-q">월급날이 언제예요?</b><p class="nf-note" style="margin-top:4px">정해 두면 그날 아침 알림함에 정산서가 나와요. 주말·공휴일이면 그 전 평일로 앞당겨요.</p>
       <div class="field"><select id="pd-day" class="pd-sel">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}"${cur === i + 1 ? ' selected' : ''}>매달 ${i + 1}일</option>`).join('')}<option value="32"${cur === 32 ? ' selected' : ''}>매달 말일</option></select></div>
       <button type="button" class="btn fill pd-save" id="pd-save">이 날로 정하기</button></div>`;
     if (!cur) document.getElementById('pd-day').value = '25';
@@ -67,15 +67,14 @@
   function draw() {
     const pi = paydayInfo(b);
     if (!pi) return setter(0);
-    const p = b.payday, dateFor = (y, m) => { const last = new Date(y, m + 1, 0).getDate(), d = new Date(y, m, p.day === 32 ? last : Math.min(p.day, last)); if (p.early !== false) while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1); return d; };
     const es = withFixed(Array.isArray(b.entries) ? b.entries : []), sum = (a, z, ty) => es.filter(e => e.type === ty && e.date >= a && e.date < z).reduce((s, e) => s + e.amt, 0);
     // 지난 월급 주기: 오늘이 월급날이면 「지난 월급날 ~ 어제」, 아니면 「그 전 월급날 ~ 지난 월급날 전날」
-    const endD = pi.days === 0 ? pi.next : pi.prev, startD = pi.days === 0 ? pi.prev : dateFor(pi.prev.getFullYear(), pi.prev.getMonth() - 1);
+    const endD = pi.days === 0 ? pi.next : pi.prev, startD = pi.days === 0 ? pi.prev : pi.prev2;
     const a = iso(startD), z = iso(endD), lin = sum(a, z, 'in'), lout = sum(a, z, 'out'), lsave = lin - lout;
     const cat = {}; es.filter(e => e.type === 'out' && e.date >= a && e.date < z).forEach(e => { cat[e.cat || '기타'] = (cat[e.cat || '기타'] || 0) + e.amt; });
     const cats = Object.entries(cat).sort((x, y) => y[1] - x[1]).slice(0, 3);
     // 다음 월급날까지 빠져나갈 고정지출
-    const t0 = new Date(); t0.setHours(0, 0, 0, 0); const nx = pi.days === 0 ? dateFor(pi.next.getFullYear(), pi.next.getMonth() + 1) : pi.next;
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0); const nx = pi.days === 0 ? pi.after : pi.next;
     const f = rd('donsem:fixed'), fx = f && Array.isArray(f.items) ? f.items.filter(x => +x.amt > 0 && +x.day > 0) : [], due = [];
     for (let d = new Date(t0); d < nx; d.setDate(d.getDate() + 1)) { const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
       fx.forEach(x => { if (Math.min(+x.day, last) === d.getDate() && (x.cycle !== 'year' || +x.month === d.getMonth() + 1)) due.push([new Date(d), x]); }); }
@@ -93,7 +92,7 @@
       ${pi.perDay != null && pi.days ? `<div class="nf-res"><h3>이번 달 하루 쓸 수 있는 돈</h3><div class="rows">${row('남은 돈', won(pi.left))}${row(`월급날까지 ${pi.days}일`, `하루 ${won(pi.perDay)}`)}</div></div>` : ''}
       <div class="nf-res"><h3>월급 들어온 날 할 일 3가지</h3><ol class="cl-next"><li><b>저축 먼저 떼기</b> · 남는 돈을 모으는 게 아니라, 모을 돈을 먼저 옮겨 두세요.</li><li><b>이번 달 예산 정하기</b> · 지난달 쓴 돈을 보고 한 달 예산을 정해요. <a href="/budget/">캘린더 ›</a></li><li><b>빠져나갈 돈 확인</b> · 위 고정지출만큼 통장에 남겨 두세요.</li></ol></div>
       <div class="rc-act"><a class="btn line" href="/budget/">월급 기록하기</a><a class="btn fill" href="/?semi=ask&q=${encodeURIComponent('월급 들어왔어. 이번 달 돈 정리해 줘')}">셈이랑 정리하기</a></div>`;
-    document.getElementById('pd-chg').addEventListener('click', () => setter(p.day));
+    document.getElementById('pd-chg').addEventListener('click', () => setter(b.payday.day));
   }
   draw();
 })();

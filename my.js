@@ -7,7 +7,12 @@
     { key: 'donsem:fixed', list: 'items', name: '고정지출' },
     { key: 'donsem:assets', list: 'items', name: '내 자산 항목' },
     { key: 'donsem:goals', list: 'goals', name: '목표' },
+    { key: 'donsem:plans', list: 'items', name: '일정·할 일' },
+    { key: 'donsem:semi-mem', list: 'items', name: '셈이가 기억하는 것' },
   ];
+  // 12-20: 「전체 백업」인데 빠져 있던 기록들. 이 기기에 없는 것만 채워 넣어요 (이용권·결제 열쇠는 일부러 안 넣어요)
+  const MORE = [['deco', '캘린더 꾸미기'], ['points', '셈 포인트'], ['attend', '출석'], ['bn-attend', '혜택 출석'], ['restore', '이어 살리기'], ['xp', '배움 점수'], ['path-chest', '배움 길 상자'], ['semi-zones', '관심 구역'], ['redev-my', '내 재건축 구역'], ['apt-fav', '관심 단지'], ['apt-folders', '관심 단지 폴더'], ['homes', '저장한 집'], ['dec', '연말 할 일'], ['ye-check', '연말정산 점검'], ['work', '출퇴근 주소'], ['qa-learn', '분류 기억'], ['qa-brands', '직접 추가한 브랜드'], ['mc-sub', '돈 달력 알림'], ['mc-me', '돈 달력 설정'], ['date-alerts', '날짜 알림'], ['fixed-gone', ''], ['chat-style', ''], ['age-grp', '']];
+  const bare = v => v == null || v === '' || v === 'null' || v === '[]' || v === '{}' || /^\{"n":0\b/.test(v);
   const read = key => { try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; } };
   const write = (key, v) => { try { localStorage.setItem(key, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* 저장이 막힌 브라우저 */ } };
   // 목록이 아닌 기록들: 퀴즈(돈나무 포함), 무지출 도장, 돈BTI 결과, 즐겨찾기 — 날짜·이름 단위로 합쳐요
@@ -20,10 +25,12 @@
     const nsNew = ns ? ns.days.filter(x => !(myNs.days || []).includes(x)).length : 0;
     const mtNew = typeof d.moneyType === 'string' && /^[su][pf][ar][mw]$/.test(d.moneyType) && !rawStr('donsem:money-type') ? 1 : 0;
     const favNew = favs.filter(x => !myFavs.includes(x)).length;
+    const more = d.more && typeof d.more === 'object' ? MORE.filter(([k]) => typeof d.more[k] === 'string' && !bare(d.more[k]) && bare(rawStr('donsem:' + k))) : [];
     return {
-      list: [qNew && `퀴즈 기록 ${qNew}일`, nsNew && `무지출 도장 ${nsNew}개`, mtNew && '돈BTI 결과', favNew && `즐겨찾기 ${favNew}개`].filter(Boolean),
-      count: qNew + nsNew + mtNew + favNew,
+      list: [qNew && `퀴즈 기록 ${qNew}일`, nsNew && `무지출 도장 ${nsNew}개`, mtNew && '돈BTI 결과', favNew && `즐겨찾기 ${favNew}개`, ...more.map(x => x[1])].filter(Boolean),
+      count: qNew + nsNew + mtNew + favNew + more.length,
       apply() {
+        more.forEach(([k]) => write('donsem:' + k, d.more[k]));
         if (q) {
           const days = Object.assign({}, q.days, myQ.days || {}), prac = Object.assign({}, q.prac || {}), full = Object.assign({}, q.full || {}, myQ.full || {});
           Object.entries(myQ.prac || {}).forEach(([k, v]) => { prac[k] = Math.max(prac[k] || 0, v); });
@@ -68,9 +75,10 @@
     const out = { app: 'donsem-all', version: 1, saved: new Date().toISOString() };
     PARTS.forEach(p => { out[p.key.split(':')[1]] = read(p.key); });
     out.quiz = read('donsem:quiz'); out.nospend = read('donsem:nospend'); out.moneyType = rawStr('donsem:money-type'); out.favs = read('donsem:favs'); out.profile = read('donsem:profile');
+    out.more = {}; MORE.forEach(([k]) => { const v = rawStr('donsem:' + k); if (!bare(v)) out.more[k] = v; });
     const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
-    a.href = url; a.download = `돈셈-전체-백업-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
+    a.href = url; a.download = `돈셈-전체-백업-${ymdOf(new Date()).replace(/-/g, '')}.json`;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('전체 백업 파일을 저장했어요. 안전한 곳에 보관하세요.');
@@ -95,7 +103,8 @@
     extra.apply();
     plan.forEach(({ p, incoming, mine, fresh }) => {
       if (!fresh.length && !(incoming && incoming.history)) return;
-      const merged = Object.assign({}, incoming || {}, mine);
+      const merged = Object.assign({}, incoming || {}, mine), none = v => v == null || v === 0 || v === '' || (typeof v === 'object' && !Object.keys(v).length);
+      Object.keys(incoming || {}).forEach(k => { if (none(mine[k])) merged[k] = incoming[k]; }); // 새 기기의 빈 설정이 백업 값(월급날·분류 예산)을 지우지 않게
       merged[p.list] = (Array.isArray(mine[p.list]) ? mine[p.list] : []).concat(fresh);
       if (p.key === 'donsem:budget' && !mine.budget && incoming && incoming.budget) merged.budget = Number(incoming.budget) || 0;
       if (p.key === 'donsem:assets') merged.history = Object.assign({}, (incoming && incoming.history) || {}, mine.history || {});
@@ -220,6 +229,8 @@
       return `<li class="${ok ? 'ok' : ''}"><a href="${href}"><span class="ms-ic" aria-hidden="true">${ok ? '✅' : ic}</span><span class="ms-t"><b>${e2(t)}</b><i class="ms-bar"><i style="width:${pct}%"></i></i></span><em>${goal > 1 ? `${Math.min(v, goal)}/${goal}` : ok ? '완료' : '하러 가기'}</em></a></li>`; }).join('');
   })();
 
+  // 2027년부터는 지난 「12월 31일 전 체크리스트」 줄을 숨겨요
+  if (Date.now() >= Date.UTC(2026, 11, 31, 15)) { const l = document.querySelector('.set-row[href="/guide/year-end-1231/"]'); if (l) l.closest('li').hidden = true; }
   // 이미 홈 화면 앱으로 열었다면 설치 안내 대신 확인 문구
   if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true) {
     $('my-install').innerHTML = '<span class="my-installed">✓</span> 지금 홈 화면에 설치한 돈셈 앱으로 쓰고 있어요.'; // 체크 표시가 줄 끝에 홀로 떨어지지 않게 앞에 둬요

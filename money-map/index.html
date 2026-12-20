@@ -93,7 +93,7 @@
     const t = [
       ['한 달 실수령액', won(th.net), `세금·4대보험 ${won(th.cut)}이 빠져요`, '/salary/', 'salary'],
       ['내 연봉 순위', '상위 ' + topText(top), '국세청 근로소득자 2,108만 명 기준', '/salary-rank/', 'salary-rank'],
-      [diff >= 0 ? '연말정산 예상 환급' : '연말정산 더 낼 세금', (diff >= 0 ? '+' : '-') + won(Math.abs(diff)), `카드 한 달 ${man(C)}, 다른 공제 없을 때`, '/year-end-tax/', 'year-end-tax'],
+      [diff >= 0 ? '연말정산 예상 환급' : '연말정산 더 낼 세금', (diff >= 0 ? '+' : '') + won(Math.abs(diff)), `카드 한 달 ${man(C)}, 다른 공제 없을 때`, '/year-end-tax/', 'year-end-tax'],
     ];
     if (!Y27 && plus > 0) t.push(['12월 31일 전 연금저축 100만 원 넣으면', '+' + won(plus), '올해 환급이 이만큼 더 늘어요', '/pension/', 'pension']);
     t.push([`${yrs}년 다니고 그만두면 퇴직금`, '약 ' + won(sev), '세전 · 상여금 빼고 어림', '/severance/', 'severance'],

@@ -144,6 +144,7 @@
   });
   // 다른 탭에서 내 자산을 고치면 진행률도 바로 바꿔요
   window.addEventListener('storage', e => { if (e.key === ASSETS_KEY || e.key === KEY) { data = load(); render(); } });
+  window.addEventListener('pageshow', e => { if (e.persisted) { data = load(); render(); } });
 
   // ── 백업 ──
   function download(name, text, mime) {
