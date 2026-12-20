@@ -149,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ── 휴대폰 계산기: 결과 금액이 화면 안에 있어도 아래 메뉴에 가려져 있으면, 떠 있는 결과 줄을 보여 줘요 (12-16: 해외주식 화면에서 답이 안 보이던 것) ──
 document.addEventListener('DOMContentLoaded', () => {
-  const res = document.querySelector('.card > .result, .cs > .result');
+  const res = document.querySelector('.card > .result, .cs > .result:not(#rdc-out)');
   if (!res || !window.matchMedia) return;
   const phone = matchMedia('(max-width: 640px)');
   let wait = 0;
@@ -172,3 +172,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (/^\/(?:apt\/(?:\d{5}-|my\/)|redev\/|real-estate\/|moneystory\/)/.test(location.pathname)) add();
   else document.addEventListener('DOMContentLoaded', () => { if (document.querySelector('.result')) add(); });
 })();
+
+// ── 「답 먼저」 계산기(.cs) 공통 (12-20) ──
+// 1) 엑셀·공유·저장은 화면에 보이는 칸만 읽어서, 누르는 순간만 접힌 조건과 결과를 펴요 (바로 다시 접어서 눈에는 안 보여요)
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.share button, .save button, .calc-report'), card = b && document.querySelector('.cs') && document.querySelector('.cs').closest('.card'); if (!card) return;
+  const cond = document.getElementById('cs-cond'), back = [];
+  if (!card.classList.contains('slip-open')) { card.classList.add('slip-open'); back.push(() => card.classList.remove('slip-open')); }
+  if (cond && !cond.classList.contains('open')) { cond.classList.add('open'); back.push(() => cond.classList.remove('open')); }
+  if (back.length) setTimeout(() => back.forEach(f => f()));
+}, true);
+// 2) 「지난번에 입력한 숫자를 불러왔어요」는 입력칸 바로 아래에 둬요
+(() => { const put = () => { const n = document.querySelector('.cs > .shared-note'); if (n) document.querySelector('.cs-in').append(n); }; document.addEventListener('DOMContentLoaded', () => { put(); setTimeout(put, 300); }); addEventListener('load', put); })();

@@ -42,7 +42,7 @@
     <div class="top-right"><div class="top-links"><a class="all" href="/budget/">가계부</a><a class="all" href="/assets/">내 자산</a><a class="all" href="/calculators/">모든 계산기</a></div><button type="button" class="theme-btn" aria-label="화면 모드 바꾸기 (지금: 라이트)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
   </div>
 </header>
-<div class="wrap">
+<div class="wrap cs-wide">
   <nav>
     <a href="/savings/">적금 이자</a>
     <a href="/deposit/">예금 이자</a>
@@ -83,18 +83,22 @@
     <a href="/date/">날짜</a>
   </nav>
 
-  <section class="card" id="inflation">
+  <section class="card cs-card" id="inflation">
     <h1>물가상승률 계산기</h1>
     <p class="sub">물가가 오르면 같은 돈으로 살 수 있는 게 줄어들어요. 몇 년 뒤 돈의 가치를 계산해요.</p>
     <p class="trust">2026년 기준 · 2026.10.21 업데이트 · <a href="#basis">계산 근거 ↓</a></p>
-    <p class="q-ans"><b>물가가 매년 2% 오르면 10년 뒤 100만 원짜리 물건은 얼마일까요?</b><span>10년 뒤에는 같은 물건을 사는 데 1,218,994원이 필요해요.</span></p>
+    <div class="cs">
+    <div class="cs-in">
     <label>금액</label>
     <div class="field"><input data-k="i_amt" inputmode="numeric" value="1,000,000"><span>원</span></div>
     <label>연 물가상승률</label>
     <div class="field"><input data-k="i_rate" inputmode="decimal" value="2"><span>%</span></div>
     <label>기간</label>
     <div class="field"><input data-k="i_y" inputmode="numeric" value="10"><span>년</span></div>
+    </div>
     <div class="result" id="i_out"></div>
+    <p class="q-ans q-ans-end"><b>물가가 매년 2% 오르면 10년 뒤 100만 원짜리 물건은 얼마일까요?</b><span>10년 뒤에는 같은 물건을 사는 데 1,218,994원이 필요해요.</span></p>
+    </div>
   </section>
 
   <article class="guide g2">

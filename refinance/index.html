@@ -42,7 +42,7 @@
     <div class="top-right"><div class="top-links"><a class="all" href="/budget/">가계부</a><a class="all" href="/assets/">내 자산</a><a class="all" href="/calculators/">모든 계산기</a></div><button type="button" class="theme-btn" aria-label="화면 모드 바꾸기 (지금: 라이트)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
   </div>
 </header>
-<div class="wrap">
+<div class="wrap cs-wide">
   <nav>
     <a href="/savings/">적금 이자</a>
     <a href="/deposit/">예금 이자</a>
@@ -83,24 +83,32 @@
     <a href="/date/">날짜</a>
   </nav>
 
-  <section class="card" id="refinance">
+  <section class="card cs-card cs-fold" id="refinance">
     <h1>대출 갈아타기 계산기</h1>
     <p class="sub">금리가 낮은 대출로 갈아타면 수수료를 내고도 이득인지 계산해요.</p>
     <p class="trust">2026년 기준 · 2026.10.21 업데이트 · <a href="#basis">계산 근거 ↓</a></p>
-    <p class="q-ans"><b>대출 2억 원을 금리 5%에서 4%로 갈아타면 얼마나 아끼나요?</b><span>남은 기간 20년이면 중도상환수수료와 비용을 빼고도 24,558,197원을 아껴요.</span></p>
+    <div class="cs">
+    <div class="cs-in">
     <label>남은 대출 원금</label>
     <div class="field"><input data-k="f_amt" inputmode="numeric" value="200,000,000"><span>원</span></div>
+    <div class="cs-2"><div><label>지금 대출 금리 (연)</label><div class="field"><input data-k="f_old" inputmode="decimal" value="5"><span>%</span></div></div><div><label>갈아탈 대출 금리 (연)</label><div class="field"><input data-k="f_new" inputmode="decimal" value="4"><span>%</span></div></div></div>
+    </div>
+    <div class="result" id="f_out"></div>
+    <button type="button" class="cs-h cs-slip" id="cs-slip" aria-expanded="false" data-keep="매달 줄어드는|수수료 되찾는"><b>자세한 계산 결과</b><em>펼치기</em></button>
+    <div class="cs-cond" id="cs-cond">
+    <button type="button" class="cs-h" id="cs-more" aria-expanded="false" aria-controls="cs-body"><b>지금 이 조건으로 계산했어요</b><em>바꾸기</em></button>
+    <div class="cs-chips" id="cs-chips"><button type="button" data-c="f_n" data-n="남은">남은 240개월</button><button type="button" data-c="f_fee" data-n="수수료">수수료 0.6%</button><button type="button" data-c="f_cost" data-n="비용">비용 15만 원</button></div>
+    <div class="cs-body" id="cs-body">
     <label>남은 기간</label>
     <div class="field"><input data-k="f_n" inputmode="numeric" value="240"><span>개월</span></div>
-    <label>지금 대출 금리 (연)</label>
-    <div class="field"><input data-k="f_old" inputmode="decimal" value="5"><span>%</span></div>
-    <label>갈아탈 대출 금리 (연)</label>
-    <div class="field"><input data-k="f_new" inputmode="decimal" value="4"><span>%</span></div>
     <label>중도상환수수료율 (지금 대출, 없으면 0)</label>
     <div class="field"><input data-k="f_fee" inputmode="decimal" value="0.6"><span>%</span></div>
     <label>그 밖의 비용 (인지세, 설정비 등, 없으면 0)</label>
     <div class="field"><input data-k="f_cost" inputmode="numeric" value="150,000"><span>원</span></div>
-    <div class="result" id="f_out"></div>
+    </div>
+    </div>
+    <p class="q-ans q-ans-end"><b>대출 2억 원을 금리 5%에서 4%로 갈아타면 얼마나 아끼나요?</b><span>남은 기간 20년이면 중도상환수수료와 비용을 빼고도 24,558,197원을 아껴요.</span></p>
+    </div>
   </section>
 
   <article class="guide g2">
@@ -138,6 +146,7 @@
   </footer>
 </div>
 <script src="/app.js"></script>
+<script src="/cs.js"></script>
 <!-- Cloudflare Web Analytics: 쿠키 없이 방문 수만 세요 --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4ddea5349bb94a689667508931ca47d8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

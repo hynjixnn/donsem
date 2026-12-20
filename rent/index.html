@@ -42,7 +42,7 @@
     <div class="top-right"><div class="top-links"><a class="all" href="/budget/">가계부</a><a class="all" href="/assets/">내 자산</a><a class="all" href="/calculators/">모든 계산기</a></div><button type="button" class="theme-btn" aria-label="화면 모드 바꾸기 (지금: 라이트)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
   </div>
 </header>
-<div class="wrap">
+<div class="wrap cs-wide">
   <nav>
     <a href="/savings/">적금 이자</a>
     <a href="/deposit/">예금 이자</a>
@@ -83,11 +83,12 @@
     <a href="/date/">날짜</a>
   </nav>
 
-  <section class="card" id="rent">
+  <section class="card cs-card cs-fold" id="rent">
     <h1>전월세 전환 계산기</h1>
     <p class="sub">전세를 월세로, 월세를 전세로 바꾸면 얼마인지 계산해요.</p>
     <p class="trust">2026년 기준 · 2026.10.21 업데이트 · <a href="#basis">계산 근거 ↓</a></p>
-    <p class="q-ans"><b>전세 2억 원을 보증금 5,000만 원 월세로 바꾸면 월세는 얼마인가요?</b><span>전월세 전환율 5%면 월세는 625,000원이에요.</span></p>
+    <div class="cs">
+    <div class="cs-in">
     <label>계산 방향</label>
     <div class="seg" data-k="r_mode"><button data-v="toMonthly" class="on">전세 → 월세</button><button data-v="toJeonse">월세 → 전세</button></div>
     <div data-mode="toMonthly">
@@ -102,9 +103,19 @@
       <label>월세</label>
       <div class="field"><input data-k="r_month" inputmode="numeric" value="700,000"><span>원</span></div>
     </div>
+    </div>
+    <div class="result" id="r_out"></div>
+    <button type="button" class="cs-h cs-slip" id="cs-slip" aria-expanded="false" data-keep="1년 월세"><b>자세한 계산 결과</b><em>펼치기</em></button>
+    <div class="cs-cond" id="cs-cond">
+    <button type="button" class="cs-h" id="cs-more" aria-expanded="false" aria-controls="cs-body"><b>지금 이 조건으로 계산했어요</b><em>바꾸기</em></button>
+    <div class="cs-chips" id="cs-chips"><button type="button" data-c="r_rate" data-n="전환율">전환율 5%</button></div>
+    <div class="cs-body" id="cs-body">
     <label>전월세 전환율 (연)</label>
     <div class="field"><input data-k="r_rate" inputmode="decimal" value="5"><span>%</span></div>
-    <div class="result" id="r_out"></div>
+    </div>
+    </div>
+    <p class="q-ans q-ans-end"><b>전세 2억 원을 보증금 5,000만 원 월세로 바꾸면 월세는 얼마인가요?</b><span>전월세 전환율 5%면 월세는 625,000원이에요.</span></p>
+    </div>
   </section>
 
   <article class="guide g2">
@@ -142,6 +153,7 @@
   </footer>
 </div>
 <script src="/app.js"></script>
+<script src="/cs.js"></script>
 <!-- Cloudflare Web Analytics: 쿠키 없이 방문 수만 세요 --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4ddea5349bb94a689667508931ca47d8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

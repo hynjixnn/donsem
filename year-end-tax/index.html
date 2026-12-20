@@ -42,7 +42,7 @@
     <div class="top-right"><div class="top-links"><a class="all" href="/budget/">가계부</a><a class="all" href="/assets/">내 자산</a><a class="all" href="/calculators/">모든 계산기</a></div><button type="button" class="theme-btn" aria-label="화면 모드 바꾸기 (지금: 라이트)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
   </div>
 </header>
-<div class="wrap">
+<div class="wrap cs-wide">
   <nav>
     <a href="/savings/">적금 이자</a>
     <a href="/deposit/">예금 이자</a>
@@ -83,16 +83,24 @@
     <a href="/date/">날짜</a>
   </nav>
 
-  <section class="card" id="year-end-tax">
+  <section class="card cs-card cs-fold" id="year-end-tax">
     <h1>연말정산 환급 계산기</h1>
     <p class="sub">1년 동안 미리 낸 세금과 실제 낼 세금을 비교해서, 연말정산에서 돌려받을 돈을 미리 계산해요.</p>
     <p class="trust">2026년 귀속 기준 · 2026.11.30 검증 · <a href="#basis">계산 근거 ↓</a></p>
-    <p class="q-ans"><b>총급여 4,000만 원이면 연말정산 환급은 얼마인가요?</b><span>1인 가구가 신용카드 1,500만 원, 체크카드 500만 원을 쓰면 지방소득세 포함 약 43,460원을 돌려받아요 (2026년 귀속).</span></p>
     <a class="ye-dday" href="/guide/year-end-1231/"><b>⏰ 12월 31일 지나면 못 받는 돈 5가지 <i class="ye-dd-n" id="ye-dd-n" hidden></i></b><span>연금저축·고향사랑기부·결혼세액공제… 올해 안에 해야 환급이 늘어요 ›</span></a>
     <script>(function(){var d=new Date(Date.now()+9*3600e3),e=document.getElementById('ye-dd-n');if(!e||d.getUTCMonth()!==11)return;var n=31-d.getUTCDate();e.textContent=n?'D-'+n:'오늘 마감';e.hidden=false;})();</script>
+    <div class="cs">
+    <div class="cs-in">
     <label>총급여 (1년, 비과세 제외)</label>
     <div class="field"><input data-k="ys_pay" inputmode="numeric" value="40,000,000"><span>원</span></div>
     <div class="ys-pdf" id="ys-pdf"><div class="ys-pdf-t"><span class="sc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span><b>간소화 PDF로 자동 채우기</b><small>홈택스에서 받은 연말정산 간소화 PDF를 올리면 아래 칸이 저절로 채워져요. PDF는 이 기기 안에서만 읽고 어디에도 보내지 않아요.</small></span></div><label class="btn line wide ys-pdf-btn"><input type="file" id="ys-pdf-file" accept="application/pdf,.pdf" class="sr-only">PDF 올리기</label><div class="pdf-pw" id="ys-pdf-pw" hidden><input type="password" id="ys-pdf-pwin" placeholder="PDF 비밀번호" autocomplete="off"><button type="button" class="btn fill" id="ys-pdf-go">열기</button></div><p class="sc-msg" id="ys-pdf-msg" aria-live="polite"></p><p class="ys-pdf-how">2026년 사용분 자료는 2027년 1월 15일부터 받을 수 있어요. <a href="/guide/year-end-pdf/">간소화 PDF 받는 법 ›</a></p></div>
+    </div>
+    <div class="result" id="ys_out"></div>
+    <button type="button" class="cs-h cs-slip" id="cs-slip" aria-expanded="false" data-keep="이미 낸 세금|실제 낼 세금"><b>자세한 계산 결과</b><em>펼치기</em></button>
+    <div class="cs-cond" id="cs-cond">
+    <button type="button" class="cs-h" id="cs-more" aria-expanded="false" aria-controls="cs-body"><b>지금 이 조건으로 계산했어요</b><em>바꾸기</em></button>
+    <div class="cs-chips" id="cs-chips"><button type="button" data-c="ys_paid" data-n="이미 낸 세금">이미 낸 세금 없음</button><button type="button" data-c="ys_fam" data-n="가족">가족 1명</button><button type="button" data-c="ys_kids" data-n="9세 이상 자녀">9세 이상 자녀 0명</button><button type="button" data-c="ys_young" data-n="8세 이하 자녀">8세 이하 자녀 0명</button><button type="button" data-c="ys_credit" data-n="신용카드">신용카드 1,500만 원</button><button type="button" data-c="ys_debit" data-n="체크카드">체크카드 500만 원</button><button type="button" data-c="ys_pension" data-n="연금">연금 없음</button><button type="button" data-c="ys_rent" data-n="월세">월세 없음</button><button type="button" data-c="ys_med" data-n="의료비">의료비 없음</button><button type="button" data-c="ys_ins" data-n="보험료">보험료 없음</button><button type="button" data-c="ys_wed" data-n="혼인신고">혼인신고 아니요</button><button type="button" data-c="ys_edu" data-n="교육비">교육비 없음</button><button type="button" data-c="ys_give" data-n="기부금">기부금 없음</button></div>
+    <div class="cs-body" id="cs-body">
     <label>이미 낸 소득세 (모르면 비워 두세요)</label>
     <div class="field"><input data-k="ys_paid" inputmode="numeric" value=""><span>원</span></div>
     <label>부양가족 수 (나 포함)</label>
@@ -129,7 +137,10 @@
     <label>고향사랑기부금 (1년) <small style="color:var(--muted);font-weight:500">(10만 원까지는 전액 돌려받아요)</small></label>
     <div class="field"><input data-k="ys_home" inputmode="numeric" value="0"><span>원</span></div>
     </details>
-    <div class="result" id="ys_out"></div>
+    </div>
+    </div>
+    <p class="q-ans q-ans-end"><b>총급여 4,000만 원이면 연말정산 환급은 얼마인가요?</b><span>1인 가구가 신용카드 1,500만 원, 체크카드 500만 원을 쓰면 지방소득세 포함 약 43,460원을 돌려받아요 (2026년 귀속).</span></p>
+    </div>
     <a class="ye-recover" href="/year-end-recover/"><b>지난 5년 연말정산에서 빠뜨린 게 있다면?</b><span>월세·부모님·의료비, 수수료 없이 되찾기 ›</span></a>
   </section>
 
@@ -190,6 +201,7 @@
 </div>
 <script src="/salary/table.js"></script>
 <script src="/app.js"></script>
+<script src="/cs.js"></script>
 <script src="/pdfread.js"></script>
 <!-- Cloudflare Web Analytics: 쿠키 없이 방문 수만 세요 --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4ddea5349bb94a689667508931ca47d8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

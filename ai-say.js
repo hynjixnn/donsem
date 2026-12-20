@@ -3,6 +3,8 @@
 // 아파트·계산기는 화면에 이미 있는 숫자로 문장을 만들어요(셈이에게 질문을 보낼 때만 그 화면 내용을 함께 보내요). 머니스토리 글은 tools/moneystory.py 가 미리 넣어 둬요.
 // vt.js 가 필요한 화면에서만 불러와요
 (() => {
+  // 휴대폰에서 접어 둔 결과 줄(.cs)은 innerText 로 안 읽혀서, 읽는 순간만 펴요 (화면에는 안 보여요)
+  const openRead = (r, f) => { const c = r.closest('.card'); if (!c || c.classList.contains('slip-open')) return f(); c.classList.add('slip-open'); try { return f(); } finally { c.classList.remove('slip-open'); } };
   const STAR = '<svg class="ais-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c1.3 6.6 4.4 9.7 11 11-6.6 1.3-9.7 4.4-11 11-1.3-6.6-4.4-9.7-11-11 6.6-1.3 9.7-4.4 11-11z"/></svg>';
   const INFO = {
     apt: ['국토교통부에 신고된 실거래 숫자를 정해 둔 규칙에 따라 쉬운 말로 풀었어요. 방향·수리 상태는 넣지 않았어요.', '집을 사거나 팔라고 권하는 글이 아니에요.'],
@@ -99,7 +101,7 @@
   const make = () => Object.keys(fresh).forEach(id => {
     const r = document.getElementById(id); if (!r || !r.classList.contains('result')) return;
     r.querySelectorAll('details .ais-new').forEach(e => e.remove());
-    let p = r.querySelector('.ais-new'); const big = r.querySelector('.big'), t = [...r.children].filter(e => e !== p).map(e => e.innerText).join('\n').replace(/\n+/g, '\n'), ln = t.split('\n').map(x => x.trim());
+    let p = r.querySelector('.ais-new'); const big = r.querySelector('.big'), t = openRead(r, () => [...r.children].filter(e => e !== p).map(e => e.innerText).join('\n')).replace(/\n+/g, '\n'), ln = t.split('\n').map(x => x.trim());
     const row = k => { const i = ln.findIndex(x => x.startsWith(k)); return i < 0 ? '' : ln[i].slice(k.length).match(/[\d,]+원/) ? ln[i].slice(k.length) : ln[i + 1] || ''; };
     let L = []; try { L = big && ![...r.querySelectorAll('.insight:not(.ais-new)')].some(e => !e.closest('details')) ? fresh[id](num(big.textContent), row, t).filter(Boolean) : []; } catch (e) { /* 문장을 못 만들면 칸을 안 보여요 */ }
     const key = L.join('|');
@@ -147,7 +149,7 @@
   // ── 셈이에게 더 물어보기: 보고 있던 화면 내용을 질문 뒤에 붙여 보내요 (대화창을 닫으면 끝) ──
   let ctx = null, chips0 = null;
   const tx = e => e ? (e.innerText || '').replace(/\s+/g, ' ').trim() : '';
-  const inputs = () => [...document.querySelectorAll('[data-k]')].filter(e => e.offsetParent && !e.closest('.result')).map(e => {
+  const inputs = () => [...document.querySelectorAll('[data-k]')].filter(e => (e.offsetParent || e.closest('.cs-body') && !e.closest('[hidden]')) && !e.closest('.result')).map(e => {
     const bx = e.classList.contains('seg') ? e : e.closest('.field') || e; let l = bx; while (l && l.tagName !== 'LABEL') l = l.previousElementSibling;
     const v = e.classList.contains('seg') ? tx(e.querySelector('.on')) : e.type === 'checkbox' ? (e.checked ? '예' : '아니요') : e.value ? e.value + (e.closest('.field') ? tx(e.closest('.field').querySelector('span')) : '') : '';
     return v ? `${l ? [...l.childNodes].filter(x => x.nodeName !== 'SMALL' && x.nodeName !== 'BUTTON').map(x => x.textContent).join('').replace(/\([^)]*\)|\?/g, '').trim() + ' ' : ''}${v}` : '';
@@ -177,7 +179,7 @@
     if (rb) { const n = tx(rb.querySelector('.rd-head > div')); return { k: 'redev', t: `${tx(rb.querySelector('.rd-head b'))} 정보를 보고 있어요`, show: [`지금 단계: ${tx(rb.querySelector('.rd-steps .now'))}`], full: `${tx(rb.querySelector('.rd-kind'))} 구역 ${n}. ${[...rb.querySelectorAll('.rd-tb tr')].map(tx).join(', ')}`.slice(0, 900) + `. ${say}` }; }
     if (/^\/redev\/z\//.test(location.pathname)) return { k: 'redev', t: `${h}를 보고 있어요`, show: [`지금 단계: ${tx(document.querySelector('.rd-steps .now'))}`], full: `${h}. ${tx(document.querySelector('.card .sub'))} ${say}` };
     const r = b.closest('.result'), I = inputs(), big = r.querySelector('.big'), lab = big && big.previousElementSibling ? tx(big.previousElementSibling) : '결과';
-    const rows = [...r.querySelectorAll('.rows > *')].map(tx).join(', ');
+    const rows = openRead(r, () => [...r.querySelectorAll('.rows > *')].map(tx).join(', '));
     return { k: CHIPS[location.pathname] ? location.pathname : 'calc', t: `${h} 결과를 보고 있어요`, show: [I.slice(0, 3).join(' · '), `${lab.length < 24 ? lab + ' ' : ''}${tx(big)}`], full: `${h}. 넣은 값: ${I.join(', ')}. 결과: ${lab} ${tx(big)}, ${rows}`.slice(0, 700) + (location.pathname === '/loan/' ? loanFacts() : '') };
   };
   const clear = () => { ctx = null; document.querySelectorAll('.ais-ctx').forEach(e => e.remove()); document.querySelectorAll('.ai-log.ais-on').forEach(e => e.classList.remove('ais-on')); const c = document.querySelector('.ai-chips'); if (c && chips0) { c.replaceChildren(...chips0); chips0 = null; } };

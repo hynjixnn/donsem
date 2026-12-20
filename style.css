@@ -7129,7 +7129,7 @@ ul.a-groups { margin: 12px 0 0; padding: 0; list-style: none; }
 }
 @media (max-width: 760px) and (prefers-color-scheme: dark) { :root[data-theme="auto"] .cs .cs-h em { color: #c9a8ee; } }
 @media (min-width: 1000px) {
-  .wrap.cs-wide { max-width: 1080px; } .wrap.cs-wide > :not(#salary) { max-width: 640px; margin-left: auto; margin-right: auto; }
+  .wrap.cs-wide { max-width: 1080px; } .wrap.cs-wide > :not(#salary, .cs-card) { max-width: 640px; margin-left: auto; margin-right: auto; }
   .cs { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto 1fr; column-gap: 36px; align-items: start; }
   .cs > .cs-in { grid-area: 1 / 1; } .cs > .cs-cond { grid-area: 2 / 1; } .cs > .result { grid-area: 1 / 2 / span 2; margin-top: 0; } .cs > :not(.cs-in, .cs-cond, .result) { grid-column: 1 / -1; }
 }
@@ -7159,3 +7159,14 @@ html .gd h2.gp { display: flow-root; text-align: left; font-size: 20px; line-hei
 .cs .slip-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 /* 금액은 숫자 중간에서 끊지 않아요. 감면 전 세금(취소선)은 윗줄, 실제 세금은 아랫줄 */
 .cs .slip-row span, .cs .slip-sum span { min-width: 0; } .cs .slip-row b > * { display: block; }
+/* ── 12-20 나머지 계산기도 같은 틀 (틀 만들기: tools/cs_layout.py, 움직임: cs.js) ── */
+.cs-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; } .cs-2 > div { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 4; min-width: 0; align-content: start; } .cs-2 > div > * { grid-row: 2; min-width: 0; } .cs-2 > div > label { grid-row: 1; align-self: end; } .cs-2 > div > .field { grid-row: 3; } .cs-2 > div > .below { grid-row: 4; } .cs-2 .quick { display: none; }
+.cs [hidden] { display: none !important; }
+#rdc-calc .cs { margin-top: 16px; }
+@media (max-width: 760px) {
+  /* 접었을 때는 답과 꼭 볼 줄만 (cs-keep) */
+  .cs-fold:not(.slip-open) .result > :is(.rows:not(.cs-some), .rows ~ *, details, .insight) { display: none; }
+  .cs-fold:not(.slip-open) .result > .rows.cs-some > :not(.cs-keep) { display: none; }
+  .cs-chips button { max-width: 100%; text-align: left; }
+}
+.cs > .shared-note { order: 1; }

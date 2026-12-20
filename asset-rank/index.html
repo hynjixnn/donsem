@@ -43,7 +43,7 @@
   </div>
 </header>
 <div class="hm-tabs" role="navigation" aria-label="돈셈 메뉴"><a href="/">추천</a><a href="/quiz/">퀴즈</a><a class="hm-ms" href="/moneystory/">머니스토리</a><a class="hm-ev" href="/year-end/">연말정산</a><a class="hm-2 on" href="/asset-rank/" aria-current="page" aria-label="내 자산 순위"><span>내 자산</span><span>순위</span></a><a class="hm-2" href="/hidden-money/" aria-label="숨은 돈 찾기"><span>숨은 돈</span><span>찾기</span></a><a class="hm-2" href="/claim/" aria-label="받을 돈 되찾기"><span>받을 돈</span><span>되찾기</span></a></div>
-<div class="wrap">
+<div class="wrap cs-wide">
   <nav>
     <a href="/savings/">적금 이자</a>
     <a href="/deposit/">예금 이자</a>
@@ -84,24 +84,35 @@
     <a href="/date/">날짜</a>
   </nav>
 
-  <section class="card ar2" id="asset-rank">
+  <section class="card cs-card cs-fold ar2" id="asset-rank">
     <h1>내 자산 순위</h1>
     <p class="sub">가진 돈과 빚을 넣으면 우리나라 가구 중 상위 몇 %인지, 같은 나이대 가구보다 많은지 적은지 알려 드려요.</p>
     <p class="trust">국가데이터처 2025년 가계금융복지조사 · 2026.12.03 업데이트 · <a href="#basis">계산 근거 ↓</a></p>
-    <p class="q-ans"><b>순자산 1억 원이면 상위 몇 %인가요?</b><span>가구주가 39세 이하이고 가구 순자산이 1억 원이면 우리나라 가구 중 상위 70.5%예요(가계금융복지조사 기준). 중위 가구 순자산은 2억 3,860만 원이에요.</span></p>
+    <div class="cs">
+    <div class="cs-in">
     <label>가구주 나이</label>
     <div class="seg" data-k="ar_age"><button data-v="y39" class="on">39세 이하</button><button data-v="y40">40대</button><button data-v="y50">50대</button><button data-v="y60">60세 이상</button></div>
     <label>예금·적금·주식 <small>금융자산</small></label>
     <div class="field"><input data-k="ar_sav" inputmode="numeric" value="40,000,000"><span>원</span></div>
     <label>전·월세 보증금 <small>돌려받을 돈</small></label>
     <div class="field"><input data-k="ar_dep" inputmode="numeric" value="80,000,000"><span>원</span></div>
+    <input type="hidden" data-k="ar_net" value="100,000,000">
+    <p class="ar-from" id="ar-from" hidden></p>
+    </div>
+    <div class="result" id="ar_out"></div>
+    <button type="button" class="cs-h cs-slip" id="cs-slip" aria-expanded="false" data-keep="순자산"><b>자세한 계산 결과</b><em>펼치기</em></button>
+    <div class="cs-cond" id="cs-cond">
+    <button type="button" class="cs-h" id="cs-more" aria-expanded="false" aria-controls="cs-body"><b>지금 이 조건으로 계산했어요</b><em>바꾸기</em></button>
+    <div class="cs-chips" id="cs-chips"><button type="button" data-c="ar_real" data-n="집·땅·차">집·땅·차 없음</button><button type="button" data-c="ar_debt" data-n="대출">대출 2,000만 원</button></div>
+    <div class="cs-body" id="cs-body">
     <label>집·땅·자동차 <small>실물자산</small></label>
     <div class="field"><input data-k="ar_real" inputmode="numeric" value="0"><span>원</span></div>
     <label>대출·카드값 <small>부채</small></label>
     <div class="field"><input data-k="ar_debt" inputmode="numeric" value="20,000,000"><span>원</span></div>
-    <input type="hidden" data-k="ar_net" value="100,000,000">
-    <p class="ar-from" id="ar-from" hidden></p>
-    <div class="result" id="ar_out"></div>
+    </div>
+    </div>
+    <p class="q-ans q-ans-end"><b>순자산 1억 원이면 상위 몇 %인가요?</b><span>가구주가 39세 이하이고 가구 순자산이 1억 원이면 우리나라 가구 중 상위 70.5%예요(가계금융복지조사 기준). 중위 가구 순자산은 2억 3,860만 원이에요.</span></p>
+    </div>
   </section>
 
   <article class="guide g2">
@@ -144,6 +155,7 @@
   </footer>
 </div>
 <script src="/app.js"></script>
+<script src="/cs.js"></script>
 <!-- Cloudflare Web Analytics: 쿠키 없이 방문 수만 세요 --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4ddea5349bb94a689667508931ca47d8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
