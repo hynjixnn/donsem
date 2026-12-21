@@ -96,7 +96,8 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'ht-sw'; b.setAttribute('role', 'switch');
     b.setAttribute('aria-label', '연말정산 칸 크게 보기'); b.innerHTML = '<i></i>';
-    function draw() { var off = localStorage.getItem(K) === '1'; c.classList.toggle('ht-off', off); b.setAttribute('aria-checked', off ? 'false' : 'true'); }
+    var mq = matchMedia('(max-width: 760px)'); if (mq.addEventListener) mq.addEventListener('change', function () { draw(); });
+    function draw() { var off = mq.matches && localStorage.getItem(K) === '1'; c.classList.toggle('ht-off', off); b.setAttribute('aria-checked', off ? 'false' : 'true'); }
     b.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
       try { localStorage.setItem(K, localStorage.getItem(K) === '1' ? '0' : '1'); } catch (x) {}
