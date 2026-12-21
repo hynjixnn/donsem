@@ -7481,3 +7481,6 @@ html body.home .ph-wrap .ph-count { top: 26px !important; right: 26px !important
   html body.home .ht-calc .ht-calc-a .ht-v { align-items: flex-start; margin-top: auto; }
   html body.home .ht-calc .ht-calc-a .ht-v b { font-size: 24px; }
 }
+/* 12-21 다크 모드 먹색(g26): 바탕과 섞이지 않게 조금 밝은 회색 바탕 + 흰 글씨 (일정·고정지출·지출 기록 모두) */
+:root[data-theme="dark"] body .cal-grid .cal-plan.pc-g26, :root[data-theme="dark"] body .cal-grid .cal-fx.pc-g26, :root[data-theme="dark"] body .cal-grid .cal-fx.paid.fxc.pc-g26 { --pc: #55555E; background: #55555E; color: #fff; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] body .cal-grid .cal-plan.pc-g26, :root[data-theme="auto"] body .cal-grid .cal-fx.pc-g26, :root[data-theme="auto"] body .cal-grid .cal-fx.paid.fxc.pc-g26 { --pc: #55555E; background: #55555E; color: #fff; } }
