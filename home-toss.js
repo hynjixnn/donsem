@@ -26,7 +26,7 @@
   money.innerHTML =
     row('/budget/', '/icons/budget.webp', cnt ? won(out) : '첫 기록 남기기', cnt ? mo + '월에 쓴 돈 · ' + cnt + '건' : mo + '월에 쓴 돈을 적어 보세요', '기록', 'add') +
     row('/fixed/', '/icons/fixed.webp', fxMon.length ? (fxMon.length > 1 ? esc(fxMon[0].name) + ' 외 ' + (fxMon.length - 1) + '건' : esc(fxMon[0].name)) : '월세·통신비',
-      fxMon.length ? '고정지출 · ' + (nextFx ? nextFx.day + '일에 ' + esc(nextFx.name) + ' 나가요' : fxMon.length + '건') : '말만 하면 달력에 적어 드려요', '맡기기') +
+      fxMon.length ? '고정지출 · ' + (nextFx ? (+nextFx.day < now.getDate() ? '다음 달 ' : '') + nextFx.day + '일에 ' + esc(nextFx.name) + ' 나가요' : fxMon.length + '건') : '말만 하면 달력에 적어 드려요', '맡기기') +
     row('/asset-rank/', '/icons/asset-rank.webp', '내 자산 순위', '우리나라에서 몇 등쯤인지 봐요', '보기') +
     row('#daily', '/icons/quiz.webp', '<span class="ht-ring">0 / 3</span>', '오늘의 돈셈 미션', '하기') +
     '<a class="ht-more" href="/budget/">가계부 · 고정지출 · 내 자산 모두 보기</a>';
