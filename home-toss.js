@@ -38,10 +38,10 @@
     [/쇼핑|택배|주문|구매|장보기|마트/, '쇼핑'], [/주유|세차|정비|자동차|차량|타이어/, '자동차'], [/기차|KTX|SRT|버스|지하철|택시/, '교통'], [/월세|관리비|전기|가스|수도|통신|인터넷|이사|집/, '주거·통신'],
     [/보험/, '보험'], [/월급|급여/, '월급'], [/적금|예금|저축/, '예·적금'], [/구독|결제|요금/, '구독']];
   var catOf = function (t) { for (var i = 0; i < KW.length; i++) if (KW[i][0].test(t)) return KW[i][1]; return ''; };
-  var icoOf = function (t) {
+  var icoOf = function (t, cat) {
     var b = window.donsemBrandIco ? window.donsemBrandIco(t, 40) : '';
     if (b) return '<span class="ht-sq ht-brand">' + b + '</span>';
-    var c = catOf(t);
+    var c = cat || catOf(t);
     return sq(c && typeof catSrc === 'function' && typeof CAT_ICONS !== 'undefined' && CAT_ICONS[c] ? catSrc(c) : '/icons/money-calendar.webp');
   };
   (read('donsem:plans') || {}).items && read('donsem:plans').items.forEach(function (p) {
@@ -50,18 +50,34 @@
     if (!o) return;
     today.push({ t: p.t, sub: (p.allDay === false && p.st ? p.st + (p.et ? ' - ' + p.et : '') : '하루 종일') + (p.place ? ' · ' + p.place : ''), st: p.allDay === false && p.st ? p.st : '' });
   });
+  var hasRec = {}; ((bud && bud.entries) || []).forEach(function (e) { if (e) hasRec[e.id] = 1; });
   fx.forEach(function (x) {
     var last = new Date(now.getFullYear(), mo, 0).getDate();
-    if (!x || !(+x.amt > 0) || !(+x.day > 0) || (x.cycle === 'year' && +x.month !== mo) || Math.min(+x.day, last) !== now.getDate()) return;
+    if (!x || hasRec['fx-' + x.id + '-' + ym] || !(+x.amt > 0) || !(+x.day > 0) || (x.cycle === 'year' && +x.month !== mo) || Math.min(+x.day, last) !== now.getDate()) return;
     var nm = String(x.name || x.cat || '고정지출');
     today.push({ t: nm + ((x.cat || '구독') === '구독' ? ' 구독' : ' 결제'), ico: nm, sub: '오늘 ' + won(+x.amt) + ' 나가요', st: '' });
   });
+  // 12-21 오늘 적은 지출·수입 기록도 (캘린더 칸에 보이는 것과 같게)
+  ((bud && bud.entries) || []).forEach(function (e) {
+    if (!e || e.date !== tk || !(+e.amt > 0)) return;
+    var nm = String(e.memo || '').replace(/\s*\(고정지출\)$/, '').trim(), inn = e.type === 'in';
+    var br = nm && window.donsemBrandIco && window.donsemBrandIco(nm, 40);
+    today.push({ t: nm || e.cat || (inn ? '수입' : '지출'), ico: nm, cat: br ? '' : e.cat, sub: (inn ? '수입 +' : '지출 -') + won(+e.amt) + (nm && e.cat ? ' · ' + e.cat : ''), st: '' });
+  });
+  // 세금 마감·지원금 같은 돈 일정 (캘린더에서 고른 내 상황에 맞는 것만)
+  if (typeof MONEY_CAL !== 'undefined') {
+    var me = ['work', 'biz', 'own', 'invest', 'shop'];
+    try { var mv = JSON.parse(localStorage.getItem('donsem:mc-me')), on = Array.isArray(mv) ? mv : mv && Array.isArray(mv.on) ? mv.on : null, kn = Array.isArray(mv) ? ['work', 'biz', 'own', 'shop'] : mv && Array.isArray(mv.known) ? mv.known : [];
+      if (on) me = me.filter(function (k) { return on.indexOf(k) > -1 || kn.indexOf(k) < 0; }); } catch (x) { /* 처음이면 모두 */ }
+    var meOf = function (e) { return e.tag === '쇼핑' ? 'shop' : e.tag === '금리' ? 'invest' : /종합소득세|부가세|법인세/.test(e.t) ? 'biz' : /종합부동산세|자동차세/.test(e.t) ? 'own' : 'work'; };
+    MONEY_CAL.forEach(function (e) { if (e && e.d === tk && me.indexOf(meOf(e)) > -1) today.push({ t: e.t, ico: e.t, sub: '돈 일정 · ' + (e.tag || ''), st: '', href: e.go ? e.go[0] : '/money-calendar/' }); });
+  }
   today.sort(function (a, b) { return (a.st || '00').localeCompare(b.st || '00'); });
   var todayHTML = function () {
     if (!today.length) return row('/budget/', '/icons/money-calendar.webp', '오늘 일정 없어요', '오늘의 일정·결제가 여기 보여요', '추가');
     return today.slice(0, 3).map(function (x, i) {
       var more = i === 2 && today.length > 3 ? ' · 외 ' + (today.length - 3) + '건' : '';
-      return '<div class="ht-row ht-today"><a class="ht-row-a" href="/budget/">' + icoOf(x.ico || x.t) + '<span class="ht-tx"><b>' + esc(x.t) + '</b><small>' + (i ? '' : '오늘 일정 · ') + esc(x.sub) + more + '</small></span></a><a class="ht-gb" href="/budget/">보기</a></div>';
+      return '<div class="ht-row ht-today"><a class="ht-row-a" href="' + (x.href || '/budget/') + '">' + icoOf(x.ico || x.t, x.cat) + '<span class="ht-tx"><b>' + esc(x.t) + '</b><small>' + (i ? '' : '오늘 일정 · ') + esc(x.sub) + more + '</small></span></a><a class="ht-gb" href="' + (x.href || '/budget/') + '">보기</a></div>';
     }).join('');
   };
   var money = document.createElement('section');
