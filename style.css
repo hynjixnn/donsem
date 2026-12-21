@@ -7328,3 +7328,46 @@ html body.home .ph-wrap .ph-count { top: 12px !important; bottom: auto !importan
 html body.home .wrap > a.ye-home { display: none !important; }
 @media (min-width: 761px) { .ht-sw { display: none !important; } }
 @media (min-width: 900px) { html body.home .ht-calc .ht-list { flex: 1 1 auto; display: flex; flex-direction: column; } }
+/* 계산기 화면 새 디자인 (2026-12-21) */
+body.cl3-on { --cl-bg: #f2f4f6; --cl-cd: #fff; --cl-ln: #f0f2f4; --cl-t1: #191f28; --cl-t2: #4e5968; --cl-t3: #8b95a1; --cl-ib: #f2f4f6; background: var(--cl-bg); }
+:root[data-theme="dark"] body.cl3-on { --cl-bg: #101013; --cl-cd: #1c1c21; --cl-ln: #2a2a31; --cl-t1: #f2f3f6; --cl-t2: #b4bac3; --cl-t3: #868d97; --cl-ib: #2a2a31; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.cl3-on { --cl-bg: #101013; --cl-cd: #1c1c21; --cl-ln: #2a2a31; --cl-t1: #f2f3f6; --cl-t2: #b4bac3; --cl-t3: #868d97; --cl-ib: #2a2a31; } }
+body.cl3-on .wrap > .cb, body.cl3-on .wrap > nav, body.cl3-on .wrap > section { display: none !important; }
+body.cl3-on .wrap { padding-top: 0; }
+.cl3 { color: var(--cl-t1); }
+.cl3-tabs { position: sticky; top: 0; z-index: 20; background: var(--cl-cd); border-bottom: 1px solid var(--cl-ln); }
+.cl3-tabs-in { display: flex; justify-content: space-between; gap: 12px; padding: 0 18px; max-width: 1176px; margin: 0 auto; box-sizing: border-box; overflow-x: auto; scrollbar-width: none; }
+.cl3-tabs-in::-webkit-scrollbar { display: none; }
+.cl3-tabs button { flex: none; display: flex; align-items: center; gap: 5px; padding: 14px 0 11px; border: 0; border-bottom: 2.5px solid transparent; background: none; color: var(--cl-t3); font: inherit; font-size: 15.5px; font-weight: 500; letter-spacing: -.3px; cursor: pointer; white-space: nowrap; }
+.cl3-tabs button img { width: 20px; height: 20px; object-fit: contain; }
+.cl3-tabs button.on { color: var(--cl-t1); font-weight: 700; border-bottom-color: var(--cl-t1); }
+.cl3-body { display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 4px; max-width: 1176px; margin: 0 auto; box-sizing: border-box; }
+.cl3-card { background: var(--cl-cd); border-radius: 24px; padding: 20px 20px 12px; }
+.cl3-card h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.4px; color: var(--cl-t1); }
+.cl3-rec { padding-bottom: 20px; }
+.cl3-rg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 0; padding-top: 16px; }
+.cl3-rg a { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; font-size: 12.5px; font-weight: 600; letter-spacing: -.3px; color: var(--cl-t2); text-decoration: none; min-width: 0; }
+.cl3-rg a > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl3-sq { flex: none; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 14px; background: var(--cl-ib); }
+.cl3-sq img { width: 25px; height: 25px; object-fit: contain; }
+.cl3-rg .cl3-sq { width: 54px; height: 54px; border-radius: 18px; }
+.cl3-rg .cl3-sq img { width: 32px; height: 32px; }
+.cl3-gh { display: flex; align-items: baseline; gap: 8px; }
+.cl3-gh span { font-size: 13px; color: var(--cl-t3); }
+.cl3-g h3 { margin: 14px 0 0; font-size: 13.5px; font-weight: 600; color: var(--cl-t3); }
+.cl3-list { padding-top: 4px; }
+.cl3-list a { display: flex; align-items: center; gap: 13px; min-height: 58px; text-decoration: none; color: var(--cl-t1); min-width: 0; }
+.cl3-list b { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 600; letter-spacing: -.4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl3-list small { flex: none; font-size: 12.5px; color: var(--cl-t3); }
+@media (max-width: 360px) { .cl3-tabs button { font-size: 14px; } .cl3-tabs button img { width: 17px; height: 17px; } .cl3-tabs-in { padding: 0 12px; } }
+@media (min-width: 761px) {
+  .cl3-tabs-in { justify-content: flex-start; gap: 36px; padding: 0 32px; }
+  .cl3-tabs button { font-size: 16px; padding: 16px 0 13px; }
+  .cl3-body { padding: 24px 32px 8px; gap: 14px; }
+  .cl3-card { padding: 24px 28px 16px; }
+  .cl3-rec { padding-bottom: 24px; }
+  .cl3-rg { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .cl3-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 34px; }
+  .cl3-list a { min-height: 62px; }
+  .cl3-list a:hover b { color: #7040A1; }
+}
