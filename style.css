@@ -7463,3 +7463,21 @@ html body.home .ht-money .ht-brand > * { width: 40px !important; height: 40px !i
 html body .cal-grid .cal-fx.paid.fxc { background: var(--pc); color: var(--pct, #2B2433); font-weight: 700; }
 :root[data-theme="dark"] body .cal-grid .cal-fx.paid.fxc { background: var(--pc); color: #16141A; }
 @media (prefers-color-scheme: dark) { :root[data-theme="auto"] body .cal-grid .cal-fx.paid.fxc { background: var(--pc); color: #16141A; } }
+/* 12-21 홈 사진 칸 2배 높이 + 사진 크게 (휴대폰·PC) */
+html body.home .hero > .ph-wrap, html body.home .ph-hero, html body.home .ph-hero .ph-card { height: 224px !important; }
+html body.home .ph-hero .ph-card img { inset: 16px 16px 16px auto !important; left: auto !important; right: 16px !important; top: 16px !important; width: 46% !important; height: 192px !important; border-radius: 18px; object-fit: cover; }
+html body.home .ph-hero .ph-tx { inset: 26px calc(46% + 30px) auto 22px !important; right: calc(46% + 30px) !important; gap: 8px; }
+html body.home .ph-hero .ph-tx b { font-size: 19px !important; }
+html body.home .ph-wrap .ph-count { top: 26px !important; right: 26px !important; background: rgba(0,0,0,.45) !important; color: #fff !important; }
+/* 12-21 PC: 돈셈 AI 분석 켜고 끄기 단추 없앰 (본문은 늘 보여요) */
+@media (min-width: 761px) { html body .ai-pick .aip-sw { display: none !important; } html body .ai-pick .aip-body[hidden] { display: block !important; } }
+/* 12-21 PC 계산기 칸: 빈 줄 대신 2칸 × 3줄 카드로 꽉 채워요 */
+@media (min-width: 900px) {
+  html body.home .ht-calc .ht-list { display: grid !important; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; padding: 16px 0 18px; }
+  html body.home .ht-calc .ht-calc-a { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 0; padding: 20px; border-radius: 18px; background: var(--ht-ib); }
+  html body.home .ht-calc .ht-calc-a[hidden] { display: none !important; }
+  html body.home .ht-calc .ht-calc-a .ht-sq { background: var(--ht-cd); }
+  html body.home .ht-calc .ht-calc-a .ht-tx { flex: none; }
+  html body.home .ht-calc .ht-calc-a .ht-v { align-items: flex-start; margin-top: auto; }
+  html body.home .ht-calc .ht-calc-a .ht-v b { font-size: 24px; }
+}

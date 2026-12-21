@@ -90,21 +90,47 @@
     '<a class="ht-card ht-two" href="/hidden-money/"><b>숨은 돈<br>찾아 드려요</b><small>1분이면 끝</small><img src="/img/semi/detective.png" alt="" width="84" height="84" loading="lazy"></a>';
 
   // 3) 계산기, 답부터 보기 (계산기 페이지 예시 답과 같은 숫자 — 요율이 바뀌면 같이 고쳐요)
+  // 12-21 주제마다 6개씩: 숫자는 각 계산기 「답 먼저」 예시와 같아요 (top은 「전체」에 보여요). 새해(Y27)엔 2027년 숫자
+  var y27 = typeof Y27 !== 'undefined' && Y27;
   var C = [
-    ['월급', '/salary/', 'salary', '연봉 실수령액', '연봉 4천만 원', '294만 원', '매달 받는 돈'],
-    ['세금', '/pension/', 'pension', '연금저축·IRP', '1년 꽉 채우면', '148만 5천 원', '최대 환급'],
-    ['대출', '/loan/', 'loan', '대출 이자', '1억 · 4% · 30년', '47.7만 원', '매달 갚는 돈'],
-    ['월급', '/unemployment/', 'unemployment', '실업급여', '하루 최대', '68,100원', '하루 받는 돈'],
-    ['저축', '/savings/', 'savings', '적금 이자', '월 50만 · 3.5% · 1년', '9.6만 원', '세금 뗀 이자'],
-    ['생활', '/discount/', 'discount', '할인율', '20%에 10% 쿠폰', '28%', '진짜 할인']
+    ['월급', '/salary/', 'salary', '연봉 실수령액', '연봉 4천만 원', y27 ? '293만 원' : '294만 원', '매달 받는 돈', 1],
+    ['세금', '/pension/', 'pension', '연금저축·IRP', '1년 꽉 채우면', '148만 5천 원', '최대 환급', 1],
+    ['대출', '/loan/', 'loan', '대출 이자', '1억 · 4% · 30년', '47.7만 원', '매달 갚는 돈', 1],
+    ['월급', '/unemployment/', 'unemployment', '실업급여', y27 ? '8시간 근무면' : '하루 최대', y27 ? '68,480원' : '68,100원', '하루 받는 돈', 1],
+    ['저축', '/savings/', 'savings', '적금 이자', '월 50만 · 3.5% · 1년', '9.6만 원', '세금 뗀 이자', 1],
+    ['생활', '/discount/', 'discount', '할인율', '20%에 10% 쿠폰', '28%', '진짜 할인', 1],
+    ['월급', '/wage/', 'wage', '시급·월급', '최저시급 · 주 40시간', y27 ? '223.6만 원' : '215.7만 원', '한 달 월급'],
+    ['월급', '/holiday-pay/', 'holiday-pay', '주휴수당', '최저시급 · 주 20시간', y27 ? '42,800원' : '41,280원', '한 주에 더 받는 돈'],
+    ['월급', '/severance/', 'severance', '퇴직금', '월급 300만 · 3년 7개월', '1,068만 원', '예상 퇴직금'],
+    ['월급', '/salary-rank/', 'salary-rank', '연봉 상위 %', '연봉 5천만 원', '상위 30%', '내 연봉 위치'],
+    ['세금', '/year-end-tax/', 'year-end-tax', '연말정산 환급', '총급여 4천만 · 혼자 살면', '43,460원', '돌려받는 돈'],
+    ['세금', '/income-tax/', 'income-tax', '종합소득세', '프리랜서 3천만 · 경비 500만', '142만 원', '5월에 더 낼 돈'],
+    ['세금', '/acquisition-tax/', 'acquisition-tax', '취득세', '8억 집 · 1주택 · 85㎡ 이하', '2,050만 원', '교육세까지'],
+    ['세금', '/vat/', 'vat', '부가세', '부가세 포함 11만 원', '10,000원', '부가세'],
+    ['세금', '/overseas-stock-tax/', 'overseas-stock-tax', '해외주식 세금', '수익 250만 원 넘는 부분', '22%', '양도소득세'],
+    ['저축', '/deposit/', 'deposit', '예금 이자', '1천만 · 3% · 1년', '25.4만 원', '세금 뗀 이자'],
+    ['저축', '/goal/', 'goal', '목표 금액 모으기', '1억 · 5년 · 3.5%', '152만 원', '매달 모을 돈'],
+    ['저축', '/compound/', 'compound', '복리', '500만 + 월 50만 · 7% · 10년', '9,536만 원', '10년 뒤 내 돈'],
+    ['저축', '/isa/', 'isa', 'ISA 절세', '수익 200만 원까지', '세금 0원', '비과세'],
+    ['저축', '/inflation/', 'inflation', '물가 상승', '100만 원짜리 · 2% · 10년', '122만 원', '10년 뒤 값'],
+    ['대출', '/loan-limit/', 'loan-limit', '대출 한도', '연봉 5천 · 4.2% · 30년', '2억 8,710만 원', '최대 한도'],
+    ['대출', '/refinance/', 'refinance', '대출 갈아타기', '2억 · 5%→4% · 20년', '2,456만 원', '아끼는 이자'],
+    ['대출', '/car-loan/', 'car-loan', '자동차 할부', '4천만 차 · 36개월 · 5.5%', '90.6만 원', '매달 할부금'],
+    ['대출', '/rent/', 'rent', '전월세 전환', '전세 2억 → 보증금 5천', '62.5만 원', '매달 월세'],
+    ['대출', '/prepayment/', 'prepayment', '중도상환수수료', '대출받고 3년 지나면', '0원', '일찍 갚아도'],
+    ['생활', '/dutch-pay/', 'dutch-pay', '더치페이', '87,000원 · 4명', '21,800원', '한 사람당'],
+    ['생활', '/fuel/', 'fuel', '기름값', '400km · 연비 12km/L', '56,667원', '편도 기름값'],
+    ['생활', '/delivery/', 'delivery', '배달비', '한 달 8번 · 팁 3천 원', '22.4만 원', '한 달 배달에'],
+    ['생활', '/used-price/', 'used-price', '중고 시세', '155만 원 폰 · 1년 사용', '92만 원', '팔면 받는 돈'],
+    ['생활', '/unit-price/', 'unit-price', '단위 가격', '500g 3,980원 vs 1kg 6,900원', '1kg', '100g당 더 싸요']
   ];
   var calc = document.createElement('section');
   calc.className = 'ht-card ht-calc';
   calc.setAttribute('aria-label', '계산기, 답부터 보기');
-  calc.innerHTML = '<div class="ht-h"><h2>계산기, 답부터 보기</h2><span class="ht-en" aria-hidden="true">MONEY, SIMPLE.</span></div>' +
+  calc.innerHTML = '<div class="ht-h"><h2>계산기, 답부터 보기</h2></div>' +
     '<div class="ht-tabs" role="tablist">' + ['전체', '월급', '세금', '저축', '대출', '생활'].map(function (t, i) { return '<button type="button" role="tab" aria-selected="' + (i === 0) + '" data-c="' + t + '">' + t + '</button>'; }).join('') + '</div>' +
     '<div class="ht-list">' + C.map(function (c) {
-      return '<a class="ht-calc-a" data-c="' + c[0] + '" href="' + c[1] + '">' + sq('/icons/' + c[2] + '.webp') + '<span class="ht-tx"><span class="ht-n">' + c[3] + '</span><small>' + c[4] + '</small></span><span class="ht-v"><b>' + c[5] + '</b><small>' + c[6] + '</small></span></a>';
+      return '<a class="ht-calc-a" data-c="' + c[0] + '"' + (c[7] ? '' : ' hidden') + ' href="' + c[1] + '">' + sq('/icons/' + c[2] + '.webp') + '<span class="ht-tx"><span class="ht-n">' + c[3] + '</span><small>' + c[4] + '</small></span><span class="ht-v"><b>' + c[5] + '</b><small>' + c[6] + '</small></span></a>';
     }).join('') + '</div>' +
     '<a class="ht-more" href="/calculators/">계산기 모두 보기</a>';
   calc.querySelector('.ht-tabs').addEventListener('click', function (e) {
@@ -112,7 +138,7 @@
     if (!b) return;
     [].forEach.call(this.children, function (x) { x.setAttribute('aria-selected', x === b); });
     var c = b.dataset.c;
-    [].forEach.call(calc.querySelectorAll('.ht-calc-a'), function (a) { a.hidden = c !== '전체' && a.dataset.c !== c; });
+    [].forEach.call(calc.querySelectorAll('.ht-calc-a'), function (a) { var i = C[[].indexOf.call(calc.querySelectorAll('.ht-calc-a'), a)]; a.hidden = c === '전체' ? !i[7] : a.dataset.c !== c; });
   });
 
   wrap.appendChild(money);

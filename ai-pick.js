@@ -99,7 +99,8 @@
   const fit = () => {
     links.forEach(a => { a.hidden = false; }); if (!wide.matches) return;
     const rows = () => new Set([...box.querySelectorAll('.aip-chip:not([hidden])')].map(c => c.offsetTop)).size;
-    for (let i = 0; i < links.length - 4 && rows() > 2; i++) links[i].hidden = true;
+    const mx = matchMedia('(min-width: 900px)').matches && document.body.classList.contains('home') ? 4 : 2; // 12-21 홈 PC는 옆 칸 높이만큼 네 줄까지 채워요
+    for (let i = 0; i < links.length - 4 && rows() > mx; i++) links[i].hidden = true;
   };
   fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   let wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(fit, 120); });
