@@ -16,7 +16,17 @@
   // 1) 이번 달 내 돈 (내 기록으로)
   var bud = read('donsem:budget'), out = 0, cnt = 0;
   ((bud && bud.entries) || []).forEach(function (e) { if (e && e.type === 'out' && String(e.date || '').slice(0, 7) === ym) { out += +e.amt || 0; cnt++; } });
-  var fx = (read('donsem:fixed') || {}).items || [], fxMon = fx.filter(function (f) { return f && f.cycle !== 'year'; });
+  var fx = (read('donsem:fixed') || {}).items || [], fxMon;
+  // 가계부(캘린더)와 같게: 오늘까지 나간 고정지출 중 아직 기록으로 안 들어간 것도 더해요
+  (function () {
+    var have = {}, nd = new Date(), m = nd.getMonth() + 1, last = new Date(nd.getFullYear(), m, 0).getDate(), td = nd.getDate();
+    ((bud && bud.entries) || []).forEach(function (e) { if (e) have[e.id] = 1; });
+    fx.forEach(function (x) {
+      if (!x || !(+x.amt > 0) || !(+x.day > 0) || (x.cycle === 'year' && +x.month !== m) || have['fx-' + x.id + '-' + ym]) return;
+      if (Math.min(+x.day, last) <= td) { out += +x.amt; cnt++; }
+    });
+  })();
+  fxMon = fx.filter(function (f) { return f && f.cycle !== 'year'; });
   var nextFx = null;
   fxMon.forEach(function (f) { var d = +f.day || 0; if (d >= now.getDate() && (!nextFx || d < +nextFx.day)) nextFx = f; });
   if (!nextFx && fxMon.length) nextFx = fxMon.slice().sort(function (a, b) { return (+a.day || 0) - (+b.day || 0); })[0];
