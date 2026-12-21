@@ -85,3 +85,26 @@
   var d = document.getElementById('daily');
   if (d && window.MutationObserver) new MutationObserver(sync).observe(d, { childList: true, subtree: true, characterData: true });
 })();
+
+// 연말정산 칸 켜고 끄기 (12-21)
+(function () {
+  if (!document.body.classList.contains('home')) return;
+  var K = 'donsem:cdHomeOff';
+  function setup() {
+    var c = document.querySelector('.wrap > a.cd-home');
+    if (!c || c.querySelector('.ht-sw')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ht-sw'; b.setAttribute('role', 'switch');
+    b.setAttribute('aria-label', '연말정산 칸 크게 보기'); b.innerHTML = '<i></i>';
+    function draw() { var off = localStorage.getItem(K) === '1'; c.classList.toggle('ht-off', off); b.setAttribute('aria-checked', off ? 'false' : 'true'); }
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      try { localStorage.setItem(K, localStorage.getItem(K) === '1' ? '0' : '1'); } catch (x) {}
+      draw();
+    });
+    c.appendChild(b); draw();
+  }
+  setup();
+  var w = document.querySelector('.wrap');
+  if (w) new MutationObserver(setup).observe(w, { childList: true });
+})();

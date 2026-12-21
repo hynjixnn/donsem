@@ -7261,7 +7261,7 @@ html body.home .hero > .ai-pick::before { inset: 0 !important; -webkit-mask: non
 /* PC: 두 칸짜리 배치 */
 @media (min-width: 900px) {
   html body.home .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 5fr); gap: 14px; max-width: 1176px; margin: 0 auto; padding: 24px 32px 0;
-    grid-template-areas: "promo money money" "ye ye ye" "ai ai duo" "ai ai ph" "chips chips chips" "calc calc semi" "calc calc daily" "mag mag mag"; }
+    grid-template-areas: "promo money money" "ai ai duo" "ai ai ph" "chips chips chips" "calc calc semi" "calc calc daily" "mag mag mag"; }
   html body.home .wrap > * { grid-column: 1 / -1; }
   html body.home .wrap > a.cd-home { grid-area: promo; } html body.home .wrap > .ht-money { grid-area: money; } html body.home .wrap > a.ye-home { grid-area: ye; }
   html body.home .hero > .ai-pick { grid-area: ai; } html body.home .wrap > .ht-duo { grid-area: duo; } html body.home .hero > .ph-wrap { grid-area: ph; }
@@ -7294,3 +7294,35 @@ html body.home .wrap > .hero > * { margin: 0 !important; min-width: 0; }
 @media (min-width: 900px) { html body.home .wrap > .ht-calc { align-self: start; } }
 html body.home .wrap > a.ye-home, html body.home .wrap > .semi-card, html body.home #daily .today-card, html body.home .wrap > .home-guide, html body.home .hero > .ai-pick, html body.home .hero > .hq-chips, html body.home .hero > .ph-wrap { border-radius: 24px !important; }
 html body.home .wrap > .hero > .ai-pick { padding: 20px 20px 18px !important; overflow: hidden !important; }
+/* 12-21 연말정산 칸 줄이기·끄기 단추, 배너 사진 가운데 크게 */
+html body.home .wrap > a.cd-home { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 18px 20px 18px !important; }
+html body.home .wrap > a.cd-home::after { width: 96px; height: 96px; right: 14px; top: 40px; }
+html body.home a.cd-home .cd-tag { flex: 0 0 100%; margin-top: 0; }
+html body.home a.cd-home .cd-t { flex: 0 0 100%; max-width: 64%; font-size: 21px; line-height: 1.32; }
+html body.home a.cd-home .cd-left { flex: 0 0 100%; }
+html body.home a.cd-home .cd-clock { font-size: 26px; }
+html body.home a.cd-home .cd-date { flex: 1 1 0; min-width: 0; margin-top: 8px; height: 46px; font-size: 15px; }
+html body.home a.cd-home .cd-bell { align-self: center; margin-top: 8px; height: 46px; border-radius: 16px; padding: 0 12px; white-space: nowrap; }
+.ht-sw { position: absolute; top: 16px; right: 18px; z-index: 2; width: 44px; height: 26px; border: 0; padding: 0; border-radius: 13px; cursor: pointer; background: rgba(255,255,255,.28); transition: background .2s; }
+.ht-sw i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.ht-sw[aria-checked="true"] { background: rgba(255,255,255,.42); }
+.ht-sw[aria-checked="true"] i { transform: translateX(18px); }
+html body.home .wrap > a.cd-home.ht-off { padding: 16px 20px !important; }
+html body.home .wrap > a.cd-home.ht-off::after { display: none; }
+html body.home a.cd-home.ht-off > :not(.cd-tag):not(.cd-t):not(.ht-sw) { display: none !important; }
+html body.home a.cd-home.ht-off .cd-tag { flex: 0 0 auto; }
+html body.home a.cd-home.ht-off .cd-t { flex: 1 1 0; max-width: none; min-width: 0; padding-right: 52px; font-size: 15px; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+html body.home .ph-hero .ph-card img { inset: 12px auto auto 58% !important; width: 88px !important; height: 88px !important; border-radius: 20px; }
+html body.home .ph-hero .ph-tx { right: 45% !important; }
+@media (min-width: 900px) {
+  html body.home .wrap > a.cd-home { padding: 28px 30px 24px !important; }
+  html body.home .wrap > a.cd-home::after { width: 150px; height: 150px; right: 30px; top: 50px; }
+  html body.home a.cd-home .cd-t { font-size: 26px; }
+  html body.home .ph-hero .ph-card img { left: auto !important; right: 26% !important; }
+  html body.home .ph-hero .ph-tx { right: 50% !important; }
+}
+html body.home .ph-hero .ph-card img { left: 52% !important; top: 14px !important; width: 84px !important; height: 84px !important; }
+html body.home .ph-hero .ph-tx { right: 48% !important; }
+html body.home .ph-wrap .ph-count { top: 12px !important; bottom: auto !important; right: 12px !important; }
+@media (min-width: 900px) { html body.home .ph-hero .ph-card img { left: 50% !important; right: auto !important; } html body.home .ph-hero .ph-tx { right: 50% !important; } }
+html body.home .wrap > a.ye-home { display: none !important; }
