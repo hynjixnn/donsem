@@ -861,6 +861,14 @@
       if (typeof toast === 'function') toast(c ? `${it.name} 달력 색을 바꿨어요.` : `${it.name} 색을 뺐어요.`);
     });
   }
+  // 12-21 지출·수입 기록 색: 직접 고른 색, 없으면 고정지출로 들어온 기록은 그 고정지출 색
+  function recCol(e) {
+    if (e.c) return e.c;
+    const mt = /^fx-(.+)-\d{4}-\d{2}$/.exec(e.id || ''); if (!mt) return '';
+    let f = null; try { f = JSON.parse(localStorage.getItem('donsem:fixed')); } catch (x) { f = null; }
+    const it = f && Array.isArray(f.items) ? f.items.find(x => x && x.id === mt[1]) : null;
+    return it && it.c || '';
+  }
   function fixedByDay(y, m, last) {
     let items = [];
     try { const f = JSON.parse(localStorage.getItem('donsem:fixed')); items = f && Array.isArray(f.items) ? f.items : []; } catch (e) { items = []; }
@@ -986,6 +994,8 @@
         <label class="pe-line"><span class="pe-ico">${PI.note}</span><input id="pe-rmemo" maxlength="40" placeholder="메모 (예: 점심 김밥)" value="${esc(r.memo || '')}" autocomplete="off"></label>
         ${data.pays.length ? `<div class="pe-line pe-payl" id="pe-payl"${r.type === 'out' ? '' : ' hidden'}><span class="pe-ico" aria-hidden="true">💳</span><div class="chips" id="pe-pays">${pePaysHTML()}</div></div>` : ''}
         <div class="pe-line" id="pe-impl"${r.type === 'out' ? '' : ' hidden'}><span class="pe-ico" aria-hidden="true">⚡</span><b>충동구매</b><small>통계에서 따로 모아 봐요</small>${swHTML('pe-imp', !!r.imp, '충동구매로 표시')}</div>
+        <button type="button" class="pe-line pe-cline" data-pecol aria-expanded="false"><span class="pe-ico">${PI.pal}</span><b>색</b><i class="pe-dot${r.c ? ' pc-' + esc(r.c) : ''}"></i><span class="pe-chev">›</span></button>
+        ${palHTML(r.c || '').replace(/<\/div>$/, '<button type="button" class="pe-nocol" data-pec="">색 없이 (회색)</button></div>')}
         <div class="pe-foot"><button type="button" class="pe-fb del" data-pedel>${PI.trash}이 기록 지우기</button></div>
       </div>`);
   }
@@ -999,6 +1009,7 @@
     if (!CATS[r.type].includes(r.cat)) r.cat = CATS[r.type][0];
     if (r.type === 'out' && $('pe-imp') && $('pe-imp').checked) r.imp = 1; else delete r.imp;
     if (!(r.type === 'out' && r.pay && data.pays.some(p => p.id === r.pay))) delete r.pay;
+    if (!r.c) delete r.c;
     data.entries = data.entries.map(x => x.id === r.id ? r : x);
     if (r.date.slice(0, 7) !== month) { month = r.date.slice(0, 7); } selDay = r.date;
     if (save()) { closePe(); render(); toast('기록을 고쳤어요.'); }
@@ -1017,7 +1028,7 @@
       closePe(); render();
     }
     else if (b.hasAttribute('data-peics')) { if (typeof planIcs === 'function') planIcs(readPlanForm()); }
-    else if (b.dataset.pec) { peCur.c = b.dataset.pec; peEl.querySelectorAll('[data-pec]').forEach(x => x.classList.toggle('on', x === b)); peEl.querySelectorAll('.pe-dot').forEach(d => { d.className = `pe-dot pc-${peCur.c}`; }); $('pe-pal').hidden = true; }
+    else if (b.hasAttribute('data-pec') && peMode !== 'color') { peCur.c = b.dataset.pec; peEl.querySelectorAll('[data-pec]').forEach(x => x.classList.toggle('on', x === b)); peEl.querySelectorAll('.pe-dot').forEach(d => { d.className = `pe-dot${peCur.c ? ' pc-' + peCur.c : ''}`; }); $('pe-pal').hidden = true; }
     else if (b.dataset.pefx !== undefined) { peCur.files.splice(Number(b.dataset.pefx), 1); $('pe-files').innerHTML = peFilesHTML(); }
     else if (b.dataset.pet) { peCur.type = b.dataset.pet; peCur.cat = CATS[peCur.type][0]; peEl.querySelectorAll('[data-pet]').forEach(x => x.classList.toggle('on', x === b)); $('pe-cats').innerHTML = peCatsHTML(); $('pe-h').textContent = `${peCur.type === 'in' ? '수입' : '지출'} 고치기`; if ($('pe-impl')) $('pe-impl').hidden = peCur.type !== 'out'; if ($('pe-payl')) $('pe-payl').hidden = peCur.type !== 'out'; }
     else if (b.dataset.pecat) { peCur.cat = b.dataset.pecat; $('pe-cats').innerHTML = peCatsHTML(); }
@@ -1062,7 +1073,7 @@
       ...(selDay === payKey ? [row('종일', 'ds-pay', '💰 월급날', '', '')] : []),
       ...mcOn(selDay).map(e => row('종일', `ds-mc ${MC_TAG[e.tag] || ''}`, esc(e.t), `<span class="ds-why">${esc(e.ex || e.who || '')}</span><span class="ds-link">${esc(e.tag)} · ${esc(e.go ? e.go[1] : '돈 달력')}${!e.go || /계산기$/.test(e.go[1]) ? '에서 보기' : ''} ›</span>`, '', `data-mcgo="${esc(e.go ? e.go[0] : '/money-calendar/')}"`).replace('class="ds-row', 'class="ds-row mc')), // 누르면 관련 계산기로
       ...fs.map(x => row('고정지출', `ds-fx${x.c ? ' pc-' + esc(x.c) : ''}`, esc(x.name || x.cat || '고정지출'), `${esc(x.cat || '구독')} · 색 바꾸기`, `<em class="ds-amt out">-${won(Number(x.amt))}</em>`, `data-fxgo="${esc(x.id)}"`, bIco(x.name, 36))),
-      ...es.map(e => { const ic = bIco(e.memo, 36); return row(e.type === 'in' ? '수입' : '지출', e.type === 'in' ? 'ds-in' : 'ds-out', ic ? esc(clean(e.memo)) : esc(e.cat), [ic ? esc(e.cat) : e.memo ? esc(e.memo) : '', e.pay && payName(e.pay) ? esc(payName(e.pay)) : '', e.imp ? '⚡ 충동구매' : ''].filter(Boolean).join(' · '), `<em class="ds-amt ${e.type}">${e.type === 'in' ? '+' : '-'}${won(e.amt)}</em>`, `data-eedit="${esc(e.id)}"`, ic); }),
+      ...es.map(e => { const ic = bIco(e.memo, 36); const ec = recCol(e); return row(e.type === 'in' ? '수입' : '지출', (e.type === 'in' ? 'ds-in' : 'ds-out') + (ec ? ' ds-fx pc-' + esc(ec) : ''), ic ? esc(clean(e.memo)) : esc(e.cat), [ic ? esc(e.cat) : e.memo ? esc(e.memo) : '', e.pay && payName(e.pay) ? esc(payName(e.pay)) : '', e.imp ? '⚡ 충동구매' : ''].filter(Boolean).join(' · '), `<em class="ds-amt ${e.type}">${e.type === 'in' ? '+' : '-'}${won(e.amt)}</em>`, `data-eedit="${esc(e.id)}"`, ic); }),
     ];
     const pop = dsPop && phone.matches, anim = pop && dsIn; dsIn = false;
     return `${pop ? `<div class="ds-dim${anim ? ' in' : ''}" data-dsx aria-hidden="true"></div>` : ''}<div class="day-sheet${pop ? ' pop' : ''}${anim ? ' in' : ''}"${pop ? ' role="dialog" aria-modal="true"' : ''}>${pop ? '<button type="button" class="ds-grip-btn" data-dsx aria-label="닫기"><span class="ds-grip"></span></button>' : '<span class="ds-grip" aria-hidden="true"></span>'}
@@ -1096,7 +1107,7 @@
         const span = st ? Math.min(Math.round((new Date((p.e || p.s) + 'T00:00:00') - dt) / 864e5), 6 - dow) + 1 : 1;
         return `<span class="cal-plan ${p.kind === 'task' ? 'task ' : ''}pc-${p.c}${p.done ? ' done' : ''}${st ? ' st' : ''}${en ? ' en' : ''}${span > 1 ? ' long' : ''}"${span > 1 ? ` style="--span:${span}"` : ''}>${st ? (p.kind === 'task' ? TK_ICO : '') + esc(p.t) : '&nbsp;'}</span>`; });
       cells += `<button type="button"${hv ? ` style="--heat:${hv.toFixed(2)}"` : ''} class="cal-day${hv ? ' hot' : ''}${hol ? ' hol' : ''}${own ? '' : ' out'}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}${key === iso(today) ? ' today' : ''}${key === selDay ? ' sel' : ''}" data-day="${key}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일${hol ? ' ' + hol : ''}${ps.length ? ' 일정 ' + ps.map(p => p.t).join(', ') : ''}${fs.length ? ' 고정지출 ' + fs.map(x => `${x.name || x.cat} ${won(Number(x.amt))}`).join(', ') : ''}${ms.length ? ' 돈 일정 ' + ms.map(e => e.t).join(', ') : ''}${t && t.out ? ` 지출 ${won(t.out)}` : ''}${t && t.in ? ` 수입 ${won(t.in)}` : ''}">
-        <span class="cal-n">${dt.getDate()}</span>${hol ? `<span class="cal-hol">${hol}</span>` : wkHol ? '<span class="cal-hol" aria-hidden="true">&nbsp;</span>' : ''}${calTags([...chips, ...(payKeys.includes(key) ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx${x.c ? ' fxc pc-' + esc(x.c) : ''}">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key).map(e => `<span class="cal-fx paid${e.type === 'in' ? ' inc' : ''}">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
+        <span class="cal-n">${dt.getDate()}</span>${hol ? `<span class="cal-hol">${hol}</span>` : wkHol ? '<span class="cal-hol" aria-hidden="true">&nbsp;</span>' : ''}${calTags([...chips, ...(payKeys.includes(key) ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx${x.c ? ' fxc pc-' + esc(x.c) : ''}">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key).map(e => { const ec = recCol(e); return `<span class="cal-fx paid${e.type === 'in' ? ' inc' : ''}${ec ? ' fxc pc-' + esc(ec) : ''}">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`; }) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
     }
     const nowYm = iso(today).slice(0, 7);
     // 토스처럼 달력 위에 이달 지출·수입 합계

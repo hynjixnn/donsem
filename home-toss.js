@@ -30,11 +30,46 @@
   var nextFx = null;
   fxMon.forEach(function (f) { var d = +f.day || 0; if (d >= now.getDate() && (!nextFx || d < +nextFx.day)) nextFx = f; });
   if (!nextFx && fxMon.length) nextFx = fxMon.slice().sort(function (a, b) { return (+a.day || 0) - (+b.day || 0); })[0];
+  // 12-21 오늘 일정: 내 일정(donsem:plans) + 오늘 나가는 고정지출. 왼쪽에 앱 로고(클로드·넷플릭스…)나 알맞은 그림
+  var tk = ym + '-' + String(now.getDate()).padStart(2, '0'), today = [];
+  var KW = [[/미용|헤어|머리|펌|염색|커트|컷|네일|속눈썹|왁싱|피부과|마사지/, '미용'], [/병원|치과|안과|한의원|약국|검진|진료|주사|접종/, '의료'], [/동물병원|강아지|고양이|산책|애견|펫/, '반려동물'],
+    [/여행|비행기|항공|호텔|숙소|공항|캠핑|휴가/, '여행'], [/생일|결혼|돌잔치|장례|부조|축의|조의|기념일/, '경조사'], [/카페|커피|디저트|빵/, '카페·간식'],
+    [/밥|점심|저녁|아침|회식|식사|맛집|약속|모임|술/, '식비'], [/학원|수업|시험|강의|공부|과외|스터디|레슨/, '교육'], [/영화|공연|콘서트|전시|뮤지컬|야구|축구|운동|헬스|필라테스|요가|PT/, '문화·여가'],
+    [/쇼핑|택배|주문|구매|장보기|마트/, '쇼핑'], [/주유|세차|정비|자동차|차량|타이어/, '자동차'], [/기차|KTX|SRT|버스|지하철|택시/, '교통'], [/월세|관리비|전기|가스|수도|통신|인터넷|이사|집/, '주거·통신'],
+    [/보험/, '보험'], [/월급|급여/, '월급'], [/적금|예금|저축/, '예·적금'], [/구독|결제|요금/, '구독']];
+  var catOf = function (t) { for (var i = 0; i < KW.length; i++) if (KW[i][0].test(t)) return KW[i][1]; return ''; };
+  var icoOf = function (t) {
+    var b = window.donsemBrandIco ? window.donsemBrandIco(t, 40) : '';
+    if (b) return '<span class="ht-sq ht-brand">' + b + '</span>';
+    var c = catOf(t);
+    return sq(c && typeof catSrc === 'function' && typeof CAT_ICONS !== 'undefined' && CAT_ICONS[c] ? catSrc(c) : '/icons/money-calendar.webp');
+  };
+  (read('donsem:plans') || {}).items && read('donsem:plans').items.forEach(function (p) {
+    if (!p || !p.t || p.done) return;
+    var o = typeof planOcc === 'function' ? planOcc(p, tk) : (p.s <= tk && tk <= (p.e || p.s) ? 1 : null);
+    if (!o) return;
+    today.push({ t: p.t, sub: (p.allDay === false && p.st ? p.st + (p.et ? ' - ' + p.et : '') : '하루 종일') + (p.place ? ' · ' + p.place : ''), st: p.allDay === false && p.st ? p.st : '' });
+  });
+  fx.forEach(function (x) {
+    var last = new Date(now.getFullYear(), mo, 0).getDate();
+    if (!x || !(+x.amt > 0) || !(+x.day > 0) || (x.cycle === 'year' && +x.month !== mo) || Math.min(+x.day, last) !== now.getDate()) return;
+    var nm = String(x.name || x.cat || '고정지출');
+    today.push({ t: nm + ((x.cat || '구독') === '구독' ? ' 구독' : ' 결제'), ico: nm, sub: '오늘 ' + won(+x.amt) + ' 나가요', st: '' });
+  });
+  today.sort(function (a, b) { return (a.st || '00').localeCompare(b.st || '00'); });
+  var todayHTML = function () {
+    if (!today.length) return row('/budget/', '/icons/money-calendar.webp', '오늘 일정 없어요', '오늘의 일정·결제가 여기 보여요', '추가');
+    return today.slice(0, 3).map(function (x, i) {
+      var more = i === 2 && today.length > 3 ? ' · 외 ' + (today.length - 3) + '건' : '';
+      return '<div class="ht-row ht-today"><a class="ht-row-a" href="/budget/">' + icoOf(x.ico || x.t) + '<span class="ht-tx"><b>' + esc(x.t) + '</b><small>' + (i ? '' : '오늘 일정 · ') + esc(x.sub) + more + '</small></span></a><a class="ht-gb" href="/budget/">보기</a></div>';
+    }).join('');
+  };
   var money = document.createElement('section');
   money.className = 'ht-card ht-money';
   money.setAttribute('aria-label', '이번 달 내 돈');
   money.innerHTML =
     row('/budget/', '/icons/budget.webp', cnt ? won(out) : '첫 기록 남기기', cnt ? mo + '월에 쓴 돈 · ' + cnt + '건' : mo + '월에 쓴 돈을 적어 보세요', '기록', 'add') +
+    todayHTML() +
     row('/fixed/', '/icons/fixed.webp', fxMon.length ? (fxMon.length > 1 ? esc(fxMon[0].name) + ' 외 ' + (fxMon.length - 1) + '건' : esc(fxMon[0].name)) : '월세·통신비',
       fxMon.length ? '고정지출 · ' + (nextFx ? (+nextFx.day < now.getDate() ? '다음 달 ' : '') + nextFx.day + '일에 ' + esc(nextFx.name) + ' 나가요' : fxMon.length + '건') : '말만 하면 달력에 적어 드려요', '맡기기') +
     row('/asset-rank/', '/icons/asset-rank.webp', '내 자산 순위', '우리나라에서 몇 등쯤인지 봐요', '보기') +

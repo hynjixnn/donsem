@@ -7447,3 +7447,19 @@ body.bv-on #bn-root .bn-h1 { color: var(--bv-t1); }
 html body.home a.cd-home .cd-date, html body.home a.cd-home .cd-bell { align-self: flex-start; margin-top: 8px; height: 46px; box-sizing: border-box; }
 /* 12-21: 홈 아래 「MONEY, SIMPLE. 복잡한 돈 계산…」 문구 숨김 (검색용 제목은 화면 밖에 남겨요) */
 body.home .hero-text { position: absolute !important; left: 0 !important; top: 0 !important; width: 1px !important; height: 1px !important; max-width: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* 12-21 홈 내 돈 칸: 토스 앱처럼 글자·아이콘·단추를 작고 촘촘하게 + 오늘 일정 */
+html body.home .ht-money .ht-row { min-height: 60px; gap: 10px; }
+html body.home .ht-money .ht-row-a { gap: 13px; }
+html body.home .ht-money .ht-sq { width: 40px; height: 40px; border-radius: 12px; }
+html body.home .ht-money .ht-sq img { width: 24px; height: 24px; }
+html body.home .ht-money .ht-row b { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+html body.home .ht-money .ht-tx { gap: 2px; }
+html body.home .ht-money .ht-tx small { font-size: 13px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body.home .ht-money .ht-gb { height: 34px; padding: 0 13px; border-radius: 10px; font-size: 14px; }
+html body.home .ht-money .ht-ring { font-size: 16px; }
+html body.home .ht-money .ht-brand { background: transparent; overflow: hidden; }
+html body.home .ht-money .ht-brand > * { width: 40px !important; height: 40px !important; border-radius: 12px; margin: 0 !important; }
+/* 12-21 지출·수입 기록도 고른 색으로 (수입 보라 칸보다 먼저) */
+html body .cal-grid .cal-fx.paid.fxc { background: var(--pc); color: var(--pct, #2B2433); font-weight: 700; }
+:root[data-theme="dark"] body .cal-grid .cal-fx.paid.fxc { background: var(--pc); color: #16141A; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] body .cal-grid .cal-fx.paid.fxc { background: var(--pc); color: #16141A; } }
