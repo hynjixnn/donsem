@@ -6,7 +6,7 @@
   var byP = {};
   G.forEach(function (g) { g[3].forEach(function (s) { s[1].forEach(function (r) { if (!byP[r[0]]) byP[r[0]] = r; }); }); });
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function ico(f, cls) { return '<span class="' + cls + '"><img src="/icons/' + f + '" alt="" width="28" height="28" loading="lazy"></span>'; }
+  function ico(f, cls) { return '<span class="' + cls + '"><img src="/icons/' + f + '" alt="" width="28" height="28" decoding="async"></span>'; }
   var rec = [];
   try { (JSON.parse(localStorage.getItem('donsem:recent') || '[]') || []).forEach(function (x) { var p = x && x.p; if (p && byP[p] && rec.indexOf(p) < 0) rec.push(p); }); } catch (e) {}
   REC.forEach(function (p) { if (rec.indexOf(p) < 0) rec.push(p); });
