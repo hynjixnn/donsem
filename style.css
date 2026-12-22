@@ -7499,3 +7499,7 @@ html body.home .ph-wrap .ph-count { top: 26px !important; right: 26px !important
 .cs-keep b .kn, .out .rows b .kn { white-space: normal; }
 /* 12-22 일정·기록 고치기 창: 공통 이름표 여백(위 22·아래 8) 때문에 스위치와 버튼이 글자보다 내려가 있던 것 */
 .pe-panel label { margin: 0; }
+
+/* 12-22 새 셈이(몸이 큰 그림)는 조금 작게: 「계산 근거」 글자와 겹치지 않게 */
+.calc-semi.big { width: 78px; height: 78px; top: 52px; right: 12px; }
+@media (min-width: 761px) { .calc-semi.big { width: 96px; height: 96px; top: 72px; right: 24px; } }
