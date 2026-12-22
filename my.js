@@ -76,12 +76,7 @@
     PARTS.forEach(p => { out[p.key.split(':')[1]] = read(p.key); });
     out.quiz = read('donsem:quiz'); out.nospend = read('donsem:nospend'); out.moneyType = rawStr('donsem:money-type'); out.favs = read('donsem:favs'); out.profile = read('donsem:profile');
     out.more = {}; MORE.forEach(([k]) => { const v = rawStr('donsem:' + k); if (!bare(v)) out.more[k] = v; });
-    const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = `돈셈-전체-백업-${ymdOf(new Date()).replace(/-/g, '')}.json`;
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('전체 백업 파일을 저장했어요. 안전한 곳에 보관하세요.');
+    donsemSave(`돈셈-전체-백업-${ymdOf(new Date()).replace(/-/g, '')}.json`, JSON.stringify(out, null, 2), 'application/json', '전체 백업 파일을 저장했어요. 안전한 곳에 보관하세요.');
   });
 
   // ── 전체 백업 불러오기: 같은 기록은 두 번 들어가지 않게 합쳐요 ──

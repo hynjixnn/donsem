@@ -305,7 +305,7 @@
     const box = $('b-wrap');
     if (!box) return;
     $('b-wrap-title').innerHTML = `${m}월 <em>돈 결산</em>`;
-    wrapCache = null;
+    wrapCache = null; clearTimeout(drawWrap.t); // 12-22 달을 빨리 넘기면 빈 달로 카드를 그리다 멈추던 것
     if (!sumOut) { box.innerHTML = '<p class="empty">지출을 기록하면 이번 달 결산 카드가 만들어져요.</p>'; if (wrapBtn) wrapBtn.hidden = true; return; }
     const w = wrapData(list, y, m, sumOut), [, bm, bd] = w.bigDay.split('-').map(Number);
     const change = w.prev ? Math.round((sumOut - w.prev) / w.prev * 100) : null;
@@ -1021,6 +1021,7 @@
   }
   function onPe(e) {
     const b = e.target.closest('[data-pekind],[data-petdone],[data-pex],[data-pesave],[data-pedel],[data-peics],[data-pec],[data-pefx],[data-pet],[data-pecat],[data-pecol],[data-pepay]'); if (!b) return;
+    if (!peCur && !b.hasAttribute('data-pex')) return; // 12-22 창이 닫히는 0.2초 사이에 저장을 또 누르면 오류가 나던 것
     if (b.dataset.pekind) { peCur.kind = b.dataset.pekind === 'task' ? 'task' : undefined; const tk = !!peCur.kind; peEl.querySelectorAll('[data-pekind]').forEach(x => x.classList.toggle('on', x === b)); peEl.querySelector('.pe-body').classList.toggle('is-task', tk); const h = $('pe-h'); if (h) h.textContent = (h.textContent.startsWith('새') ? '새 ' : '') + (tk ? '할 일' : '일정'); $('pe-t').placeholder = tk ? '할 일 (예: 동생 픽업)' : '일정 이름 (예: 제주도 여행)'; return; }
     if (b.hasAttribute('data-petdone')) { const p = readPlanForm(); p.done = !p.done; plans = plans.map(x => x.id === p.id ? p : x); savePlans(); closePe(); render(); toast(p.done ? `「${p.t}」 완료!` : `「${p.t}」을 안 한 걸로 되돌렸어요.`); return; }
     if (b.hasAttribute('data-pecol')) { const pal = $('pe-pal'); pal.hidden = !pal.hidden; b.setAttribute('aria-expanded', String(!pal.hidden)); if (!pal.hidden) pal.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
@@ -1278,23 +1279,16 @@
   }
 
   // ── 백업 ──
-  function download(name, text, mime) {
-    const url = URL.createObjectURL(new Blob([text], { type: mime }));
-    const a = document.createElement('a');
-    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
   const stamp = () => iso(new Date()).replace(/-/g, '');
   const readKey = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   $('b-export').addEventListener('click', () => {
-    download(`돈셈-가계부-백업-${stamp()}.json`, JSON.stringify({ app: 'donsem', version: 1, ...data, deco, plans, fixed: readKey('donsem:fixed'), assets: readKey('donsem:assets') }, null, 2), 'application/json');
-    toast('백업 파일을 저장했어요. 안전한 곳에 보관하세요.');
+    donsemSave(`돈셈-가계부-백업-${stamp()}.json`, JSON.stringify({ app: 'donsem', version: 1, ...data, deco, plans, fixed: readKey('donsem:fixed'), assets: readKey('donsem:assets') }, null, 2), 'application/json', '백업 파일을 저장했어요. 안전한 곳에 보관하세요.');
   });
   $('b-csv').addEventListener('click', () => {
     const q = s => `"${String(s).replace(/"/g, '""')}"`;
     const lines = [['날짜', '구분', '카테고리', '금액', '메모', '충동구매', '결제수단'].join(',')].concat(
       data.entries.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, e.type === 'in' ? '수입' : '지출', q(e.cat), e.amt, q(e.memo || ''), e.imp ? 'O' : '', q(payName(e.pay))].join(',')));
-    download(`돈셈-가계부-${stamp()}.csv`, '﻿' + lines.join('\n'), 'text/csv'); // 엑셀에서 한글이 깨지지 않게 BOM을 붙여요
+    donsemSave(`돈셈-가계부-${stamp()}.csv`, '﻿' + lines.join('\n'), 'text/csv', '엑셀에서 열 수 있는 파일로 저장했어요.'); // 엑셀에서 한글이 깨지지 않게 BOM을 붙여요
   });
   // 은행·카드 내역 파일 올리기 (/bankfile.js 가 읽고, 여기서는 넣고 빼기만 해요)
   window.donsemBudgetApi = {

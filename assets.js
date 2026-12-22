@@ -180,16 +180,9 @@
   }
 
   // ── 백업 ──
-  function download(name, text, mime) {
-    const url = URL.createObjectURL(new Blob([text], { type: mime }));
-    const a = document.createElement('a');
-    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
   const stamp = () => new Date().toISOString().slice(0, 10).replace(/-/g, '');
   $('a-export').addEventListener('click', () => {
-    download(`돈셈-내자산-백업-${stamp()}.json`, JSON.stringify({ app: 'donsem-assets', version: 1, ...data }, null, 2), 'application/json');
-    toast('백업 파일을 저장했어요. 안전한 곳에 보관하세요.');
+    donsemSave(`돈셈-내자산-백업-${stamp()}.json`, JSON.stringify({ app: 'donsem-assets', version: 1, ...data }, null, 2), 'application/json', '백업 파일을 저장했어요. 안전한 곳에 보관하세요.');
   });
   $('a-import').addEventListener('change', async e => {
     const file = e.target.files[0];

@@ -7492,3 +7492,10 @@ html body.home .ph-wrap .ph-count { top: 26px !important; right: 26px !important
 /* 12-22 아이폰은 색을 안 정한 버튼 글자를 파랗게 칠해요 → 주변 글자색을 따라가게 (다른 규칙이 있으면 그게 먼저예요) */
 :where(button) { color: inherit; }
 .rdc-est .btn { color: var(--blue); }
+/* 12-22 아이폰은 글자가 16px보다 작은 칸을 누르면 화면이 확대돼요 */
+@media (max-width: 760px) { #rdr-pay, #rd-gu, #rd-st, #rd-kd, .cmp-chip.add input { font-size: 16px; } }
+/* 아주 큰 금액이 화면 밖으로 밀리지 않게 */
+.out .big, .out .rows b, .cs-keep b, .dock b { overflow-wrap: anywhere; min-width: 0; }
+.cs-keep b .kn, .out .rows b .kn { white-space: normal; }
+/* 12-22 일정·기록 고치기 창: 공통 이름표 여백(위 22·아래 8) 때문에 스위치와 버튼이 글자보다 내려가 있던 것 */
+.pe-panel label { margin: 0; }

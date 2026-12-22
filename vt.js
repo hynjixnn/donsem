@@ -184,3 +184,15 @@ document.addEventListener('click', e => {
 }, true);
 // 2) 「지난번에 입력한 숫자를 불러왔어요」는 입력칸 바로 아래에 둬요
 (() => { const put = () => { const n = document.querySelector('.cs > .shared-note'); if (n) document.querySelector('.cs-in').append(n); }; document.addEventListener('DOMContentLoaded', () => { put(); setTimeout(put, 300); }); addEventListener('load', put); })();
+
+// 12-22 아이폰 사파리는 낱말 단위 줄바꿈(keep-all)에서도 여는 따옴표·괄호 뒤를 갈라, 「 만 윗줄 끝에 혼자 남아요 → 여는 부호와 첫 낱말을 한 덩어리로 묶어요 (애플 브라우저만)
+(() => {
+  if (!/Apple/.test(navigator.vendor || '')) return;
+  const RE = /(^|\s)((?:["'“‘「『(])[^\s]{1,13})(?=\s|$)/;
+  const tie = () => {
+    const w = document.createTreeWalker(document.querySelector('main') || document.querySelector('.wrap') || document.body, NodeFilter.SHOW_TEXT), list = [];
+    let n; while ((n = w.nextNode())) { const p = n.parentElement; if (p && RE.test(n.nodeValue) && !p.closest('script,style,svg,select,button,label,.out,[id$="_out"],.trust,x-nb,[contenteditable],textarea')) list.push(n); }
+    list.forEach(t => { const f = document.createDocumentFragment(); t.nodeValue.split(/(\s+)/).forEach(s => { if (/^["'“‘「『(][^\s]{1,13}$/.test(s)) { const b = document.createElement('x-nb'); b.style.whiteSpace = 'nowrap'; b.textContent = s; f.append(b); } else if (s) f.append(s); }); t.replaceWith(f); });
+  };
+  addEventListener('load', () => setTimeout(tie, 0));
+})();

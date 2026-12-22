@@ -307,15 +307,8 @@
   }
 
   // ── 백업 ──
-  function download(name, text, mime) {
-    const url = URL.createObjectURL(new Blob([text], { type: mime }));
-    const a = document.createElement('a');
-    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
   $('f-export').addEventListener('click', () => {
-    download(`돈셈-고정지출-백업-${iso(new Date()).replace(/-/g, '')}.json`, JSON.stringify({ app: 'donsem-fixed', version: 1, ...data }, null, 2), 'application/json');
-    toast('백업 파일을 저장했어요. 안전한 곳에 보관하세요.');
+    donsemSave(`돈셈-고정지출-백업-${iso(new Date()).replace(/-/g, '')}.json`, JSON.stringify({ app: 'donsem-fixed', version: 1, ...data }, null, 2), 'application/json', '백업 파일을 저장했어요. 안전한 곳에 보관하세요.');
   });
   $('f-import').addEventListener('change', async e => {
     const file = e.target.files[0];

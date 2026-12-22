@@ -14,7 +14,20 @@ const MAX_REC = 1e11; // 가계부·고정지출·자산·목표에 넣을 수 �
 // 결제수단별 한 달 한도 (12-08): donsem:budget.pays = [{ id, name, limit }], 기록에는 pay: id. 고정지출은 세지 않아요
 const payList = b => (b && Array.isArray(b.pays) ? b.pays.filter(p => p && p.id && p.name).slice(0, 8).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 12), limit: Math.max(0, Math.round(Number(p.limit)) || 0) })) : []);
 const payUsed = (b, id, ym) => (b && Array.isArray(b.entries) ? b.entries : []).filter(e => e.type === 'out' && e.pay === id && String(e.date).startsWith(ym)).reduce((a, e) => a + e.amt, 0);
-const won = n => (Number.isFinite(n) ? Math.round(n).toLocaleString('ko-KR') + '원' : '계산할 수 없을 만큼 큰 금액'); // 숫자를 너무 크게 넣어도 '∞원'이 아니라 말로 알려 줘요
+const won = n => (Number.isFinite(n) ? (Math.round(n) || 0).toLocaleString('ko-KR') + '원' /* || 0: -0.3원이 「-0원」으로 보이지 않게 */ : '계산할 수 없을 만큼 큰 금액'); // 숫자를 너무 크게 넣어도 '∞원'이 아니라 말로 알려 줘요
+// 12-22 백업·내역 파일 저장: 아이폰은 공유 창(「파일에 저장」)으로 열고, 진짜 저장이 끝난 뒤에만 저장했다고 말해요 (취소해도 「저장했어요」라고 나와 백업한 줄 알던 것)
+window.donsemSave = async (name, text, mime, msg) => {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) {
+    try {
+      const f = new File([text], name, { type: mime });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); toast(msg); return; }
+    } catch (e) { if (e && e.name === 'AbortError') { toast('저장하지 않았어요. 다시 눌러 「파일에 저장」을 골라 주세요.'); return; } }
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  toast(ios ? '창에서 「다운로드」를 눌러야 저장돼요.' : msg);
+};
 const minus = n => (Math.round(n) ? '-' : '') + won(n); // 빼는 돈이 0원이면 '-0원' 대신 '0원'
 const num = s => parseFloat(String(s).replace(/[^0-9.]/g, '')) || 0;
 const val = k => num(document.querySelector(`input[data-k="${k}"]`).value);
@@ -1029,7 +1042,7 @@ function corporateTax() {
   const tax = corpTax(base, year), local = Math.floor(tax * 0.1), other = corpTax(base, year === 2026 ? 2025 : 2026);
   out.innerHTML = `<div>내야 할 법인세 (지방소득세 포함)</div><div class="big">${won(tax + local)}</div>` +
     rows([['법인세', won(tax)], ['법인 지방소득세 (10%)', won(local)], ['실제 세율', pct((tax + local) / base * 100, 2)],
-      [year === 2026 ? '2025년 세율이었다면' : '2026년 세율이면', `${won(Math.floor(other * 1.1))} (${year === 2026 ? '+' : '-'}${won(Math.abs(tax - other) * 1.1)})`]]) +
+      [year === 2026 ? '2025년 세율이었다면' : '2026년 세율이면', `${won(Math.floor(other * 1.1))} (${Math.round(Math.abs(tax - other) * 1.1) ? (year === 2026 ? '+' : '-') + won(Math.abs(tax - other) * 1.1) : '차이 없음'})`]]) +
     `<p style="font-size:12px;color:var(--muted);margin:10px 0 0">중소기업 세액감면·공제, 최저한세는 빼고 계산했어요. 실제 신고는 세무사와 확인하세요.</p>`;
 }
 function incomeTaxCalc() {
