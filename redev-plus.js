@@ -10,8 +10,8 @@
   const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 기기 */ } };
   const say = m => { if (typeof toast === 'function') toast(m); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const num = s => Number(String(s == null ? '' : s).replace(/[^0-9.-]/g, '')) || 0;
-  const eok = n => { const a = Math.abs(n), s = n < 0 ? '-' : ''; const w = Math.round(a / 1e4); if (w >= 1e4) { const e = Math.floor(w / 1e4), m = w % 1e4; return `${s}${e}억${m ? ' ' + m.toLocaleString('ko-KR') + '만' : ''} 원`; } return `${s}${w.toLocaleString('ko-KR')}만 원`; };
+  const num = s => Number(String(s == null ? '' : s).replace(/[^0-9.]/g, '')) || 0;
+  const eok = n => { const a = Math.abs(n), w = Math.round(a / 1e4), s = n < 0 && w ? '-' : ''; if (w >= 1e4) { const e = Math.floor(w / 1e4), m = w % 1e4; return `${s}${e}억${m ? ' ' + m.toLocaleString('ko-KR') + '만' : ''} 원`; } return `${s}${w.toLocaleString('ko-KR')}만 원`; };
   const dday = d => { const k = new Date(Date.now() + 9 * 3600e3), t = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()); return Math.round((Date.parse(d + 'T00:00:00Z') - t) / 864e5); };
   const dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('unlock');
   const pass = () => rd(PASS);

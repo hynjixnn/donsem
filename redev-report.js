@@ -10,8 +10,8 @@
   const rd = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 기기 */ } };
   const say = m => { if (typeof toast === 'function') toast(m); };
-  const num = s => Number(String(s == null ? '' : s).replace(/[^0-9.-]/g, '')) || 0;
-  const eok = n => { const a = Math.abs(n), s = n < 0 ? '-' : ''; const w = Math.round(a / 1e4); if (w >= 1e4) { const e = Math.floor(w / 1e4), m = w % 1e4; return `${s}${e}억${m ? ' ' + m.toLocaleString('ko-KR') + '만' : ''} 원`; } return `${s}${Math.round(a / 1e4).toLocaleString('ko-KR')}만 원`; };
+  const num = s => Number(String(s == null ? '' : s).replace(/[^0-9.]/g, '')) || 0;
+  const eok = n => { const a = Math.abs(n), w = Math.round(a / 1e4), s = n < 0 && w ? '-' : ''; if (w >= 1e4) { const e = Math.floor(w / 1e4), m = w % 1e4; return `${s}${e}억${m ? ' ' + m.toLocaleString('ko-KR') + '만' : ''} 원`; } return `${s}${Math.round(a / 1e4).toLocaleString('ko-KR')}만 원`; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ── 이용권 ──
@@ -76,7 +76,7 @@
         <p class="rdc-note">공사비가 1억 오를 때마다 내 분담금은 약 ${eok(old / tot * 1e8)}씩 늘어요 (내 종전자산 비중 ${(old / tot * 100).toFixed(2)}%).</p>`;
     }
     // ③ 돈 나가는 시간표
-    const build = num(val('rdr-build')) || 36, mrate = num(val('rdr-mrate')) / 100, split = val('rdr-pay') !== 'end';
+    const build = Math.min(num(val('rdr-build')) || 36, 120), /* 공사 기간은 10년까지만: 큰 숫자를 넣으면 날짜가 NaN이 됐어요 */ mrate = num(val('rdr-mrate')) / 100, split = val('rdr-pay') !== 'end';
     let m = 0; const mark = []; // 지금부터 몇 달 뒤인지
     for (let i = at; i < 7; i++) { m += i === 6 ? build : gap(kind, i); mark.push([P[i + 1], m]); }
     const mo = k => (mark.find(x => x[0] === k) || [0, 0])[1];

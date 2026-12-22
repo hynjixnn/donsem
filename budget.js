@@ -104,11 +104,12 @@
     drawStreak();
     drawUpcoming();
     drawList(list); drawHits();
-    drawBreakdown(list, sumOut);
-    drawImp(list, sumOut, y, m);
+    const listAll = list.concat(lgFixed(y, m)); // 12-22 분석·결산도 가계부와 같은 금액으로 (이미 나간 고정지출까지)
+    drawBreakdown(listAll, outAll);
+    drawImp(list, outAll, y, m);
     drawCatBudget(list);
     drawTrend(y, m);
-    drawWrap(list, y, m, sumOut);
+    drawWrap(listAll, y, m, outAll);
     drawRank();
     drawLedger();
     drawAnalAsset();
@@ -125,6 +126,9 @@
     return r;
   }
   const lgOuts = (y, m) => data.entries.filter(e => e.type === 'out' && e.date.startsWith(lgYm(y, m))).concat(lgFixed(y, m));
+  // 지난 석 달 한 달 평균 지출 (기록이 있는 달만, 월세 같은 고정지출도 넣어요): 비상금이 몇 달 치인지 셀 때 써요
+  const spent3 = () => { const v = [1, 2, 3].map(k => new Date(today.getFullYear(), today.getMonth() - k, 1)).filter(d => lgHas(iso(d).slice(0, 7))).map(d => lgSum(lgOuts(d.getFullYear(), d.getMonth() + 1))); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+  const lgHas = ym => data.entries.some(e => e.type === 'out' && e.date.startsWith(ym)); // 그 달에 직접 적은 지출이 있나
   const lgSum = l => l.reduce((t, e) => t + (Number(e.amt) || 0), 0);
   const lgShort = v => v >= 1e8 ? `${Math.round(v / 1e7) / 10}억` : v >= 1e4 ? `${Math.round(v / 1e4)}만` : v > 0 ? `${Math.round(v / 1e3) || 1}천` : '0';
   const lgDiff = v => (v >= 1e4 ? `${Math.round(v / 1e4).toLocaleString('ko-KR')}만원` : won(v));
@@ -219,8 +223,7 @@
     const row = (t, v, good) => `<div class="an-fr"><span>${t}</span><b class="${v > 0 && good ? 'up' : ''}">${v > 0 ? '+' : v < 0 ? '-' : ''}${won(Math.abs(v))}${v > 0 && good ? ' ↑' : ''}</b></div>`;
     const fac = `<div class="an-card"><b class="an-t">이번 달 자산 변동 요인</b>${p ? row(`자산 변화 (${Number(prevK.slice(5))}월보다)`, as - (p.a || 0), true) + row('부채 변화', -(de - (p.d || 0)), true).replace('부채 변화</span>', '부채 줄어든 금액</span>') : '<p class="an-note">다음 달에 잔액을 고치면 지난달과 비교해 드려요.</p>'}${mon.length ? row('가계부 남은 돈 (수입 − 지출)', left, true) : ''}</div>`;
     // 자산 건강 점수 (비상금 40 · 부채 비율 30 · 투자 비율 30)
-    const from = iso(new Date(today.getFullYear(), today.getMonth() - 3, 1)), to = iso(new Date(today.getFullYear(), today.getMonth(), 0));
-    const spent = data.entries.filter(e => e.type === 'out' && e.date >= from && e.date <= to).reduce((s, e) => s + e.amt, 0) / 3, em = spent ? cash / spent : null;
+    const spent = spent3(), em = spent ? cash / spent : null;
     const dr = as ? de / as : 1, ir = as ? inv / as : 0;
     const sc = Math.round((em === null ? 20 : 40 * Math.min(em / 6, 1)) + 30 * (1 - Math.min(dr / 0.6, 1)) + 30 * Math.min(ir / 0.3, 1));
     const health = `<div class="an-card an-score"><div class="an-ring" style="--p:${sc}"></div><div><b>자산 건강 점수 ${sc}점 · ${sc >= 80 ? '좋아요' : sc >= 60 ? '괜찮아요' : '점검이 필요해요'}</b><small>${em === null ? '비상금 계산 전' : `비상금 ${em >= 24 ? '24개월+' : em.toFixed(1) + '개월'}`} · 부채 비율 ${Math.round(dr * 100)}% · 투자 ${Math.round(ir * 100)}%</small></div></div>`;
@@ -263,8 +266,8 @@
     const inv = sum(x => x.kind !== 'debt' && x.cat === '주식·펀드'), ir = as ? inv / as : 0;
     // ④ 비상금: 현금·예금이 최근 석 달 평균 지출의 몇 달 치인지
     const cash = sum(x => x.kind !== 'debt' && (x.cat === '현금·입출금' || x.cat === '예금·적금'));
-    const d0 = new Date(today.getFullYear(), today.getMonth() - 3, 1), from = iso(d0), to = iso(new Date(today.getFullYear(), today.getMonth(), 0));
-    const spent = data.entries.filter(e => e.type === 'out' && e.date >= from && e.date <= to).reduce((s, e) => s + e.amt, 0) / 3;
+
+    const spent = spent3();
     const months = spent ? cash / spent : null;
     const donut = (r, cls) => `<svg class="fw-donut" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9" class="fw-ring"/>${r > 0.005 ? `<circle cx="21" cy="21" r="15.9" class="${cls}" stroke-dasharray="${(r * 100).toFixed(1)} ${(100 - r * 100).toFixed(1)}" stroke-dashoffset="25"/>` : ''}</svg>`;
     el.innerHTML = `<p class="fw-title">내 자산 흐름</p><div class="fw-grid">
@@ -283,14 +286,14 @@
   let wrapCache = null, wrapBtn = null;
   function wrapData(list, y, m, sumOut) {
     const outs = list.filter(e => e.type === 'out'), by = {}, cnt = {}, days = {};
-    const free = outs.filter(e => !String(e.id).startsWith('fx-')); // 월세·구독 같은 고정지출은 빼고 '내가 고른 지출'로 별명을 정해요
+    const free = outs.filter(e => !e.fx && !String(e.id).startsWith('fx-')); // 월세·구독 같은 고정지출은 빼고 '내가 고른 지출'로 별명을 정해요
     (free.length ? free : outs).forEach(e => { by[e.cat] = (by[e.cat] || 0) + e.amt; cnt[e.cat] = (cnt[e.cat] || 0) + 1; days[e.date] = (days[e.date] || 0) + e.amt; });
     const [topCat, topAmt] = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
     const [bigDay, bigAmt] = Object.entries(days).sort((a, b) => b[1] - a[1])[0];
     const prevKey = iso(new Date(y, m - 2, 1)).slice(0, 7);
     const isNow = month === iso(today).slice(0, 7), daysIn = isNow ? today.getDate() : new Date(y, m, 0).getDate();
     // 진행 중인 달은 지난달의 같은 기간(1일~오늘 날짜)과 비교해요
-    const prev = data.entries.filter(e => e.type === 'out' && e.date.startsWith(prevKey) && (!isNow || Number(e.date.slice(8)) <= daysIn)).reduce((a, e) => a + e.amt, 0);
+    const pd = new Date(y, m - 2, 1), prev = lgHas(prevKey) ? lgSum(lgOuts(pd.getFullYear(), pd.getMonth() + 1).filter(e => !isNow || Number(e.date.slice(8)) <= daysIn)) : 0;
     let ns = 0;
     try {
       const st = JSON.parse(localStorage.getItem('donsem:nospend'));
@@ -311,7 +314,7 @@
       <p class="wrap-nick">이번 달 나는<br><b>${esc(w.nick)}</b></p>
       <div class="wrap-total"><span>총 지출</span><b>${won(sumOut)}</b>${change === null ? '' : `<em class="${change > 0 ? 'up' : 'down'}">${w.isNow ? '지난달 같은 기간' : '지난달'}보다 ${change > 0 ? '▲' : '▼'} ${Math.abs(change)}%</em>`}</div>
       <div class="wrap-grid">
-        <div><span>가장 많이 쓴 곳${list.some(e => String(e.id).startsWith('fx-')) ? ' (고정지출 빼고)' : ''}</span><b>${catIcon(w.topCat, 22)}${esc(w.topCat)}</b><small>${won(w.topAmt)} · ${w.topCnt}번</small></div>
+        <div><span>가장 많이 쓴 곳${list.some(e => e.fx || String(e.id).startsWith('fx-')) ? ' (고정지출 빼고)' : ''}</span><b>${catIcon(w.topCat, 22)}${esc(w.topCat)}</b><small>${won(w.topAmt)} · ${w.topCnt}번</small></div>
         <div><span>가장 많이 쓴 날</span><b>${bm}월 ${bd}일</b><small>${won(w.bigAmt)}</small></div>
         <div><span>하루 평균</span><b>${won(w.avg)}</b><small>지출 ${w.count}건</small></div>
         <div><span>무지출</span><b>${w.ns}일</b><small><a href="/no-spend/">챌린지 하러 가기 ›</a></small></div>
@@ -326,14 +329,14 @@
     clearTimeout(drawWrap.t); drawWrap.t = setTimeout(() => { wrapCache = makeWrap(); }, 700); // 누르자마자 공유 창이 뜨게 미리 그려 둬요
   }
   function makeWrap() {
-    const [y, m] = month.split('-').map(Number), list = data.entries.filter(e => e.date.startsWith(month));
+    const [y, m] = month.split('-').map(Number), list = data.entries.filter(e => e.date.startsWith(month)).concat(lgFixed(y, m));
     const sumOut = list.filter(e => e.type === 'out').reduce((a, e) => a + e.amt, 0), w = wrapData(list, y, m, sumOut);
     const icon = typeof CAT_ICONS !== 'undefined' && CAT_ICONS[w.topCat] ? catSrc(w.topCat) : '/icons/wrap.webp';
     return storyCard({ kicker: `돈셈 · ${m}월 돈 결산`, title: '이번 달 나는', img: icon, color: '#7d7aff',
       big: w.nick, sub: `총 지출 ${korean(sumOut) || won(sumOut)}${w.prev ? ` · ${w.isNow ? '지난달 같은 기간' : '지난달'}보다 ${sumOut > w.prev ? '▲' : '▼'} ${Math.abs(Math.round((sumOut - w.prev) / w.prev * 100))}%` : ''}`,
       draw: (c, top, { text, round, W }) => { // 많이 쓴 곳 TOP 3 막대 (고정지출 빼고)
         const by = {};
-        list.filter(e => e.type === 'out' && !String(e.id).startsWith('fx-')).forEach(e => { by[e.cat] = (by[e.cat] || 0) + e.amt; });
+        list.filter(e => e.type === 'out' && !e.fx && !String(e.id).startsWith('fx-')).forEach(e => { by[e.cat] = (by[e.cat] || 0) + e.amt; });
         const r = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3);
         if (!r.length) return 0;
         round(90, top, W - 180, 80 + r.length * 110, 36, 'rgba(255,255,255,.85)');
@@ -484,8 +487,10 @@
   function pace(list, used, y, m) {
     const day = today.getDate(), last = new Date(y, m, 0).getDate();
     if (day < 3 || day >= last) return ''; // 초반 이틀은 너무 들쭉날쭉해서, 마지막 날은 의미가 없어서 안 보여요
-    const fixed = list.filter(e => e.type === 'out' && String(e.id).startsWith('fx-')).reduce((a, e) => a + e.amt, 0);
-    const guess = Math.round(fixed + (used - fixed) / day * last), diff = guess - data.budget;
+    const recFx = list.filter(e => e.type === 'out' && String(e.id).startsWith('fx-')).reduce((a, e) => a + e.amt, 0);
+    // 12-22 이미 나간 월세까지 하루 속도로 곱해 부풀던 것: 고정지출은 이번 달에 나갈 것까지 한 번만 더하고, 나머지만 속도로 늘려요
+    const all = Object.values(fixedByDay(y, m, last)).flat().reduce((a, x) => a + Number(x.amt), 0), free = used - recFx - fixedPaid(y, m);
+    const guess = Math.round(recFx + all + free / day * last), diff = guess - data.budget;
     const big = n => korean(Math.round(n / 1e4) * 1e4) || won(n);
     return `<p class="pace">지금 속도면 이번 달 지출 <b class="${diff > 0 ? 'over' : 'ok'}">약 ${big(guess)}</b> · ${Math.abs(diff) < 1e4 ? '예산과 비슷해요' : `예산보다 ${big(Math.abs(diff))} ${diff > 0 ? '많아요' : '적어요'}`}</p>`;
   }
@@ -603,7 +608,7 @@
   function drawTrend(y, m) {
     const box = $('b-trend'), months = [];
     for (let i = 5; i >= 0; i--) { const d = new Date(y, m - 1 - i, 1); months.push({ k: iso(d).slice(0, 7), m: d.getMonth() + 1 }); }
-    months.forEach(o => { o.v = data.entries.filter(e => e.type === 'out' && e.date.startsWith(o.k)).reduce((a, e) => a + e.amt, 0); });
+    months.forEach((o, i) => { const [yy, mm] = o.k.split('-').map(Number); o.v = i === 5 || lgHas(o.k) ? lgSum(lgOuts(yy, mm)) : 0; }); // 가계부 탭과 같은 금액 (적은 게 없는 달은 비워 둬요)
     const cur = months[5], past = months.slice(0, 5).filter(o => o.v), max = Math.max(...months.map(o => o.v));
     if (!max) { box.innerHTML = '<p class="empty">지출을 기록하면 달마다 얼마나 썼는지 막대로 보여 드려요.</p>'; return; }
     const avg = past.length ? past.reduce((a, o) => a + o.v, 0) / past.length : 0;
@@ -614,8 +619,8 @@
       // 진행 중인 달은 지금 속도로 한 달을 채웠을 때와 비교해요
       let full = cur.v;
       if (isNow) { // 고정지출은 한 번 나가는 돈이라 그대로 두고, 나머지만 지금 속도로 한 달을 채워요
-        const fx = data.entries.filter(e => e.type === 'out' && e.date.startsWith(cur.k) && String(e.id).startsWith('fx-')).reduce((a, e) => a + e.amt, 0);
-        full = fx + (cur.v - fx) / today.getDate() * new Date(y, m, 0).getDate();
+        const paid = lgOuts(y, m).filter(e => e.fx || String(e.id).startsWith('fx-')).reduce((a, e) => a + e.amt, 0), rest = Object.values(fixedByDay(y, m, 31)).flat().reduce((a, x) => a + Number(x.amt), 0) - fixedPaid(y, m);
+        full = paid + rest + (cur.v - paid) / today.getDate() * new Date(y, m, 0).getDate();
       }
       const p = Math.round((full - avg) / avg * 100);
       line = Math.abs(p) < 3 ? `${isNow ? '이번 달은' : `${cur.m}월은`} 평균과 비슷하게 ${isNow ? '쓰고 있어요' : '썼어요'}`
@@ -1268,7 +1273,7 @@
     list.filter(e => e.type === 'out').forEach(e => { by[e.cat] = (by[e.cat] || 0) + e.amt; });
     const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
     const [topCat, topAmt] = rows[0];
-    box.innerHTML = `<p class="insight"><b>한 줄 정리</b>이번 달은 <strong>${esc(topCat)}</strong>에 가장 많이 썼어요. 전체 지출의 ${Math.round(topAmt / sumOut * 100)}%예요.</p>` +
+    box.innerHTML = `<p class="insight"><b>한 줄 정리</b>${month === iso(today).slice(0, 7) ? '이번 달은' : `${Number(month.slice(5))}월은`} <strong>${esc(topCat)}</strong>에 가장 많이 썼어요. 전체 지출의 ${Math.round(topAmt / sumOut * 100)}%예요.</p>` +
       rows.map(([c, a]) => `<div class="cat-row"><div class="cat-top"><span>${catIcon(c)}${esc(c)}</span><span><b class="w-out">${won(a)}</b> · ${Math.round(a / sumOut * 100)}%</span></div><div class="bar"><i style="width:${a / topAmt * 100}%"></i></div></div>`).join('');
   }
 
