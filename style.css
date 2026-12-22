@@ -467,6 +467,7 @@ html { -webkit-tap-highlight-color: transparent; }
   /* 자판이 열렸을 때: 창은 자판 위까지만, '기록하기' 버튼은 창 아래쪽에 붙어 늘 보이게 */
   .qa.kb .qa-panel { max-height: calc(100% - 12px); padding-bottom: var(--kb-gap); }
   .qa.kb .qa-save { position: sticky; bottom: 0; z-index: 1; box-shadow: 0 -12px 16px 4px var(--bg); }
+  .qa.kb .qa-hero { display: none; } /* 12-22 아이폰 자판이 올라오면 저장 버튼이 입력칸을 가려서, 그동안 그림을 숨겨요 */
   .qa.kb .qa-link { display: none; }
   .qa.kb::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 100vh; background: var(--bg); } /* 창 아래로 뒤 화면이 비치지 않게 */
 }
@@ -7484,3 +7485,10 @@ html body.home .ph-wrap .ph-count { top: 26px !important; right: 26px !important
 /* 12-21 다크 모드 먹색(g26): 바탕과 섞이지 않게 조금 밝은 회색 바탕 + 흰 글씨 (일정·고정지출·지출 기록 모두) */
 :root[data-theme="dark"] body .cal-grid .cal-plan.pc-g26, :root[data-theme="dark"] body .cal-grid .cal-fx.pc-g26, :root[data-theme="dark"] body .cal-grid .cal-fx.paid.fxc.pc-g26 { --pc: #55555E; background: #55555E; color: #fff; }
 @media (prefers-color-scheme: dark) { :root[data-theme="auto"] body .cal-grid .cal-plan.pc-g26, :root[data-theme="auto"] body .cal-grid .cal-fx.pc-g26, :root[data-theme="auto"] body .cal-grid .cal-fx.paid.fxc.pc-g26 { --pc: #55555E; background: #55555E; color: #fff; } }
+
+/* 12-22 어두운 화면에서 진한 보라 글자가 묻혀 안 보이던 4곳 → 밝은 보라 */
+:root[data-theme="dark"] body .an-go, :root[data-theme="dark"] body .set-badge, :root[data-theme="dark"] body .pn-tip, :root[data-theme="dark"] body .sal-amts a.all { color: #B794E8; }
+@media (prefers-color-scheme: dark) { :root[data-theme="auto"] body .an-go, :root[data-theme="auto"] body .set-badge, :root[data-theme="auto"] body .pn-tip, :root[data-theme="auto"] body .sal-amts a.all { color: #B794E8; } }
+/* 12-22 아이폰은 색을 안 정한 버튼 글자를 파랗게 칠해요 → 주변 글자색을 따라가게 (다른 규칙이 있으면 그게 먼저예요) */
+:where(button) { color: inherit; }
+.rdc-est .btn { color: var(--blue); }

@@ -4439,7 +4439,9 @@ setTimeout(() => { semiPushSync().catch(() => {}); }, 4000); // 화면을 열 �
       }
       run.push({ role: 'user', content: results });
     }
-    let reply0 = said.concat(String(j.reply || '').trim()).filter(Boolean).join('\n\n');
+    // 12-22 먼저 한 설명을 마지막 답이 거의 그대로 되풀이하면(낱말 60% 넘게 겹치면) 앞의 것은 빼요 — 같은 답이 두 번 보이던 것
+    const parts = said.concat(String(j.reply || '').trim()).filter(Boolean), wd = s => s.split(/\s+/).filter(Boolean);
+    let reply0 = parts.filter((p, i) => { const w = wd(p); return !parts.slice(i + 1).some(q => { const s = new Set(wd(q)); return w.filter(x => s.has(x)).length / w.length > 0.6; }); }).join('\n\n');
     // 셈이가 이미 바로 저장했는데 말로는 「확인 버튼을 눌러 주세요」라고 하면 헷갈려요 → 짧게 바꿔요
     if (reply0 && cards.some(h => typeof h === 'string' && h.includes('class="ai-src">대신')) && /확인\s?(카드|버튼)|확인을 누르|버튼을 눌러|누르시면 저장|준비했어요/.test(reply0)) reply0 = '말씀하신 대로 바로 했어요 ✓ 잘못됐으면 아래 「되돌리기」를 누르세요.';
     const reply = reply0 || (cards.some(h => h.includes('기억했어요')) ? '기억해 둘게요 🌱 다음 대화부터 이걸 알고 도와 드릴게요.' : cards.length ? '말씀하신 대로 준비했어요. 아래에서 확인해 주세요.' : '할 일을 마쳤어요.');

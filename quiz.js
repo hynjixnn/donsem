@@ -2,6 +2,8 @@
 (() => {
   const box = document.getElementById('qz');
   if (!box || typeof QUIZ === 'undefined') return;
+  // 12-22 아이폰 사파리는 여는 따옴표 뒤에서 줄을 갈라요 → 따옴표와 첫 낱말을 한 덩어리로 묶어요
+  const tie = t => String(t).replace(/(^|\s)(["'][^\s<>]+)/g, '$1<span style="white-space:nowrap">$2</span>');
   const BADGES = [[3, '🌱', '3일 연속'], [7, '🔥', '7일 연속'], [14, '⭐', '14일 연속'], [30, '🏆', '30일 연속']];
   const q = new URLSearchParams(location.search);
   const todayId = quizTodayFor(quizLoad()), today = quizDate();
@@ -22,7 +24,7 @@
     const done = mode === 'today' ? s.days[today] : null;
     const tag = mode === 'today' ? `${today.replace(/-/g, '.')} 오늘의 문제` : mode === 'shared' ? '친구가 보낸 문제' : '한 문제 더 · 연속 기록과 따로 세요';
     box.innerHTML = `<div class="qz-top"><span class="qz-tag">${tag}</span>${quizStreak(s) ? `<span class="qz-fire">🔥 ${quizStreak(s)}일 연속</span>` : ''}</div>
-      <p class="qz-q">${text}</p>
+      <p class="qz-q">${tie(text)}</p>
       <div class="qz-btns">
         <button type="button" class="qz-btn" data-a="1"><span class="qz-o" aria-hidden="true"></span>맞아요</button>
         <button type="button" class="qz-btn" data-a="0"><span class="qz-x" aria-hidden="true"></span>아니에요</button>
@@ -61,7 +63,7 @@
     });
     const res = box.querySelector('.qz-res');
     res.innerHTML = `<div class="qz-verdict ${ok ? 'ok' : 'no'}">${ok ? '정답이에요! 🎉' : `아쉬워요. 정답은 ${answer ? 'O' : 'X'}예요`}</div>
-      <p class="qz-exp">${exp}</p>
+      <p class="qz-exp">${tie(exp)}</p>
       <div class="qz-crowd" hidden></div>
       <a class="btn fill qz-go" href="${href}">${label} ›</a>
       ${mode === 'today' ? fortuneHtml(fortuneToday(s)) : ''}
