@@ -6008,7 +6008,7 @@ function mountDateAlerts(box) {
 
 // ── 11-27 계산기마다 주제에 맞는 셈이 (카드 오른쪽 위) · 12-09 새 그림 20장 중 더 잘 맞는 17곳 + 3차 8곳 + 12-10 남은 그림 7곳 ──
 (() => {
-  const M = { salary: 'atm', wage: 'stopwatch', 'salary-rank': 'medal', 'holiday-pay': 'gift', 'year-end-tax': 'gift', 'year-end': 'checklist', 'income-tax': 'scroll', vat: 'abacus', 'corporate-tax': 'briefcase', percent: 'percent', date: 'calendar', pyeong: 'calc', 'unit-price': 'cart', 'time-value': 'clock',
+  const M = { salary: 'atm', wage: 'stopwatch', 'salary-rank': 'medal', 'holiday-pay': 'diary', 'year-end-tax': 'gift', 'year-end': 'checklist', 'income-tax': 'scroll', vat: 'abacus', 'corporate-tax': 'briefcase', percent: 'percent', date: 'calendar', pyeong: 'calc', 'unit-price': 'cart', 'time-value': 'clock',
     loan: 'bank', 'loan-limit': 'key', prepayment: 'hourglass', refinance: 'compass', 'car-loan': 'car', 'jeonse-check': 'shield', 'should-i': 'question', 'financial-income-tax': 'scale',
     savings: 'jar', deposit: 'safe', inflation: 'thermometer', goal: 'flag', compound: 'wateringcan', invest: 'chart', 'avg-price': 'lifebuoy', 'loss-recovery': 'ladder', 'etf-fee': 'pie', dividend: 'moneytree', 'overseas-stock-tax': 'globe', 'asset-rank': 'crown',
     isa: 'umbrella', pension: 'telescope', retirement: 'cushion', unemployment: 'parachute', severance: 'suitcase', rent: 'house', 'acquisition-tax': 'house', 'brokerage-fee': 'stamp', 'subscription-score': 'tickets',
@@ -6018,7 +6018,7 @@ function mountDateAlerts(box) {
   if (!n) return;
   const card = document.querySelector('main section.card, .wrap > section.card, .wrap > article.card, section.card'); const h1 = card && card.querySelector('h1');
   if (!h1 || !card.querySelector(':scope > .sub') || card.querySelector('.calc-semi')) return;
-  const im = document.createElement('img'); im.className = 'calc-semi' + (/^(atm|abacus|percent|thermometer|wateringcan|lifebuoy|telescope|parachute|suitcase|goldbar|camera)$/.test(n) ? ' big' : ''); im.src = `/img/semi/${n}.png`; im.alt = ''; im.width = 88; im.height = 88; im.setAttribute('aria-hidden', 'true');
+  const im = document.createElement('img'); im.className = 'calc-semi' + (/^(atm|abacus|percent|thermometer|wateringcan|lifebuoy|telescope|parachute|suitcase|goldbar|camera|diary)$/.test(n) ? ' big' : ''); im.src = `/img/semi/${n}.png`; im.alt = ''; im.width = 88; im.height = 88; im.setAttribute('aria-hidden', 'true');
   card.classList.add('has-semi'); h1.before(im);
 })();
 

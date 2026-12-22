@@ -6473,7 +6473,7 @@ html .gd h3 { font-size: 18px; line-height: 1.4; font-weight: 700; margin: 26px 
 /* 핵심 요약: 보라 그라데이션 테두리 + 번호 카드 */
 .gd .gd-sum, .g2 .g-sum { margin: 22px 0 10px; padding: 20px 16px 18px; border: 2.5px solid transparent; border-radius: 22px; background: linear-gradient(var(--tx-w), var(--tx-w)) padding-box, var(--tx-g) border-box; box-shadow: var(--tx-sh); }
 .gd .gd-sum > b, .g2 .g-sum > b { display: block; margin: 0 0 12px; text-align: center; font-size: 20px; font-weight: 800; letter-spacing: -.03em; color: var(--tx-p); }
-.gd .gd-sum > b::before, .g2 .g-sum > b::before { content: ""; display: block; width: 54px; height: 54px; margin: 0 auto 4px; background: url(/img/semi/s/idea.webp) center / contain no-repeat; }
+.gd .gd-sum > b::before, .g2 .g-sum > b::before { content: ""; display: block; width: var(--sum-w, 54px); height: var(--sum-w, 54px); margin: 0 auto 4px; background: var(--sum, url(/img/semi/s/idea.webp)) center / contain no-repeat; }
 .gd .gd-sum ul, .g2 .g-sum ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: tx; }
 .gd .gd-sum li, .g2 .g-sum li { position: relative; margin: 0; padding: 13px 14px 13px 48px; border-radius: 14px; background: color-mix(in srgb, var(--tx-p) 7%, transparent); font-size: 16px; line-height: 1.55; font-weight: 600; word-break: keep-all; counter-increment: tx; }
 .gd .gd-sum li::before, .g2 .g-sum li::before { content: counter(tx); position: absolute; left: 13px; top: 13px; width: 24px; height: 24px; border-radius: 50%; background: #7B2FF2; color: #fff; font-size: 13px; font-weight: 800; line-height: 24px; text-align: center; }
