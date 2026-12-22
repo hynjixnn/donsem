@@ -196,3 +196,15 @@
   var w = document.querySelector('.wrap');
   if (w) new MutationObserver(setup).observe(w, { childList: true });
 })();
+// 연말정산 D-숫자가 「D-」와 「숫자」로 끊기지 않게: 빼기표를 줄바꿈 안 되는 빼기표로 바꿔요 (12-22)
+(function () {
+  var a = document.querySelector('.hq-chips a.hot');
+  if (!a) return;
+  function fix() {
+    a.childNodes.forEach(function (n) {
+      if (n.nodeType === 3 && /D-/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/D-/g, 'D\u2011');
+    });
+  }
+  fix();
+  new MutationObserver(fix).observe(a, { childList: true, characterData: true, subtree: true });
+})();
