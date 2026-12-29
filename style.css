@@ -5305,6 +5305,7 @@ html body #my-likes-card { display: none !important; }
 .st-go .st-in input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:1.05rem;padding:11px 0;color:var(--text);outline:none}
 .st-go .st-in i{font-style:normal;color:var(--muted);font-size:.9rem;white-space:nowrap}
 .st-go span{flex-basis:100%}
+@media (max-width:600px){.st-go .st-in{flex:0 0 auto}}
 .st-go .btn{flex:0 0 auto}
 /* 2026-11-30 재건축 구역: 분담금 정해지는 방법 */
 .rz-how{margin:8px 0 10px;padding-left:20px;line-height:1.65;font-size:.95rem}

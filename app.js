@@ -275,9 +275,9 @@ if (Y27) {
 // ── 연봉 실수령액: 근로자 부담 4대보험료율 + 국세청 근로소득 간이세액표(/salary/table.js) ──
 // 국민연금 기준소득월액 상·하한은 2026.7 ~ 2027.6 기준 (41만 ~ 659만 원)
 // 2026년: 국민연금 9.5%의 절반 4.75%, 건강 7.19%의 절반 3.595%, 장기요양 = 건강보험료 × (0.9448% ÷ 7.19%), 고용 0.9%
-// 2027년: 국민연금 10%의 절반 5% (연금개혁), 건강 7.19% 동결, 장기요양 소득 대비 0.9994% (2026.10.30 장기요양위원회 의결), 고용 0.9% (1.0% 인상은 정부안이라 아직 미반영)
+// 2027년: 국민연금 10%의 절반 5% (연금개혁), 건강 7.19% 동결, 장기요양 소득 대비 0.9994% (2026.10.30 장기요양위원회 의결), 고용 1.0% (2026.12.29 국무회의 의결, 고용노동부 발표)
 const INS_Y26 = { pension: 0.0475, penMin: 410000, penMax: 6590000, health: 0.03595, care: 0.9448 / 7.19, job: 0.009 };
-const INS_Y27 = { pension: 0.05, penMin: 410000, penMax: 6590000, health: 0.03595, care: 0.9994 / 7.19, job: 0.009 };
+const INS_Y27 = { pension: 0.05, penMin: 410000, penMax: 6590000, health: 0.03595, care: 0.9994 / 7.19, job: 0.01 };
 const INS_2026 = Y27 ? INS_Y27 : INS_Y26; // 지금 받는 월급에 쓰는 요율
 // 연말정산은 지난해 소득을 정산해요: 2027년 1~2월에 하는 연말정산도 2026년 요율로 계산해야 해요 (2027년 귀속은 2027년 가을에 바꾸기)
 const INS_YEAR_END = INS_Y26;
@@ -346,7 +346,7 @@ function salary() {
   if (s.fam > s.famIn) note.push(`자녀도 부양가족에 들어가서 부양가족을 ${s.fam}명으로 계산했어요.`);
   if (!Y27) { // 12월에는 「2027년 기준」 연봉표와 숫자가 달라 헷갈리지 않게, 내년 1월부터 받을 금액도 같이 보여 줘요
     const r27 = takeHome(s.month, s.free, s.fam, s.kids, s.rate, s.cut, INS_Y27), d = r.net - r27.net;
-    note.unshift(`<b>2027년 1월부터는 월 ${won(r27.net)}</b>이에요. 국민연금이 4.75%에서 5%로 올라 지금보다 ${d > 0 ? `매달 ${won(d)} 줄어요` : '거의 같아요'}. (연봉표는 2027년 기준)`);
+    note.unshift(`<b>2027년 1월부터는 월 ${won(r27.net)}</b>이에요. 국민연금이 5%, 고용보험이 1.0%로 올라 지금보다 ${d > 0 ? `매달 ${won(d)} 줄어요` : '거의 같아요'}. (연봉표는 2027년 기준)`);
   }
   // 급여명세서 모양: 왼쪽 받는 돈, 오른쪽 빠지는 돈, 아래 실수령액
   const A = val('m_amt'), byYear = seg('m_mode') === 'year';
@@ -356,7 +356,7 @@ function salary() {
   out.innerHTML = `<div>한 달 실수령액</div><div class="big">${won(r.net)}</div>` +
     `<div class="slip"><div class="slip-h"><span>PAYSLIP</span><b>${byYear ? '연봉' : '월급'} ${manWon(A)} 급여명세서</b></div><div class="slip-cols">` +
     `<div class="slip-col slip-in"><h4><i>+</i>받는 돈</h4>${line('기본급', won(s.month - s.free))}${s.free ? line('비과세 (식대 등)', won(s.free)) : ''}<div class="slip-sum"><span>지급 총액</span><b>${won(s.month)}</b></div></div>` +
-    `<div class="slip-col slip-out"><h4><i>−</i>빠지는 돈</h4>${line(`국민연금 (${Y27 ? '5' : '4.75'}%)`, minus(r.pension))}${line('건강보험 (3.595%)', minus(r.health))}${line('장기요양보험', minus(r.care))}${line('고용보험 (0.9%)', minus(r.job))}` +
+    `<div class="slip-col slip-out"><h4><i>−</i>빠지는 돈</h4>${line(`국민연금 (${Y27 ? '5' : '4.75'}%)`, minus(r.pension))}${line('건강보험 (3.595%)', minus(r.health))}${line('장기요양보험', minus(r.care))}${line(`고용보험 (${Y27 ? '1.0' : '0.9'}%)`, minus(r.job))}` +
     `${line('근로소득세' + taxTag, was(r.before, r.tax) + minus(r.tax))}${line('지방소득세', was(floor10(r.before * 0.1), r.local) + minus(r.local))}` +
     `${r.relief ? line('감면으로 줄어든 세금', `<span class="save-amt">${won(r.relief + floor10(r.before * 0.1) - r.local)}</span>`) : ''}<div class="slip-sum"><span>공제 총액</span><b>${minus(r.cut)}</b></div></div></div>` +
     `<div class="slip-net"><span>실수령액 <small>(차인지급액)</small></span><b>${won(r.net)}</b><em>1년이면 ${won(r.net * 12)}</em></div></div>` +
@@ -377,7 +377,8 @@ document.addEventListener('click', e => {
 });
 
 // ── 실업급여(구직급여): 2026년 1일 상한 68,100원, 하한 = 최저시급 × 80% × 하루 근무시간 ──
-const JOB_MAX_2026 = 68100;
+// 2027.1.1 이후 그만둔 사람: 상한 = 하한(8시간 68,480원)의 103% (2026.12.29 국무회의 의결) = 70,534원
+const JOB_MAX_2026 = Y27 ? 70534 : 68100;
 const JOB_DAYS = { under50: [120, 150, 180, 210, 240], over50: [120, 180, 210, 240, 270] }; // 가입기간 1년 미만, 1~3년, 3~5년, 5~10년, 10년 이상
 const jobDays = () => JOB_DAYS[seg('j_age')][num(seg('j_years'))];
 function unemployment() {
@@ -388,10 +389,11 @@ function unemployment() {
   const end = new Date(endRaw + 'T00:00:00Z'), from = new Date(end);
   from.setUTCMonth(from.getUTCMonth() - 3);
   const avg = M * 3 / Math.round((end - from) / 86400000), raw = avg * 0.6;
-  // 하한액이 상한액보다 커지면(2027년 최저시급 10,700원 × 80% × 8시간 = 68,480원 > 68,100원) 법에 따라 하한액을 줘요
-  const min = Math.round(MIN_WAGE_2026 * 0.8 * h), day = Math.floor(Math.max(Math.min(raw, JOB_MAX_2026), min)), n = jobDays();
+  // 그만둔 날이 2026년이면 2026년 한도, 2027년부터면 2027년 한도를 써요
+  const in27 = endRaw >= '2027-01-01', top = in27 ? 70534 : 68100;
+  const min = Math.round((in27 ? 10700 : 10320) * 0.8 * h), day = Math.floor(Math.max(Math.min(raw, top), min)), n = jobDays();
   const note = [];
-  if (raw > JOB_MAX_2026 && min < JOB_MAX_2026) note.push(`평균임금의 60%가 하루 상한액(${won(JOB_MAX_2026)})보다 많아서 상한액으로 계산했어요.`);
+  if (raw > top && min < top) note.push(`평균임금의 60%가 하루 상한액(${won(top)})보다 많아서 상한액으로 계산했어요.`);
   else if (raw < min) note.push(`평균임금의 60%가 하루 하한액(${won(min)})보다 적어서 하한액으로 계산했어요.`);
   if (seg('j_years') === '0') note.push('그만두기 전 18개월 동안 고용보험에 가입해 일한 날(유급일)이 180일 이상이어야 받을 수 있어요.');
   out.innerHTML = `<div>받을 수 있는 실업급여 (총액)</div><div class="big">${won(day * n)}</div>` +
