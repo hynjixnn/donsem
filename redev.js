@@ -2,7 +2,7 @@
 // 자료는 서울시 고시와 뉴스 보도로 직접 확인해서 넣어요. 바뀌면 아래 UPDATED와 RD만 고치면 돼요
 (() => {
   const root = document.getElementById('re-redev');
-  const UPDATED = '2026년 12월 24일';
+  const UPDATED = '2026년 12월 31일';
   const STEPS = ['구역 지정', '조합 설립', '시공사 선정', '사업시행인가', '관리처분인가', '이주·철거', '착공', '입주'];
   const C = { 대우: '#1b4d9b', 현대: '#d9482b', 삼성: '#1b3f94', GS: '#00796b', DL: '#5b3a8c', 롯데: '#b3202c', 공동: '#2f4858' };
   const GROUPS = ['압구정', '성수', '한남', '강남권', '여의도·목동'];
@@ -26,13 +26,13 @@
     { id: 'ss3', type2: '주상복합', brandName: '래미안 (삼성물산)', g: '성수', short: '3지구', name: '성수전략정비구역 3지구', brand: '래미안 레비르 성수', kind: '재개발', c: C.삼성, addr: '서울 성동구 성수동2가 572-6', addrText: '서울특별시 성동구 성수동2가 일대',
       units: '약 2,200세대', floors: '최고 250m 초고층', dongs: '11개동', builder: '삼성물산', cost: '약 1조 8,275억 원', at: 2, stage: '2026년 9월 시공사 선정', move: '미정', src: [['MTN', 'https://news.mtn.co.kr/news-detail/2026091916154196913'], ['아시아투데이', 'https://www.asiatoday.co.kr/kn/view.php?key=20261018010005549'], ['나무위키', 'https://namu.wiki/w/래미안%20레비르%20성수']] },
     { id: 'ss4', park: '세대당 3.0대', dongs: '7개동', type2: '주상복합', brandName: '르엘 (롯데건설)', g: '성수', short: '4지구', name: '성수전략정비구역 4지구', brand: '성수 르엘 S70', kind: '재개발', c: C.롯데, addr: '서울 성동구 성수동2가 219-4', addrText: '서울특별시 성동구 성수동2가 일대',
-      units: '1,439세대', floors: '지하 6층 ~ 지상 64층', builder: '롯데건설', cost: '약 1조 3천억 원대', at: 2, stage: '2026년 7월 시공사 선정', move: '미정', src: [['MTN', 'https://news.mtn.co.kr/news-detail/2026070516423546615'], ['데일리안', 'https://www.dailian.co.kr/news/view/1663554'], ['나무위키', 'https://namu.wiki/w/성수르엘%20S70']] },
+      units: '1,439세대', floors: '지하 6층 ~ 지상 64층', builder: '롯데건설', cost: '약 1조 3천억 원대', at: 2, stage: '2026년 7월 시공사 선정', plan: '사업시행계획 주민공람 (2027년 1월 8일까지) · 다음은 사업시행인가', move: '미정', src: [['한국주택경제', 'https://www.arunews.com/news/articleView.html?idxno=71260'], ['MTN', 'https://news.mtn.co.kr/news-detail/2026070516423546615'], ['데일리안', 'https://www.dailian.co.kr/news/view/1663554'], ['나무위키', 'https://namu.wiki/w/성수르엘%20S70']] },
     { id: 'hn1', type2: '아직 정해지지 않았어요', brandName: '아직 정해지지 않았어요', g: '한남', short: '1구역', name: '한남 1구역', kind: '재개발', c: C.공동, addr: '서울 용산구 이태원동 730', addrText: '서울특별시 용산구 이태원동 730 일대',
       before: '단독·다세대 주택가, 상가', units: '아직 정해지지 않았어요', floors: '아직 정해지지 않았어요', area: '44,034.94㎡', builder: '아직 정하지 않았어요', at: 0, stage: '2025년 2월 신속통합기획 후보지 선정', plan: '2017년 정비구역 해제 뒤 다시 추진 중', move: '미정',
       src: [['서울시 보도자료', 'https://www.seoul.go.kr/news/news_report.do?nttNo=429742'], ['경향신문', 'https://www.khan.co.kr/article/202502281453001']] },
     { id: 'hn2', ll: [37.53131, 126.99711], type2: '아파트', brandName: '써밋 (대우건설)', dongs: '25개동', park: '3,222대 (세대당 2.16대)', g: '한남', short: '2구역', name: '한남 2구역', brand: '한남 써밋', kind: '재개발', c: C.대우, addr: '서울 용산구 보광동 272-3', addrText: '서울특별시 용산구 보광동 272-3 일대',
-      units: '1,311세대 (공공주택 197세대 포함)', floors: '지하 6층 ~ 지상 15층', builder: '대우건설', at: 5, stage: '2026년 1월 이주 시작', plan: '2026년 5월 재정비촉진계획 변경 · 2027년 착공 목표', move: '2031년 예정',
-      src: [['서울신문', 'https://m.go.seoul.co.kr/news/2026/05/15/20260515019009'], ['서울신문 (관리처분인가)', 'https://m.go.seoul.co.kr/news/2025/07/25/20250725500103'], ['나무위키', 'https://namu.wiki/w/%ED%95%9C%EB%82%A8%20%EC%8D%A8%EB%B0%8B']] },
+      units: '1,311세대 (공공주택 197세대 포함)', floors: '지하 6층 ~ 지상 15층', builder: '대우건설', at: 5, stage: '2026년 12월 이주 100% 완료', plan: '철거 뒤 2027년 착공 목표', move: '2031년 예정',
+      src: [['SR타임스', 'http://www.srtimes.kr/news/articleView.html?idxno=221679'], ['한국주택경제', 'https://www.arunews.com/news/articleView.html?idxno=71424'], ['서울신문', 'https://m.go.seoul.co.kr/news/2026/05/15/20260515019009'], ['서울신문 (관리처분인가)', 'https://m.go.seoul.co.kr/news/2025/07/25/20250725500103'], ['나무위키', 'https://namu.wiki/w/%ED%95%9C%EB%82%A8%20%EC%8D%A8%EB%B0%8B']] },
     { id: 'hn3', park: '세대당 1.80대', type2: '아파트', brandName: '디에이치 (현대건설)', ll: [37.53436, 127.00016], g: '한남', short: '3구역', name: '한남 3구역', brand: '디에이치 한남', kind: '재개발', c: C.현대, addr: '서울 용산구 한남동 686', addrText: '서울특별시 용산구 한남동 686 일대',
       units: '5,970세대 (공공임대 1,020세대 포함)', floors: '지하 7층 ~ 지상 21층', dongs: '123개동', builder: '현대건설', at: 6, stage: '2026년 11월 착공식 (기반시설 공사부터 시작)', plan: '2027년 일반분양 추진', move: '2030년 12월 준공 목표', src: [['파이낸셜뉴스', 'https://www.fnnews.com/news/202611261407579913'], ['대한경제', 'https://www.dnews.co.kr/uhtml/view.jsp?idxno=202611262330073240888'], ['대한경제', 'https://www.dnews.co.kr/uhtml/view.jsp?idxno=202604301926138690361'], ['머니투데이', 'https://www.mt.co.kr/estate/2026/09/16/2026091612191969761'], ['나무위키', 'https://namu.wiki/w/디에이치%20한남']] },
     { id: 'hn4', park: '세대당 2.05대', type2: '아파트', brandName: '래미안 (삼성물산)', g: '한남', short: '4구역', name: '한남 4구역', brand: '래미안 글로우 힐즈 한남', kind: '재개발', c: C.삼성, addr: '서울 용산구 보광동 360', addrText: '서울특별시 용산구 보광동 360 일대',
