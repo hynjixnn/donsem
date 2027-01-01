@@ -1,6 +1,6 @@
 // 「내 페이지」에 직접 더하는 칸 (노션의 블록처럼): 글·제목·할 일·목록·토글·콜아웃·인용·구분선·표·사진·링크
 // 저장: S.blocks[id] = { type, ... } — page.js 가 불러 써요
-window.mpBlocks = ({ getS, save, draw, esc, uid, toast, root, COLORS, CNAME, openPick, place, cur, go }) => {
+window.mpBlocks = ({ getS, save, draw, esc, uid, toast, root, COLORS, CNAME, openPick, place, cur, go, restore, snap }) => {
   const TYPES = [['text', '📝', '글'], ['h', '🔠', '제목'], ['todo', '✅', '할 일'], ['bul', '•', '글머리 목록'], ['num', '1.', '번호 목록'], ['toggle', '▶️', '토글'], ['callout', '💡', '콜아웃'], ['quote', '❝', '인용'], ['divider', '➖', '구분선'], ['table', '🔲', '표'], ['img', '🖼️', '사진'], ['link', '🔗', '링크'], ['page', '📄', '하위 페이지'], ['video', '🎬', '영상'], ['file', '📎', '파일']];
   const TEXTY = ['text', 'h', 'callout', 'quote', 'toggle'], LISTY = ['todo', 'bul', 'num'];
   const all = () => (getS().blocks = getS().blocks || {});
@@ -56,13 +56,13 @@ window.mpBlocks = ({ getS, save, draw, esc, uid, toast, root, COLORS, CNAME, ope
     if (b.type === 'file') return b.fid ? `<div class="mp-fl"><div><b>📎 ${esc(b.name)}</b><small>${size(b.size)}</small></div><a data-fid="${esc(b.fid)}" download="${esc(b.name)}">저장</a></div>` : '<label class="mp-file">📎 파일 고르기<input type="file" data-bf="file" hidden></label>';
     if (b.type === 'divider') return '<hr>';
     if (b.type === 'toggle') return `<div class="mp-tg"><button type="button" data-a="b-open" aria-expanded="${!!b.open}" aria-label="펼치기">${b.open ? '▼' : '▶'}</button>${line('t', b.t, '토글 제목')}</div>${b.open ? area('body', b, '숨겨 둘 내용', 'in') : ''}`;
-    if (LISTY.includes(b.type)) return b.items.map((x, i) => `<div class="mp-li${x.on ? ' on' : ''}">${b.type === 'todo' ? `<button type="button" class="mp-lk" data-a="b-check" data-i="${i}" role="checkbox" aria-checked="${!!x.on}" aria-label="${esc(x.t || '할 일')}"><i>${x.on ? '✓' : ''}</i></button>` : `<span>${b.type === 'num' ? i + 1 + '.' : '•'}</span>`}${rich('li', x.h, x.t, b.type === 'todo' ? '할 일' : '목록', '', ` data-i="${i}" enterkeyhint="enter"`)}</div>`).join('') + '<button type="button" class="mp-add" data-a="b-line">＋ 줄 추가</button>';
-    if (b.type === 'table') return `<div class="mp-tb"><table>${b.rows.map((r, i) => `<tr>${r.map((v, j) => `<td>${line('cell', v, '', '', ` data-r="${i}" data-c="${j}"`)}</td>`).join('')}</tr>`).join('')}</table></div><div class="mp-tools"><button type="button" class="mp-add" data-a="b-row">＋ 줄</button><button type="button" class="mp-add" data-a="b-col">＋ 칸</button></div>`;
+    if (LISTY.includes(b.type)) return b.items.map((x, i) => `<div class="mp-li${x.on ? ' on' : ''}">${b.type === 'todo' ? `<button type="button" class="mp-lk" data-a="b-check" data-i="${i}" role="checkbox" aria-checked="${!!x.on}" aria-label="${esc(x.t || '할 일')}"><i>${x.on ? '✓' : ''}</i></button>` : `<span>${b.type === 'num' ? i + 1 + '.' : '•'}</span>`}${rich('li', x.h, x.t, b.type === 'todo' ? '할 일' : '목록', '', ` data-i="${i}" enterkeyhint="enter"`)}</div>`).join('');
+    if (b.type === 'table') return `<div class="mp-tb"><table>${b.rows.map((r, i) => `<tr>${r.map((v, j) => `<td>${line('cell', v, '', '', ` data-r="${i}" data-c="${j}"`)}</td>`).join('')}</tr>`).join('')}</table></div>`;
     if (b.type === 'img') return b.src ? `<img class="mp-img" src="${esc(b.src)}" alt="내가 넣은 사진">` : '<label class="mp-file">🖼️ 사진 고르기<input type="file" accept="image/*" data-bf="file" hidden></label>';
     if (b.type === 'link') return `<div class="mp-lnk">${line('t', b.t, '이름')}${line('url', b.url, '주소 붙여넣기', '', ' inputmode="url" autocapitalize="off"')}${b.url ? `<a href="${esc(href(b.url))}" target="_blank" rel="noopener noreferrer">열기 ↗</a>` : ''}</div>`;
     return '';
   };
-  const html = id => { const b = get(id); return b ? `<div class="mp-ub t-${b.type}${b.c ? ' tint k-' + b.c : ''}"><button type="button" class="mp-h" data-a="b-menu" aria-label="칸 옮기기·메뉴">⋮⋮</button>${body(b)}</div>` : ''; };
+  const html = id => { const b = get(id); return b ? `<div class="mp-ub t-${b.type}${b.c ? ' tint k-' + b.c : ''}">${body(b)}</div>` : ''; };
   const fit = hydrate;
   const focus = (id, sel) => { const box = root.querySelector(`[data-box="${id}"]`), e = box && box.querySelector(sel || '.mp-rt, input:not([type=file])'); if (e) { e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center' }); } };
   const remove = id => { const b = get(id); if (!b) return; (b.kids || []).forEach(remove); delete all()[id]; };
@@ -80,8 +80,8 @@ window.mpBlocks = ({ getS, save, draw, esc, uid, toast, root, COLORS, CNAME, ope
   }
   const head = t => `<div class="mp-pkh"><span></span><b>${t}</b><button type="button" data-p="close">닫기</button></div>`;
   function add() {
-    open(head('칸 추가') + `<div class="mp-types">${TYPES.map(([k, i, n]) => `<button type="button" data-p="add" data-v="${k}"><i>${i}</i>${n}</button>`).join('')}</div>`, (p, type) => {
-      close(); if (p !== 'add') return;
+    open(head('칸 추가') + `<div class="mp-types">${TYPES.map(([k, i, n]) => `<button type="button" data-p="add" data-v="${k}"><i>${i}</i>${n}</button>`).join('')}</div>` + (restore.list().length ? `<p class="mp-cap">지운 칸 다시 넣기</p><div class="mp-acts">${restore.list().map(([k, n]) => `<button type="button" data-p="back" data-v="${k}">↩ ${esc(n)}</button>`).join('')}</div>` : ''), (p, type) => {
+      close(); if (p === 'back') return restore.add(type); if (p !== 'add') return;
       const id = 'u' + uid(); all()[id] = make(type); place(id); save(); if (type === 'page') return go(id); draw(); focus(id);
     });
   }
@@ -90,8 +90,11 @@ window.mpBlocks = ({ getS, save, draw, esc, uid, toast, root, COLORS, CNAME, ope
     const group = TEXTY.includes(b.type) ? TEXTY : LISTY.includes(b.type) ? LISTY : null;
     open(head('칸 설정') + (['divider', 'img', 'video'].includes(b.type) ? '' : `<div class="mp-sw"><button type="button" data-p="color" data-v="" class="none${b.c ? '' : ' on'}" aria-label="색 없음">✕</button>${COLORS.map((c, i) => `<button type="button" data-p="color" data-v="${c}" class="k-${c}${b.c === c ? ' on' : ''}" aria-label="${CNAME[i]}"></button>`).join('')}</div>`) +
       (group ? `<p class="mp-cap">다른 모양으로 바꾸기</p><div class="mp-types">${TYPES.filter(x => group.includes(x[0]) && x[0] !== b.type).map(([k, i, n]) => `<button type="button" data-p="turn" data-v="${k}"><i>${i}</i>${n}</button>`).join('')}</div>` : '') +
-      `<div class="mp-acts"><button type="button" data-p="dup">⧉ 복제</button>${b.type === 'table' ? '<button type="button" data-p="delrow">마지막 줄 빼기</button><button type="button" data-p="delcol">마지막 칸 빼기</button>' : ''}<button type="button" data-p="del" class="red">🗑 지우기</button></div>`, (p, v) => {
+      `<div class="mp-acts"><button type="button" data-p="dup">⧉ 복제</button>${b.type === 'table' ? '<button type="button" data-p="addrow">＋ 줄 넣기</button><button type="button" data-p="addcol">＋ 칸 넣기</button><button type="button" data-p="delrow">마지막 줄 빼기</button><button type="button" data-p="delcol">마지막 칸 빼기</button>' : ''}<button type="button" data-p="del" class="red">🗑 지우기</button></div>`, (p, v) => {
+      if (p !== 'close') snap();
       if (p === 'color') { b.c = v; }
+      else if (p === 'addrow') b.rows.push(b.rows[0].map(() => ''));
+      else if (p === 'addcol') { if (b.rows[0].length < 6) b.rows.forEach(r => r.push('')); }
       else if (p === 'turn') {
         if (TEXTY.includes(v)) {
           const all_ = [toH(b.h, b.t), b.type === 'toggle' ? toH(b.bh, b.body) : ''].filter(Boolean).join('<br>'), lines = all_.split('<br>'), head_ = lines[0], rest = lines.slice(1).join('<br>');
@@ -103,7 +106,7 @@ window.mpBlocks = ({ getS, save, draw, esc, uid, toast, root, COLORS, CNAME, ope
       else if (p === 'del') {
         const x = sheet.querySelector('.red');
         if (b.kids && b.kids.length && !x.dataset.sure) { x.dataset.sure = 1; x.textContent = '🗑 안의 칸까지 모두 지우기'; return; }
-        remove(id); setTimeout(gc);
+        remove(id);
       }
       else if (p === 'delrow') { if (b.rows.length > 1) b.rows.pop(); }
       else if (p === 'delcol') { if (b.rows[0].length > 1) b.rows.forEach(r => r.pop()); }
@@ -155,7 +158,7 @@ window.mpBlocks = ({ getS, save, draw, esc, uid, toast, root, COLORS, CNAME, ope
   root.addEventListener('drop', e => { if (e.target.closest && e.target.closest('.mp-rt')) e.preventDefault(); });
   if (vv) { vv.addEventListener('resize', setBar); vv.addEventListener('scroll', setBar); }
   return {
-    has: id => !!get(id), get, html, fit, add, close, hideBar,
+    has: id => !!get(id), get, html, fit, add, close, hideBar, remove, gc,
     ids: () => { const kids = new Set(Object.values(all()).flatMap(x => x.kids || [])); return Object.keys(all()).filter(x => !kids.has(x)); },
     click(el) {
       const a = el.dataset.a;

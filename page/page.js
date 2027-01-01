@@ -16,7 +16,7 @@
   const blank = () => ({ title: '나의 ' + new Date().getFullYear() + ' 다이어리', icon: 0, cover: 0, motto: '오늘도 하나씩, 천천히!', routines: [{ id: 'r1', g: 'am', t: '💊 영양제 먹기' }, { id: 'r2', g: 'am', t: '🪥 양치하기' }, { id: 'r3', g: 'pm', t: '🚿 샤워하기' }], done: {}, shop: [], dday: [], goals: [], reviews: {} });
   let S = Object.assign(blank(), read('donsem:mypage', {}));
   const save = () => write('donsem:mypage', S);
-  let adding = '', edit = '', buying = null, ed = '';
+  let adding = '', buying = null, ed = '', editing = false, undo = [];
   const COLORS = ['br', 'sand', 'yl', 'gr', 'bl', 'pu', 'pk', 'rd', 'gy'], CNAME = ['갈색', '살구색', '노랑', '초록', '파랑', '보라', '분홍', '빨강', '회색'];
   const TAGC = ['#8a3f66', '#a4443c', '#b0662a', '#8a6a1f', '#2f6b4a', '#3b5f96', '#6a4a9c', '#6b6b73'];
   const EMO = ['✅', '📝', '💊', '🪥', '🚿', '🧺', '🏃', '💆', '🍀', '💙', '🛍️', '🧻', '🎂', '✈️', '💰', '📚', '💪', '💡', '🔥', '🌙', '☀️', '📌', '💌', '🎯', '🐰', '🌷', '🍋', '⭐'];
@@ -68,12 +68,14 @@
   const occurs = (p, k) => typeof planOcc === 'function' ? !!planOcc(p, k) : p.s <= k && k <= (p.e || p.s);
   const savePlans = items => { write('donsem:plans', Object.assign(read('donsem:plans', {}), { items })); window.dispatchEvent(new Event('donsem:data')); };
   const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
-  const sec = k => `<div class="mp-sec"><div class="mp-t k-${color('sec:' + k, DEFC['sec:' + k])}" role="heading" aria-level="2">${name('sec:' + k)}</div></div>`;
-  const head = (key, tail) => `<div class="mp-bh">${name(key)}${tail ? `<span>${tail}</span>` : ''}</div>`;
+  const plus = (k, label) => `<button type="button" class="mp-plus" data-a="add" data-k="${k}" aria-label="${label || '추가'}">＋</button>`;
+  const hidden = id => (S.hide || []).includes(id);
+  const sec = k => `<div class="mp-sec"><div class="mp-t k-${color('sec:' + k, DEFC['sec:' + k])}" role="heading" aria-level="2">${name('sec:' + k)}${['shop', 'dday', 'goals'].includes(k) ? plus(k) : ''}</div></div>`;
+  const lone = k => hidden('h-' + k) ? plus(k) : ''; // 제목 칸을 지웠으면 목록에서 더해요
+  const head = (key, tail, add) => `<div class="mp-bh">${name(key)}${tail ? `<span>${tail}</span>` : ''}${add ? plus(add) : ''}</div>`;
   const kc = key => 'k-' + color(key, DEFC[key]);
-  const del = (kind, id) => edit === kind ? `<button type="button" class="mp-x" data-a="del" data-k="${kind}" data-id="${esc(id)}" aria-label="지우기">✕</button>` : '';
-  const tools = (kind, label, has) => `<div class="mp-tools"><button type="button" class="mp-add" data-a="add" data-k="${kind}">＋ ${label}</button>${has ? `<button type="button" class="mp-add" data-a="edit" data-k="${kind}">${edit === kind ? '다 했어요' : '지우기'}</button>` : ''}</div>`;
-  const form = (kind, fields) => adding === kind ? `<form class="mp-form" data-k="${kind}">${fields}<div><button type="submit">넣기</button><button type="button" data-a="cancel">취소</button></div></form>` : '';
+  const del = (kind, id) => `<button type="button" class="mp-x" data-a="del" data-k="${kind}" data-id="${esc(id)}" aria-label="지우기">✕</button>`; // 정리 모드에서만 보여요
+  const form = (kind, fields) => adding === kind ? `<form class="mp-form" data-k="${kind}">${fields}<div><button type="submit">넣기</button><button type="button" data-a="cancel">닫기</button></div></form>` : '';
   const text = ph => `<input name="t" maxlength="60" placeholder="${ph}" aria-label="${ph}" autocomplete="off">`;
   const select = (name, obj) => `<select name="${name}" aria-label="종류">${Object.keys(obj).map(x => `<option>${x}</option>`).join('')}</select>`;
   const check = (on, a, k, id, text, key) => `<div class="mp-c${on ? ' on' : ''}" data-item="${esc(id)}" data-list="${k}"><button type="button" class="mp-ck" data-a="${a}" data-id="${esc(id)}" role="checkbox" aria-checked="${!!on}" aria-label="${esc(text)}"><i>${on ? '✓' : ''}</i></button>${txt(key, text, 'mp-name')}${del(k, id)}</div>`;
@@ -84,14 +86,14 @@
     const ents = (read('donsem:budget', {}).entries || []).filter(e => e.type === 'out' && e.date === yk).reduce((a, e) => a + (+e.amt || 0), 0);
     const brief = `<div class="mp-box ${kc('box:brief')}">${head('box:brief', `${now.getMonth() + 1}월 ${now.getDate()}일 (${W[now.getDay()]})`)}<div class="mp-ln">${emo('emo:sched', target('emo:sched').get())}<a href="/budget/">일정: ${esc(sched.join(', ') || '없어요')}</a></div><div class="mp-ln">${emo('emo:money', target('emo:money').get())}<a href="/budget/">어제 쓴 돈: ${ents ? won(ents) : '적은 것이 없어요'}</a></div></div>`;
     const done = S.done[k] || [];
-    const group = g => { const l = S.routines.filter(r => r.g === g); return `<div class="mp-box ${kc('box:' + g)}">${head('box:' + g)}${l.map(r => check(done.includes(r.id), 'routine', g, r.id, r.t, 'r:' + r.id)).join('')}${form(g, text('예) 물 마시기'))}${tools(g, '추가', l.length)}</div>`; };
+    const group = g => { const l = S.routines.filter(r => r.g === g); return `<div class="mp-box ${kc('box:' + g)}">${head('box:' + g, '', g)}${l.map(r => check(done.includes(r.id), 'routine', g, r.id, r.t, 'r:' + r.id)).join('')}${form(g, text('예) 물 마시기'))}</div>`; };
     const once = items.filter(p => p && p.kind === 'task' && (!p.rep || p.rep === 'none') && p.s <= k && (p.done ? (p.e || p.s) >= k : k <= (p.e || p.s)));
-    return { 'h-todo': sec('todo'), brief, am: group('am'), pm: group('pm'), once: `<div class="mp-box ${kc('box:once')}">${head('box:once')}${once.length ? once.map(p => check(p.done, 'task', 'once', p.id, p.t, 'p:' + p.id)).join('') : '<p class="mp-empty">오늘만 할 일을 적으면 캘린더에도 들어가요</p>'}${form('once', text('예) 베개 커버 빨기'))}${tools('once', '추가', once.length)}</div>` };
+    return { 'h-todo': sec('todo'), brief, am: group('am'), pm: group('pm'), once: `<div class="mp-box ${kc('box:once')}">${head('box:once', '', 'once')}${once.length ? once.map(p => check(p.done, 'task', 'once', p.id, p.t, 'p:' + p.id)).join('') : '<p class="mp-empty">오늘만 할 일을 적으면 캘린더에도 들어가요</p>'}${form('once', text('예) 베개 커버 빨기'))}</div>` };
   }
   function shop() {
     const l = S.shop;
     return { 'h-shop': sec('shop'), shop: (l.length ? l.map(x => `<div class="mp-card${x.got ? ' got' : ''}" data-item="${esc(x.id)}" data-list="shop"><div>${txt('s:' + x.id, x.t, 'mp-name')}${txt('stag:' + x.id, x.tag, 'mp-tag', '--tag:' + tagColor(x.tag, SHOPS))}</div>${del('shop', x.id)}<button type="button" class="mp-buy" data-a="buy" data-id="${esc(x.id)}" aria-pressed="${!!x.got}">${x.got ? '샀음 ✓' : '샀어요'}</button></div>`).join('') : '<p class="mp-empty">살 것을 적어 두면 「샀어요」로 가계부에도 적을 수 있어요</p>') +
-      form('shop', text('예) 휴지') + select('tag', SHOPS)) + tools('shop', '살 것 추가', l.length) };
+      form('shop', text('예) 휴지') + select('tag', SHOPS)) + lone('shop') };
   }
   function dday(k) {
     const t0 = day(k), own = S.dday.map(x => ({ id: x.id, t: x.t, date: x.date, mine: 1 }));
@@ -105,12 +107,12 @@
       months += `<div class="mp-mo"><b>${m + 1}월</b><div role="img" aria-label="${m + 1}월 ${n}일 중 ${gone}일 지남">${Array.from({ length: n }, (_, i) => `<i${i < gone ? ' class="gone"' : ''}></i>`).join('')}</div></div>`;
     }
     return { 'h-dday': sec('dday'), dday: (rows || '<p class="mp-empty">생일, 여행처럼 기다리는 날을 넣어 보세요</p>') +
-      form('dday', text('예) 여행') + `<input name="date" type="date" aria-label="날짜" value="${k}">`) + tools('dday', 'D-day 추가', own.length), year: `<div class="mp-year"><b>${emo('emo:year', target('emo:year').get())} D-${total - passed} · 올해의 ${(passed / total * 100).toFixed(1)}% 지남</b><p class="mp-leg"><span class="a">■ 지난 날</span><span class="b">■ 남은 날</span></p><div class="mp-months">${months}</div></div>` };
+      form('dday', text('예) 여행') + `<input name="date" type="date" aria-label="날짜" value="${k}">`) + lone('dday'), year: `<div class="mp-year"><b>${emo('emo:year', target('emo:year').get())} D-${total - passed} · 올해의 ${(passed / total * 100).toFixed(1)}% 지남</b><p class="mp-leg"><span class="a">■ 지난 날</span><span class="b">■ 남은 날</span></p><div class="mp-months">${months}</div></div>` };
   }
   function goals() {
     const l = S.goals;
     return { 'h-goals': sec('goals'), goals: (l.length ? l.map(g => `<div class="mp-goal" data-item="${esc(g.id)}" data-list="goals"><div class="mp-gh">${txt('g:' + g.id, g.t, 'mp-name')}${del('goals', g.id)}</div>${txt('gtag:' + g.id, g.tag, 'mp-tag', '--tag:' + tagColor(g.tag, GOALS))}<div class="mp-gr"><button type="button" data-a="pct" data-v="-10" data-id="${esc(g.id)}" aria-label="10% 내리기">−</button><div class="mp-bar"><u style="width:${g.pct}%"></u></div><button type="button" data-a="pct" data-v="10" data-id="${esc(g.id)}" aria-label="10% 올리기">＋</button><span>${g.pct}%</span></div></div>`).join('') : '<p class="mp-empty">예) 매달 저축하기, 한 달에 책 한 권</p>') +
-      form('goals', text('올해 이루고 싶은 것') + select('tag', GOALS)) + tools('goals', '목표 추가', l.length) };
+      form('goals', text('올해 이루고 싶은 것') + select('tag', GOALS)) + lone('goals') };
   }
   function review(k) {
     const d = day(k); d.setDate(d.getDate() + (7 - d.getDay()) % 7); const wk = iso(d); // 이번 주 일요일
@@ -128,6 +130,7 @@
     Object.keys(ZONES).forEach(z => { out[z] = (src[z] || []).filter(x => (built.includes(x) || B.has(x)) && !seen.has(x) && seen.add(x)); });
     Object.entries(ZONES).forEach(([z, l]) => l.forEach((x, i) => { if (!seen.has(x)) { seen.add(x); out[z].splice(Math.min(i, out[z].length), 0, x); } }));
     B.ids().forEach(x => { if (!seen.has(x)) out.right.push(x); });
+    Object.keys(out).forEach(z => { out[z] = out[z].filter(x => !hidden(x)); });
     return out;
   }
   const place = (id, after) => { // 새 칸은 맨 아래, 복제는 바로 밑
@@ -143,7 +146,48 @@
   let cur = fromHash(), depth = 0;
   const go = id => { depth++; location.hash = 'p=' + id; };
   const back = () => { if (depth > 0) { depth--; history.back(); } else location.hash = ''; };
-  const B = window.mpBlocks({ cur: () => cur, go: id => go(id), getS: () => S, save, draw: () => draw(), esc, uid, root, COLORS, CNAME, openPick: k => openPick(k), place, toast: m => { if (typeof toast === 'function') toast(m); } });
+  const NAMES = { motto: '한 줄 다짐', 'h-todo': '할 일 제목', brief: '오늘의 브리핑', am: '아침 할 일', pm: '저녁 할 일', once: '오늘만 할 일', 'h-review': '편지 제목', review: '일요일 편지', 'h-shop': '살 것 제목', shop: '살 것', 'h-dday': 'D-day 제목', dday: 'D-day', year: '올해 남은 날', 'h-goals': '목표 제목', goals: '올해 목표' };
+  const restore = { list: () => cur ? [] : (S.hide || []).map(id => [id, NAMES[id] || id]), add: id => { S.hide = (S.hide || []).filter(x => x !== id); save(); draw(); } };
+  const B = window.mpBlocks({ restore, snap: () => snap(), cur: () => cur, go: id => go(id), getS: () => S, save, draw: () => draw(), esc, uid, root, COLORS, CNAME, openPick: k => openPick(k), place, toast: m => { if (typeof toast === 'function') toast(m); } });
+  // 정리 모드: 꾹 누르면 켜져요. 지우기·옮기기·나란히
+  const snap = () => { undo.push([JSON.stringify(S), localStorage.getItem('donsem:plans')]); if (undo.length > 20) undo.shift(); };
+  function goBack() {
+    const u = undo.pop(); if (!u) return;
+    S = JSON.parse(u[0]); save();
+    if (u[1] !== null && u[1] !== localStorage.getItem('donsem:plans')) { localStorage.setItem('donsem:plans', u[1]); window.dispatchEvent(new Event('donsem:data')); }
+    draw();
+  }
+  function setEditing(on) { editing = on; ed = ''; adding = ''; if (!on) { undo = []; B.gc(); } draw(); }
+  const isHead = id => id.startsWith('h-');
+  // 지금 좌우로 짝인 칸 (없으면 null)
+  function mate(el) {
+    if (!el.classList.contains('half')) return null;
+    let run = [];
+    for (const x of el.parentNode.querySelectorAll(':scope > [data-box]')) {
+      if (x.classList.contains('half')) run.push(x); else { if (run.includes(el)) break; run = []; }
+    }
+    const i = run.indexOf(el); return run[i % 2 ? i - 1 : i + 1] || null;
+  }
+  function side(id) {
+    const el = root.querySelector(`.mp-zone > [data-box="${id}"]`); if (!el) return;
+    const m = mate(el);
+    if (m) { snap(); el.classList.remove('half'); m.classList.remove('half'); }
+    else {
+      const ok = x => x && !isHead(x.dataset.box) && !mate(x);
+      let n = el.nextElementSibling; while (n && !ok(n)) n = n.nextElementSibling;
+      if (!n) { n = el.previousElementSibling; while (n && !ok(n)) n = n.previousElementSibling; if (n) el.parentNode.insertBefore(n, el.nextSibling); }
+      else el.parentNode.insertBefore(n, el.nextSibling);
+      if (!n) { if (typeof toast === 'function') toast('붙일 수 있는 칸이 없어요'); return; }
+      snap(); el.classList.add('half'); n.classList.add('half');
+    }
+    saveOrder(el); draw();
+  }
+  function removeBox(id) {
+    snap();
+    if (B.has(id)) B.remove(id); else S.hide = (S.hide || []).concat(id);
+    S.half = (S.half || []).filter(x => x !== id);
+    save(); draw(); if (typeof toast === 'function') toast('지웠어요. 아래 「되돌리기」로 살릴 수 있어요');
+  }
   function buySheet() {
     if (!buying) return '';
     const cats = ['생활', '식비', '의료', '쇼핑', '미용', '기타'];
@@ -151,25 +195,30 @@
   }
   function drawSub(x) {
     const up = Object.values(S.blocks).find(p => p.kids && p.kids.includes(cur));
-    root.innerHTML = `<div class="mp mp-sub"><button type="button" class="mp-back" data-a="back">‹ ${esc(up ? up.t || '제목 없는 페이지' : '내 페이지')}</button>
+    root.innerHTML = `<div class="mp mp-sub${editing ? ' editing' : ''}"><button type="button" class="mp-back" data-a="back">‹ ${esc(up ? up.t || '제목 없는 페이지' : '내 페이지')}</button>
       <div class="mp-icw2"><button type="button" class="mp-ic" data-a="pick" data-key="be:${cur}" aria-label="이모티콘 바꾸기">${x.e || '📄'}</button></div>
       <input class="mp-title" data-pt maxlength="60" value="${esc(x.t)}" placeholder="제목 없는 페이지" aria-label="페이지 제목">
       <div class="mp-zone" data-zone="sub">${x.kids.filter(B.has).map(id => blk(id, B.html(id))).join('')}</div>
       ${x.kids.length ? '' : '<p class="mp-empty">아래 「칸 추가」로 이 페이지를 채워 보세요</p>'}
-      <button type="button" class="mp-newblk" data-a="b-add">＋ 칸 추가</button></div>`;
+      ${foot()}</div>`;
     B.fit();
   }
-  const blk = (id, inner) => `<div class="mp-blk${(S.half || []).includes(id) ? ' half' : ''}" data-box="${id}">${inner}</div>`;
+  const blk = (id, inner) => {
+    const half = (S.half || []).includes(id) && !isHead(id);
+    return `<div class="mp-blk${half ? ' half' : ''}" data-box="${id}">${inner}<button type="button" class="mp-del" data-a="rm" data-id="${id}" aria-label="이 칸 지우기">✕</button><div class="mp-ctl">${isHead(id) ? '' : `<button type="button" data-a="side" data-id="${id}">${half ? '▭ 한 줄' : '◫ 나란히'}</button>`}${B.has(id) ? '<button type="button" data-a="b-menu" aria-label="색·복제·모양">⋯</button>' : ''}</div></div>`;
+  };
+  const foot = () => `<div class="mp-foot"><button type="button" class="mp-newblk" data-a="b-add">＋ 칸 추가</button><button type="button" class="mp-newblk" data-a="edon">✥ 옮기기·지우기</button></div>
+    <div class="mp-editbar"><span>끌어서 옮겨요</span><button type="button" data-a="undo"${undo.length ? '' : ' disabled'}>↩ 되돌리기</button><button type="button" data-a="edoff">다 했어요</button></div>`;
   function draw() {
     const k = today(), c = COVERS[S.cover % COVERS.length];
     const sub = cur && B.get(cur);
     if (sub && sub.type === 'page') return drawSub(sub);
     cur = '';
-    root.innerHTML = `<div class="mp"><div class="mp-cv" style="background:linear-gradient(135deg,${c[0]},${c[1]})"><img src="/img/semi/${c[2]}.png" alt=""><button type="button" data-a="cover">표지 바꾸기</button></div>
+    root.innerHTML = `<div class="mp${editing ? ' editing' : ''}"><div class="mp-cv" style="background:linear-gradient(135deg,${c[0]},${c[1]})"><img src="/img/semi/${c[2]}.png" alt=""><button type="button" data-a="cover">표지 바꾸기</button></div>
       <div class="mp-icw">${txt('icon', target('icon').get(), 'mp-ic')}</div>
       <input class="mp-title" data-f="title" maxlength="30" value="${esc(S.title)}" aria-label="제목">
       ${zones(k)}
-      <button type="button" class="mp-newblk" data-a="b-add">＋ 칸 추가</button></div>${buySheet()}`;
+      ${foot()}</div>${buySheet()}`;
     B.fit();
   }
   function zones(k) {
@@ -182,6 +231,15 @@
 
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-a]');
+    if (editing) { // 정리 모드에서는 정리 버튼만 눌려요
+      const a = b && b.dataset.a;
+      if (!['edoff', 'undo', 'rm', 'side', 'b-menu', 'del', 'b-add', 'back'].includes(a)) { e.preventDefault(); return; }
+      if (a === 'edoff') return setEditing(false);
+      if (a === 'undo') return goBack();
+      if (a === 'rm') return removeBox(b.dataset.id);
+      if (a === 'side') return side(b.dataset.id);
+      if (a === 'del') snap();
+    } else if (b && b.dataset.a === 'edon') return setEditing(true);
     if (b && b.dataset.a === 'pick') return openPick(b.dataset.key);
     if (ed && !e.target.closest('.mp-ed')) { // 다른 곳을 누르면 고치기를 닫아요
       const field = e.target.closest('input, textarea, select'), el = root.querySelector('.mp-ed');
@@ -198,9 +256,8 @@
     if (a === 'emo') return applyEmoji(ed, b.dataset.v);
     if (a === 'color') { target(ed).paint(b.dataset.v, b); b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
     if (a === 'cover') S.cover = (S.cover + 1) % COVERS.length;
-    else if (a === 'add') { adding = b.dataset.k; edit = ''; draw(); return focusForm(); }
+    else if (a === 'add') { adding = b.dataset.k; draw(); return focusForm(); }
     else if (a === 'cancel') adding = '';
-    else if (a === 'edit') edit = edit === b.dataset.k ? '' : b.dataset.k;
     else if (a === 'routine') { const l = S.done[k] || []; S.done = { [k]: l.includes(id) ? l.filter(x => x !== id) : l.concat(id) }; } // 날이 바뀌면 체크가 풀려요
     else if (a === 'task') savePlans(plans().map(p => p.id === id ? Object.assign(p, { done: !p.done }) : p));
     else if (a === 'pct') { const g = S.goals.find(x => x.id === id); if (g) g.pct = Math.max(0, Math.min(100, g.pct + +b.dataset.v)); }
@@ -253,13 +310,14 @@
     });
     fill((S.recent || []).length ? 'r' : 'p');
   }
-  document.addEventListener('keydown', e => { if (pick && e.key === 'Escape') closePick(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (pick) closePick(); else if (editing) setEditing(false); });
 
   // 꾹 누르면 옮겨요 (직접 더한 칸은 ⋮⋮ 손잡이를 바로 끌어도 돼요)
   let drag = null, hold = 0, from = null, eat = false;
   const cancelHold = () => { clearTimeout(hold); hold = 0; };
   function lift() {
     const el = from.el; hold = 0;
+    snap(); editing = true; ed = ''; root.querySelector('.mp').classList.add('editing');
     drag = { el, x: from.x, y: from.y, sx: from.x, sel: el.dataset.item ? `[data-item][data-list="${el.dataset.list}"]` : '[data-box]' };
     el.classList.add('drag'); const sel = window.getSelection && getSelection(); if (sel) sel.removeAllRanges();
     if (document.activeElement && root.contains(document.activeElement)) document.activeElement.blur();
@@ -268,11 +326,13 @@
   function press(t, x, y) {
     if (ed || drag) return;
     const handle = t.closest('.mp-h');
-    if (!handle && t.closest('input, textarea, select, video, [contenteditable], .mp-ed, .mp-form, .mp-file')) return;
+    if (!handle && t.closest('select, video, .mp-ed, .mp-form, .mp-file, .mp-del, .mp-ctl, .mp-x')) return;
+    const field = t.closest('input, textarea, [contenteditable]');
+    if (field && field === document.activeElement) return; // 적는 중인 칸은 글자 고르기
     const el = !handle && t.closest('[data-item]') || t.closest('[data-box]');
     if (!el) return;
     from = { x, y, el, handle: !!handle }; cancelHold();
-    if (!handle) hold = setTimeout(lift, 420);
+    if (!handle) hold = setTimeout(lift, editing ? 180 : 450);
   }
   function move(x, y, e) {
     if (!drag) {
@@ -291,7 +351,7 @@
     if (to && to !== el && !el.contains(to)) {
       const r = to.getBoundingClientRect(), rel = (x - r.left) / r.width;
       // 옆으로 끌어가 다른 칸의 가장자리에 대면 좌우로 나란히
-      const side = drag.sel !== '[data-box]' ? 0 : rel > .66 && x - drag.sx > 40 ? 1 : rel < .34 && drag.sx - x > 40 ? -1 : 0;
+      const side = drag.sel !== '[data-box]' || isHead(el.dataset.box) || isHead(to.dataset.box) ? 0 : rel > .55 && x - drag.sx > 30 ? 1 : rel < .45 && drag.sx - x > 30 ? -1 : 0;
       const after = side ? side > 0 : y > r.top + r.height / 2;
       const there = after ? to.nextElementSibling === el : el.nextElementSibling === to;
       const halves = el.classList.contains('half'), ok = side ? there && halves && to.classList.contains('half') : there && !halves;
@@ -323,7 +383,9 @@
   function drop() {
     cancelHold(); from = null; if (!drag) return;
     const el = drag.el; drag = null; el.classList.remove('drag'); el.style.transform = '';
-    saveOrder(el); draw();
+    saveOrder(el);
+    if (undo.length && undo[undo.length - 1][0] === JSON.stringify(S) && undo[undo.length - 1][1] === localStorage.getItem('donsem:plans')) undo.pop(); // 안 옮겼으면 되돌릴 것 없음
+    draw();
     eat = true; setTimeout(() => { eat = false; }, 350); // 손을 뗄 때 눌림으로 치지 않게
   }
   root.addEventListener('touchstart', e => { if (e.touches.length === 1) press(e.target, e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
@@ -352,7 +414,7 @@
     else if (kind === 'shop') S.shop.push({ id: uid(), t, tag: v('tag'), got: false });
     else if (kind === 'dday') { if (!v('date')) return; S.dday.push({ id: uid(), t, date: v('date') }); }
     else if (kind === 'goals') S.goals.push({ id: uid(), t, tag: v('tag'), pct: 0 });
-    adding = ''; save(); draw();
+    save(); draw(); focusForm(); // 이어서 더 적을 수 있게
   });
   root.addEventListener('input', e => {
     const t = e.target;
@@ -368,7 +430,7 @@
   root.addEventListener('keydown', e => { if (e.target.dataset.bf) return B.key(e); });
   root.addEventListener('keydown', e => { if (ed && e.target.closest('.mp-ed') && (e.key === 'Escape' || (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT'))) { e.preventDefault(); closeEd(); } });
   root.addEventListener('mousedown', e => { if (e.target.closest('.mp-emo button, .mp-sw button')) e.preventDefault(); }); // 그림·색을 골라도 자판이 안 닫히게
-  window.addEventListener('hashchange', () => { cur = fromHash(); ed = ''; adding = ''; B.close(); B.hideBar(); draw(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { cur = fromHash(); ed = ''; adding = ''; editing = false; undo = []; B.close(); B.hideBar(); draw(); window.scrollTo(0, 0); });
   window.addEventListener('storage', () => { S = Object.assign(blank(), read('donsem:mypage', {})); draw(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !ed && !drag && !root.contains(document.activeElement)) draw(); });
   draw();
