@@ -5294,7 +5294,7 @@ const GUIDE_FOR = {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const sec = document.createElement('a');
   sec.className = 'cd-home'; sec.href = '/budget/';
-  sec.innerHTML = `<span class="cd-tag">${esc(e.tag || '마감')}</span><b class="cd-t">${esc(e.t)}</b><span class="cd-left">${due ? '마감까지' : '그날까지'} <time class="cd-clock" datetime="${e.d}"></time></span><span class="cd-date">${m}월 ${d}일${due ? '까지' : ''} · 캘린더에서 보기 ›</span>`;
+  sec.innerHTML = `<span class="cd-tag">${esc(e.tag || '마감')}</span><b class="cd-t">${esc(e.t)}</b><span class="cd-left">${/공개|개통|열림/.test(e.t) ? '열리는 날까지' : due ? '마감까지' : '그날까지'} <time class="cd-clock" datetime="${e.d}"></time></span><span class="cd-date">${m}월 ${d}일${due && !/공개|개통|열림/.test(e.t) ? '까지' : ''} ·캘린더에서 보기 ›</span>`;
   hero.before(sec);
   if (ye) document.body.classList.add('ye-cd');
   const bell = document.createElement('button'); bell.type = 'button'; bell.className = 'cd-bell';
