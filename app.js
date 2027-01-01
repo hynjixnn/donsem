@@ -1901,7 +1901,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 (() => {
   const path = location.pathname;
   const MONEY = ['/budget/', '/fixed/', '/assets/', '/goals/', '/money-calendar/'], MY = ['/my/', '/about/', '/privacy/', '/collection/', '/benefits/'];
-  const HOME = ['/', '/quiz/', '/year-end/', '/asset-rank/', '/hidden-money/', '/money-type/', '/no-spend/']; // 퀴즈·돈BTI·무지출은 홈에서 들어가는 곳이라 '홈'이 켜져요 (예전엔 '계산기'가 켜졌어요)
+  const HOME = ['/', '/page/', '/quiz/', '/year-end/', '/asset-rank/', '/hidden-money/', '/money-type/', '/no-spend/']; // 퀴즈·돈BTI·무지출은 홈에서 들어가는 곳이라 '홈'이 켜져요 (예전엔 '계산기'가 켜졌어요)
   const ESTATE = ['/real-estate/', '/redev/', '/acquisition-tax/', '/brokerage-fee/', '/jeonse-check/', '/subscription-score/'];
   const SHOP = ['/shop/', '/shop/deals/','/shop/budget-template/', '/shop/year-end-kit/', '/shop/starter-kit/', '/shop/pay/', '/terms/', '/refund/'];
   const active = path.startsWith('/guide/') ? 'guide' : (HOME.includes(path) || path === '/claim/' || path.startsWith('/moneystory/')) ? 'home' : MONEY.includes(path) ? 'money' : MY.includes(path) ? 'my' : (ESTATE.includes(path) || /^\/(redev|apt|commute)\//.test(path)) ? 'estate' : SHOP.includes(path) ? 'shop' : 'calc';
@@ -2854,7 +2854,7 @@ const MENU = [
   gnav.className = 'gnav'; gnav.setAttribute('role', 'navigation'); gnav.setAttribute('aria-label', '주요 메뉴');
   const onTab = (document.querySelector('.tabbar a.on') || {}).pathname; // 위쪽 메뉴는 아래 독바와 같은 4칸: 돈셈의 핵심 기능만 (홈은 로고를 누르면 가요)
   // 크림·무신사처럼 위 메뉴는 영어 대문자 (읽어 주는 기능에는 한글 이름을 알려 줘요)
-  gnav.innerHTML = [['/calculators/', 'CALCULATOR', '계산기'], ['/guide/', 'MAGAZINE', '매거진'], ['/real-estate/', 'REAL ESTATE', '부동산'], ['/budget/', 'CALENDAR', '캘린더']].map(([h, t, ko]) => `<a class="gnav-shop gnav-en${h === onTab ? ' here' : ''}" href="${h}" aria-label="${ko}"${h === onTab ? ' aria-current="page"' : ''}><b lang="en">${t}</b><small aria-hidden="true">${ko}</small></a>`).join('');
+  gnav.innerHTML = [['/calculators/', 'CALCULATOR', '계산기'], ['/guide/', 'MAGAZINE', '매거진'], ['/real-estate/', 'REAL ESTATE', '부동산'], ['/budget/', 'CALENDAR', '캘린더'], ['/page/', 'MY PAGE', '내 페이지']].map(([h, t, ko]) => `<a class="gnav-shop gnav-en${h === onTab || h === location.pathname ? ' here' : ''}" href="${h}" aria-label="${ko}"${h === onTab || h === location.pathname ? ' aria-current="page"' : ''}><b lang="en">${t}</b><small aria-hidden="true">${ko}</small></a>`).join('');
   inner.querySelector('.brand').after(gnav);
   const sBtn = document.createElement('button');
   sBtn.type = 'button'; sBtn.className = 'search-btn'; sBtn.dataset.g = 'search'; sBtn.setAttribute('aria-label', '계산기 검색'); sBtn.setAttribute('aria-expanded', 'false');
@@ -5282,11 +5282,13 @@ const GUIDE_FOR = {
 
 // ── 홈: 다음 돈 마감까지 남은 시간 (무신사 '종료까지 8일 08:04:05'처럼 초 단위로 줄어들어요) ──
 (() => {
-  if (!document.body.classList.contains('home') || typeof MONEY_CAL === 'undefined') return;
-  const hero = document.querySelector('.wrap > .hero'); if (!hero) return;
+  const ye = document.querySelector('.ye-hero'); // 1-1: 휴대폰에서는 이 카드를 홈 대신 연말정산 화면 맨 위에 보여 줘요 (PC는 홈 그대로)
+  if ((!document.body.classList.contains('home') && !ye) || typeof MONEY_CAL === 'undefined') return;
+  const hero = ye || document.querySelector('.wrap > .hero'); if (!hero) return;
   const isDue = x => /마감|신청|납부|신고|제출|접수/.test(x.t) || ['세금', '연말정산'].includes(x.tag); // 그날 안에 해야 하는 일
   const subs = mcSubs(), near = MONEY_CAL.filter(x => mcDays(x.d) >= 0 && mcDays(x.d) <= 60 && (subs.has(mcSubKey(x)) || ((x.imp || 2) >= 2 && !x.soft))).sort((a, b) => a.d.localeCompare(b.d));
-  const e = near.find(x => subs.has(mcSubKey(x))) || near.find(isDue) || near[0]; // 알림 받기로 한 일정 → 놓치면 손해인 마감 순서로
+  const pool = ye ? near.filter(x => x.tag === '연말정산') : near;
+  const e = pool.find(x => subs.has(mcSubKey(x))) || pool.find(isDue) || pool[0]; // 알림 받기로 한 일정 → 놓치면 손해인 마감 순서로
   if (!e) return;
   const due = isDue(e), [y, m, d] = e.d.split('-').map(Number), end = due ? new Date(y, m - 1, d, 23, 59, 59) : new Date(y, m - 1, d); // 마감은 그날 끝까지, 발표·행사는 그날 시작까지
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -5294,6 +5296,7 @@ const GUIDE_FOR = {
   sec.className = 'cd-home'; sec.href = '/budget/';
   sec.innerHTML = `<span class="cd-tag">${esc(e.tag || '마감')}</span><b class="cd-t">${esc(e.t)}</b><span class="cd-left">${due ? '마감까지' : '그날까지'} <time class="cd-clock" datetime="${e.d}"></time></span><span class="cd-date">${m}월 ${d}일${due ? '까지' : ''} · 캘린더에서 보기 ›</span>`;
   hero.before(sec);
+  if (ye) document.body.classList.add('ye-cd');
   const bell = document.createElement('button'); bell.type = 'button'; bell.className = 'cd-bell';
   const bellDraw = () => { const on = mcSubs().has(mcSubKey(e)); bell.textContent = on ? '🔔 알림 받는 중' : '🔕 알림 받기'; bell.setAttribute('aria-pressed', String(on)); };
   bell.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); mcSubToggle(e); bellDraw(); });
