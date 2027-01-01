@@ -20,7 +20,9 @@
   const COLORS = ['br', 'sand', 'yl', 'gr', 'bl', 'pu', 'pk', 'rd', 'gy'], CNAME = ['갈색', '살구색', '노랑', '초록', '파랑', '보라', '분홍', '빨강', '회색'];
   const TAGC = ['#8a3f66', '#a4443c', '#b0662a', '#8a6a1f', '#2f6b4a', '#3b5f96', '#6a4a9c', '#6b6b73'];
   const EMO = ['✅', '📝', '💊', '🪥', '🚿', '🧺', '🏃', '💆', '🍀', '💙', '🛍️', '🧻', '🎂', '✈️', '💰', '📚', '💪', '💡', '🔥', '🌙', '☀️', '📌', '💌', '🎯', '🐰', '🌷', '🍋', '⭐'];
-  const LEAD = /^(\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D)+\s*/u;
+  // 글 맨 앞의 이모티콘 하나 (깃발·숫자 키·피부색·합친 그림까지)
+  const LEAD = /^(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|[\u{E0020}-\u{E007F}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})*)*)[ \t]*/u;
+  const split = v => { const m = String(v).match(LEAD); return m ? [m[0].trim(), String(v).slice(m[0].length)] : ['', String(v)]; };
   const label = (key, def) => ((S.labels || {})[key] || {}).t || def;
   const color = (key, def) => ((S.labels || {})[key] || {}).c || def;
   const setLabel = (key, part) => { S.labels = S.labels || {}; S.labels[key] = Object.assign({}, S.labels[key], part); save(); };
@@ -32,6 +34,7 @@
     const i = key.indexOf(':'), kind = i < 0 ? key : key.slice(0, i), id = key.slice(i + 1);
     const one = list => list.find(x => x.id === id);
     if (kind === 'sec' || kind === 'box') return { get: () => label(key, DEF[key]), set: v => setLabel(key, { t: v }), colors: COLORS, col: () => color(key, DEFC[key]), paint: (v, el) => { setLabel(key, { c: v }); const box = el.closest(kind === 'sec' ? '.mp-t' : '.mp-box'); COLORS.forEach(x => box.classList.remove('k-' + x)); box.classList.add('k-' + v); } };
+    if (kind === 'emo') return { get: () => (S.emo || {})[id] || { sched: '🗓️', money: '💸', year: '⏳' }[id], set: v => { S.emo = Object.assign({}, S.emo, { [id]: v }); save(); }, emoji: true };
     if (kind === 'bulb') return { get: () => S.bulb || '💡', set: v => { S.bulb = v; save(); }, emoji: true };
     if (kind === 'icon') return { get: () => S.iconChar || ICONS[S.icon % ICONS.length], set: v => { S.iconChar = v; save(); }, emoji: true };
     if (kind === 'r') { const x = one(S.routines); return x && { get: () => x.t, set: v => { x.t = v; save(); }, del: () => { S.routines = S.routines.filter(y => y !== x); } }; }
@@ -47,9 +50,15 @@
   }
   function editor(key) {
     const t = target(key), v = t.get();
-    return `<div class="mp-ed" data-key="${esc(key)}"><div class="mp-ed-row"><input class="mp-ed-in${t.emoji ? ' emo' : ''}" value="${esc(v)}" maxlength="${t.emoji ? 8 : 60}" enterkeyhint="done" autocomplete="off" aria-label="고치기"><button type="button" class="mp-ed-ok" data-a="edok">완료</button></div>${t.date ? `<input type="date" class="mp-ed-date" value="${esc(t.date())}" aria-label="날짜">` : ''}${t.colors ? `<div class="mp-sw">${t.colors.map((c, i) => `<button type="button" data-a="color" data-v="${c}" class="${t.colors === COLORS ? 'k-' + c : ''}${t.col() === c ? ' on' : ''}"${t.colors === COLORS ? ` aria-label="${CNAME[i]}"` : ` style="--k:${c}" aria-label="색 ${i + 1}"`}></button>`).join('')}</div>` : ''}${t.noEmoji ? '' : `<div class="mp-emo">${EMO.map(x => `<button type="button" data-a="emo" data-v="${x}">${x}</button>`).join('')}</div>`}${t.del ? '<button type="button" class="mp-ed-del" data-a="eddel">이 항목 지우기</button>' : ''}</div>`;
+    return `<div class="mp-ed" data-key="${esc(key)}"><div class="mp-ed-row"><input class="mp-ed-in${t.emoji ? ' emo' : ''}" value="${esc(v)}" maxlength="${t.emoji ? 8 : 60}" enterkeyhint="done" autocomplete="off" aria-label="고치기"><button type="button" class="mp-ed-ok" data-a="edok">완료</button></div>${t.date ? `<input type="date" class="mp-ed-date" value="${esc(t.date())}" aria-label="날짜">` : ''}${t.colors ? `<div class="mp-sw">${t.colors.map((c, i) => `<button type="button" data-a="color" data-v="${c}" class="${t.colors === COLORS ? 'k-' + c : ''}${t.col() === c ? ' on' : ''}"${t.colors === COLORS ? ` aria-label="${CNAME[i]}"` : ` style="--k:${c}" aria-label="색 ${i + 1}"`}></button>`).join('')}</div>` : ''}${t.noEmoji ? '' : `<div class="mp-emo"><button type="button" class="mp-more" data-a="pick" data-key="${esc(key)}">전체<br>보기</button>${EMO.map(x => `<button type="button" data-a="emo" data-v="${x}">${x}</button>`).join('')}</div>`}${t.del ? '<button type="button" class="mp-ed-del" data-a="eddel">이 항목 지우기</button>' : ''}</div>`;
   }
-  const txt = (key, value, cls, style) => ed === key ? editor(key) : `<button type="button" class="mp-tx ${cls || ''}" data-a="ed" data-key="${esc(key)}"${style ? ` style="${style}"` : ''}>${esc(value)}</button>`;
+  const emo = (key, e) => `<button type="button" class="mp-e" data-a="pick" data-key="${esc(key)}" aria-label="이모티콘 바꾸기">${e}</button>`;
+  const txt = (key, value, cls, style) => {
+    if (ed === key) return editor(key);
+    const only = cls === 'mp-ic' || cls === 'mp-bulb', [e, rest] = only || cls === 'mp-tag' ? ['', value] : split(value);
+    const b = `<button type="button" class="mp-tx ${cls || ''}" data-a="${only ? 'pick' : 'ed'}" data-key="${esc(key)}"${style ? ` style="${style}"` : ''}>${esc(rest || value)}</button>`;
+    return e && rest ? `<span class="mp-lab">${emo(key, e)}${b}</span>` : b;
+  };
   const name = key => txt(key, label(key, DEF[key]));
   const closeEd = () => { const el = root.querySelector('.mp-ed'); ed = ''; if (el) draw(); };
 
@@ -72,12 +81,13 @@
     const items = plans(), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1); const yk = iso(y);
     const sched = items.filter(p => p && p.t && p.kind !== 'task' && occurs(p, k)).map(p => p.t + (p.allDay === false && p.st ? ' ' + p.st : ''));
     const ents = (read('donsem:budget', {}).entries || []).filter(e => e.type === 'out' && e.date === yk).reduce((a, e) => a + (+e.amt || 0), 0);
-    const brief = `<div class="mp-box ${kc('box:brief')}">${head('box:brief', `${now.getMonth() + 1}월 ${now.getDate()}일 (${W[now.getDay()]})`)}<a href="/budget/"><p>🗓️ 일정: ${esc(sched.join(', ') || '없어요')}</p><p>💸 어제 쓴 돈: ${ents ? won(ents) : '적은 것이 없어요'}</p></a></div>`;
+    const brief = `<div class="mp-box ${kc('box:brief')}">${head('box:brief', `${now.getMonth() + 1}월 ${now.getDate()}일 (${W[now.getDay()]})`)}<div class="mp-ln">${emo('emo:sched', target('emo:sched').get())}<a href="/budget/">일정: ${esc(sched.join(', ') || '없어요')}</a></div><div class="mp-ln">${emo('emo:money', target('emo:money').get())}<a href="/budget/">어제 쓴 돈: ${ents ? won(ents) : '적은 것이 없어요'}</a></div></div>`;
     const done = S.done[k] || [];
     const group = g => { const l = S.routines.filter(r => r.g === g); return `<div class="mp-box ${kc('box:' + g)}">${head('box:' + g)}${l.map(r => check(done.includes(r.id), 'routine', g, r.id, r.t, 'r:' + r.id)).join('')}${form(g, text('예) 물 마시기'))}${tools(g, '추가', l.length)}</div>`; };
     const once = items.filter(p => p && p.kind === 'task' && (!p.rep || p.rep === 'none') && p.s <= k && (p.done ? (p.e || p.s) >= k : k <= (p.e || p.s)));
-    return sec('todo', brief + group('am') + group('pm') +
-      `<div class="mp-box ${kc('box:once')}">${head('box:once')}${once.length ? once.map(p => check(p.done, 'task', 'once', p.id, p.t, 'p:' + p.id)).join('') : '<p class="mp-empty">오늘만 할 일을 적으면 캘린더에도 들어가요</p>'}${form('once', text('예) 베개 커버 빨기'))}${tools('once', '추가', once.length)}</div>`);
+    const boxes = { brief, am: group('am'), pm: group('pm'), once: `<div class="mp-box ${kc('box:once')}">${head('box:once')}${once.length ? once.map(p => check(p.done, 'task', 'once', p.id, p.t, 'p:' + p.id)).join('') : '<p class="mp-empty">오늘만 할 일을 적으면 캘린더에도 들어가요</p>'}${form('once', text('예) 베개 커버 빨기'))}${tools('once', '추가', once.length)}</div>` };
+    const order = (S.order || []).filter(x => boxes[x]); Object.keys(boxes).forEach(x => { if (!order.includes(x)) order.push(x); });
+    return sec('todo', order.map(x => boxes[x].replace('<div class="mp-box ', `<div data-box="${x}" class="mp-box `)).join(''));
   }
   function shop() {
     const l = S.shop;
@@ -97,7 +107,7 @@
     }
     return sec('dday', (rows || '<p class="mp-empty">생일, 여행처럼 기다리는 날을 넣어 보세요</p>') +
       form('dday', text('예) 여행') + `<input name="date" type="date" aria-label="날짜" value="${k}">`) + tools('dday', 'D-day 추가', own.length) +
-      `<div class="mp-year"><b>⏳ D-${total - passed} · 올해의 ${(passed / total * 100).toFixed(1)}% 지남</b><p class="mp-leg"><span class="a">■ 지난 날</span><span class="b">■ 남은 날</span></p><div class="mp-months">${months}</div></div>`);
+      `<div class="mp-year"><b>${emo('emo:year', target('emo:year').get())} D-${total - passed} · 올해의 ${(passed / total * 100).toFixed(1)}% 지남</b><p class="mp-leg"><span class="a">■ 지난 날</span><span class="b">■ 남은 날</span></p><div class="mp-months">${months}</div></div>`);
   }
   function goals() {
     const l = S.goals;
@@ -128,9 +138,10 @@
 
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-a]');
+    if (b && b.dataset.a === 'pick') return openPick(b.dataset.key);
     if (ed && !e.target.closest('.mp-ed')) { // 다른 곳을 누르면 고치기를 닫아요
       const field = e.target.closest('input, textarea, select'), el = root.querySelector('.mp-ed');
-      if (field && el) { const t = target(ed); el.outerHTML = `<button type="button" class="mp-tx" data-a="ed" data-key="${esc(ed)}">${esc(t.get())}</button>`; ed = ''; return; }
+      if (field && el) { const t = target(ed); const k2 = ed; ed = ''; el.outerHTML = txt(k2, t.get(), 'mp-name'); return; }
       ed = ''; if (!b) return draw();
     }
     if (!b) return;
@@ -138,7 +149,7 @@
     if (a === 'ed') { ed = b.dataset.key; adding = ''; draw(); const i = root.querySelector('.mp-ed-in'); if (i) { i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); i.closest('.mp-ed').scrollIntoView({ block: 'center' }); } return; }
     if (a === 'edok') return closeEd();
     if (a === 'eddel') { const t = target(ed); ed = ''; if (t && t.del) t.del(); save(); return draw(); }
-    if (a === 'emo') { const i = root.querySelector('.mp-ed-in'), t = target(ed); i.value = t.emoji ? b.dataset.v : (b.dataset.v + ' ' + i.value.replace(LEAD, '')).slice(0, 60); i.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    if (a === 'emo') return applyEmoji(ed, b.dataset.v);
     if (a === 'color') { target(ed).paint(b.dataset.v, b); b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return; }
     if (a === 'cover') S.cover = (S.cover + 1) % COVERS.length;
     else if (a === 'add') { adding = b.dataset.k; edit = ''; draw(); return focusForm(); }
@@ -159,6 +170,89 @@
     }
     save(); draw();
   });
+  // 이모티콘 고르기: 고치는 칸이 열려 있으면 그 입력칸에, 아니면 바로 저장
+  function applyEmoji(key, v) {
+    const t = target(key); if (!t) return;
+    const join = old => t.emoji ? v : (v ? v + ' ' : '') + split(old)[1];
+    const i = ed === key && root.querySelector('.mp-ed-in');
+    if (i) { i.value = join(i.value).slice(0, 60); i.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    const nv = join(t.get()).slice(0, 60); if (nv.trim()) t.set(nv);
+    ed = ''; draw();
+  }
+  const TABS = [['r', '🕘', '최근'], ['p', '😀', '사람'], ['n', '🍀', '자연'], ['f', '🥕', '음식'], ['a', '⚽', '활동'], ['t', '✈️', '여행'], ['o', '💡', '사물'], ['s', '✅', '기호'], ['g', '🏳️', '깃발']];
+  const TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}'];
+  const toned = e => { const t = TONES[S.tone || 0]; return t ? e.replace(/^(\p{Emoji_Modifier_Base})\uFE0F?/u, '$1' + t) : e; };
+  let pick = null;
+  const closePick = () => { if (pick) { pick.el.remove(); pick = null; document.documentElement.classList.remove('mp-lock'); } };
+  function openPick(key) {
+    closePick();
+    if (!window.MP_EMOJI) { const sc = document.createElement('script'); sc.src = '/page/emoji.js?v=2'; sc.onload = () => openPick(key); sc.onerror = () => { if (typeof toast === 'function') toast('이모티콘을 불러오지 못했어요'); }; document.head.append(sc); return; }
+    const t = target(key); if (!t) return;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // 자판을 닫아요
+    const el = document.createElement('div'); el.className = 'mp-pk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '이모티콘 고르기');
+    document.body.append(el); document.documentElement.classList.add('mp-lock'); pick = { el, key };
+    const fill = tab => {
+      pick.tab = tab;
+      const list = (tab === 'r' ? (S.recent || []) : window.MP_EMOJI[tab].split(' ').map(toned));
+      el.innerHTML = `<div class="mp-pkp"><div class="mp-pkh">${t.emoji ? '<span></span>' : '<button type="button" data-p="none">빼기</button>'}<b>${TABS.find(x => x[0] === tab)[2]}</b><button type="button" data-p="close">닫기</button></div><button type="button" class="mp-tone" data-p="tone">${'✋' + TONES[S.tone || 0]} 피부색</button><div class="mp-pkg">${list.map(x => `<button type="button" data-p="e" data-v="${esc(x)}">${esc(x)}</button>`).join('') || '<p>고른 이모티콘이 여기에 모여요</p>'}</div><div class="mp-pkt">${TABS.map(([k, i, n]) => `<button type="button" data-p="tab" data-v="${k}" class="${k === tab ? 'on' : ''}" aria-label="${n}">${i}</button>`).join('')}</div></div>`;
+    };
+    el.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-p]');
+      if (!b) { if (ev.target === el) closePick(); return; }
+      const p = b.dataset.p, v = b.dataset.v;
+      if (p === 'close') closePick();
+      else if (p === 'tab') fill(v);
+      else if (p === 'tone') { S.tone = ((S.tone || 0) + 1) % TONES.length; save(); fill(pick.tab); }
+      else { const k = pick.key; if (p === 'e') { S.recent = [v].concat((S.recent || []).filter(x => x !== v)).slice(0, 32); save(); } closePick(); applyEmoji(k, p === 'e' ? v : ''); }
+    });
+    fill((S.recent || []).length ? 'r' : 'p');
+  }
+  document.addEventListener('keydown', e => { if (pick && e.key === 'Escape') closePick(); });
+
+  // 칸을 꾹 누르면 위아래로 옮겨요
+  let drag = null, hold = 0, from = null, eat = false;
+  const cancelHold = () => { clearTimeout(hold); hold = 0; };
+  function press(t, x, y) {
+    const box = t.closest('[data-box]');
+    if (!box || ed || drag || t.closest('input, textarea, select, .mp-ed, .mp-form')) return;
+    from = { x, y }; cancelHold();
+    hold = setTimeout(() => {
+      hold = 0; drag = { box, y: from.y, last: from.y }; box.classList.add('drag');
+      const sel = window.getSelection && getSelection(); if (sel) sel.removeAllRanges();
+      if (navigator.vibrate) navigator.vibrate(15);
+    }, 420);
+  }
+  function move(x, y, e) {
+    if (!drag) { if (hold && Math.hypot(x - from.x, y - from.y) > 9) cancelHold(); return; }
+    if (e.cancelable) e.preventDefault();
+    const box = drag.box, up = y < drag.last; drag.last = y;
+    box.style.transform = `translateY(${y - drag.y}px)`;
+    const other = up ? box.previousElementSibling : box.nextElementSibling;
+    if (other) {
+      const o = other.getBoundingClientRect(), b = box.getBoundingClientRect(), mid = o.top + o.height / 2;
+      if (up ? b.top < mid : b.bottom > mid) {
+        const was = box.offsetTop; box.parentNode.insertBefore(up ? box : other, up ? other : box);
+        drag.y += box.offsetTop - was; box.style.transform = `translateY(${y - drag.y}px)`;
+      }
+    }
+    if (y < 150) { const a = scrollY; scrollBy(0, -10); drag.y -= scrollY - a; } else if (y > innerHeight - 130) { const a = scrollY; scrollBy(0, 10); drag.y -= scrollY - a; }
+  }
+  function drop() {
+    cancelHold(); if (!drag) return;
+    const box = drag.box; drag = null; box.classList.remove('drag'); box.style.transform = '';
+    S.order = [...box.parentNode.querySelectorAll(':scope > [data-box]')].map(x => x.dataset.box); save();
+    eat = true; setTimeout(() => { eat = false; }, 350); // 손을 뗄 때 눌림으로 치지 않게
+  }
+  root.addEventListener('touchstart', e => { if (e.touches.length === 1) press(e.target, e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  root.addEventListener('touchmove', e => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+  root.addEventListener('touchend', e => { if (drag && e.cancelable) e.preventDefault(); drop(); });
+  root.addEventListener('touchcancel', drop);
+  root.addEventListener('mousedown', e => { if (e.button === 0 && !matchMedia('(pointer: coarse)').matches) press(e.target, e.clientX, e.clientY); });
+  window.addEventListener('mousemove', e => { if (hold || drag) move(e.clientX, e.clientY, e); });
+  window.addEventListener('mouseup', drop);
+  root.addEventListener('contextmenu', e => { if (e.target.closest('[data-box]') && !e.target.closest('input, textarea')) e.preventDefault(); });
+  root.addEventListener('dragstart', e => e.preventDefault());
+  root.addEventListener('click', e => { if (eat) { eat = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   root.addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target, v = n => (f.elements[n] ? f.elements[n].value : '').trim();
@@ -188,6 +282,6 @@
   root.addEventListener('keydown', e => { if (ed && e.target.closest('.mp-ed') && (e.key === 'Escape' || (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT'))) { e.preventDefault(); closeEd(); } });
   root.addEventListener('mousedown', e => { if (e.target.closest('.mp-emo button, .mp-sw button')) e.preventDefault(); }); // 그림·색을 골라도 자판이 안 닫히게
   window.addEventListener('storage', () => { S = Object.assign(blank(), read('donsem:mypage', {})); draw(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !ed && !root.contains(document.activeElement)) draw(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !ed && !drag && !root.contains(document.activeElement)) draw(); });
   draw();
 })();
