@@ -35,7 +35,7 @@
     const one = list => list.find(x => x.id === id);
     if (kind === 'sec' || kind === 'box') return { get: () => label(key, DEF[key]), set: v => setLabel(key, { t: v }), colors: COLORS, col: () => color(key, DEFC[key]), paint: (v, el) => { setLabel(key, { c: v }); const box = el.closest(kind === 'sec' ? '.mp-t' : '.mp-box'); COLORS.forEach(x => box.classList.remove('k-' + x)); box.classList.add('k-' + v); } };
     if (kind === 'emo') return { get: () => (S.emo || {})[id] || { sched: '🗓️', money: '💸', year: '⏳' }[id], set: v => { S.emo = Object.assign({}, S.emo, { [id]: v }); save(); }, emoji: true };
-    if (kind === 'be') { const x = (S.blocks || {})[id]; return x && { get: () => x.e || '💡', set: v => { x.e = v; save(); }, emoji: true }; }
+    if (kind === 'be') { const x = (S.blocks || {})[id]; return x && { get: () => x.e || (x.type === 'page' ? '📄' : '💡'), set: v => { x.e = v; save(); }, emoji: true }; }
     if (kind === 'bulb') return { get: () => S.bulb || '💡', set: v => { S.bulb = v; save(); }, emoji: true };
     if (kind === 'icon') return { get: () => S.iconChar || ICONS[S.icon % ICONS.length], set: v => { S.iconChar = v; save(); }, emoji: true };
     if (kind === 'r') { const x = one(S.routines); return x && { get: () => x.t, set: v => { x.t = v; save(); }, del: () => { S.routines = S.routines.filter(y => y !== x); } }; }
@@ -131,19 +131,40 @@
     return out;
   }
   const place = (id, after) => { // 새 칸은 맨 아래, 복제는 바로 밑
+    const all = S.blocks || {}, host = after ? Object.values(all).find(x => x.kids && x.kids.includes(after)) : cur && all[cur];
+    if (host) { const i = after ? host.kids.indexOf(after) : host.kids.length - 1; host.kids.splice(i + 1, 0, id); return; }
     const l = layout(); Object.values(l).forEach(a => { const i = a.indexOf(id); if (i >= 0) a.splice(i, 1); });
     const z = after && Object.values(l).find(a => a.includes(after));
     if (z) z.splice(z.indexOf(after) + 1, 0, id); else l.right.push(id);
     S.lay = l;
   };
-  const B = window.mpBlocks({ getS: () => S, save, draw: () => draw(), esc, uid, root, COLORS, CNAME, openPick: k => openPick(k), place, toast: m => { if (typeof toast === 'function') toast(m); } });
+  // 하위 페이지: 주소 뒤 #p=아이디
+  const fromHash = () => (location.hash.match(/^#p=([a-z0-9]+)$/) || [])[1] || '';
+  let cur = fromHash(), depth = 0;
+  const go = id => { depth++; location.hash = 'p=' + id; };
+  const back = () => { if (depth > 0) { depth--; history.back(); } else location.hash = ''; };
+  const B = window.mpBlocks({ cur: () => cur, go: id => go(id), getS: () => S, save, draw: () => draw(), esc, uid, root, COLORS, CNAME, openPick: k => openPick(k), place, toast: m => { if (typeof toast === 'function') toast(m); } });
   function buySheet() {
     if (!buying) return '';
     const cats = ['생활', '식비', '의료', '쇼핑', '미용', '기타'];
     return `<div class="mp-dim" data-a="skip"></div><form class="mp-sheet" role="dialog" aria-modal="true" aria-label="가계부에 적기"><h3>가계부에도 적을까요?</h3><p>「${esc(buying.t)}」을 샀다고 표시했어요.</p><label>금액<input name="amt" inputmode="numeric" placeholder="0" autocomplete="off"></label><label>분류<select name="cat">${cats.map(c => `<option${c === buying.cat ? ' selected' : ''}>${c}</option>`).join('')}</select></label><button type="submit">가계부에 적기</button><button type="button" data-a="skip">괜찮아요</button></form>`;
   }
+  function drawSub(x) {
+    const up = Object.values(S.blocks).find(p => p.kids && p.kids.includes(cur));
+    root.innerHTML = `<div class="mp mp-sub"><button type="button" class="mp-back" data-a="back">‹ ${esc(up ? up.t || '제목 없는 페이지' : '내 페이지')}</button>
+      <div class="mp-icw2"><button type="button" class="mp-ic" data-a="pick" data-key="be:${cur}" aria-label="이모티콘 바꾸기">${x.e || '📄'}</button></div>
+      <input class="mp-title" data-pt maxlength="60" value="${esc(x.t)}" placeholder="제목 없는 페이지" aria-label="페이지 제목">
+      <div class="mp-zone" data-zone="sub">${x.kids.filter(B.has).map(id => blk(id, B.html(id))).join('')}</div>
+      ${x.kids.length ? '' : '<p class="mp-empty">아래 「칸 추가」로 이 페이지를 채워 보세요</p>'}
+      <button type="button" class="mp-newblk" data-a="b-add">＋ 칸 추가</button></div>`;
+    B.fit();
+  }
+  const blk = (id, inner) => `<div class="mp-blk${(S.half || []).includes(id) ? ' half' : ''}" data-box="${id}">${inner}</div>`;
   function draw() {
     const k = today(), c = COVERS[S.cover % COVERS.length];
+    const sub = cur && B.get(cur);
+    if (sub && sub.type === 'page') return drawSub(sub);
+    cur = '';
     root.innerHTML = `<div class="mp"><div class="mp-cv" style="background:linear-gradient(135deg,${c[0]},${c[1]})"><img src="/img/semi/${c[2]}.png" alt=""><button type="button" data-a="cover">표지 바꾸기</button></div>
       <div class="mp-icw">${txt('icon', target('icon').get(), 'mp-ic')}</div>
       <input class="mp-title" data-f="title" maxlength="30" value="${esc(S.title)}" aria-label="제목">
@@ -154,7 +175,7 @@
   function zones(k) {
     const motto = `<div class="mp-q">${txt('bulb', target('bulb').get(), 'mp-bulb')}<input data-f="motto" maxlength="60" value="${esc(S.motto)}" aria-label="한 줄 다짐" placeholder="나에게 해 주고 싶은 말"></div>`;
     const parts = Object.assign({ motto }, todo(k), review(k), shop(), dday(k), goals()), l = layout();
-    const zone = z => `<div class="mp-zone" data-zone="${z}">${l[z].map(id => `<div class="mp-blk" data-box="${id}">${parts[id] !== undefined ? parts[id] : B.html(id)}</div>`).join('')}</div>`;
+    const zone = z => `<div class="mp-zone" data-zone="${z}">${l[z].map(id => blk(id, parts[id] !== undefined ? parts[id] : B.html(id))).join('')}</div>`;
     return zone('top') + `<div class="mp-2">${zone('left')}${zone('right')}</div>`;
   }
   const focusForm = () => { const i = root.querySelector('.mp-form input'); if (i) i.focus(); };
@@ -169,6 +190,7 @@
     }
     if (!b) return;
     const a = b.dataset.a, id = b.dataset.id, k = today();
+    if (a === 'back') return back();
     if (a.startsWith('b-')) return B.click(b);
     if (a === 'ed') { ed = b.dataset.key; adding = ''; draw(); const i = root.querySelector('.mp-ed-in'); if (i) { i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); i.closest('.mp-ed').scrollIntoView({ block: 'center' }); } return; }
     if (a === 'edok') return closeEd();
@@ -238,7 +260,7 @@
   const cancelHold = () => { clearTimeout(hold); hold = 0; };
   function lift() {
     const el = from.el; hold = 0;
-    drag = { el, x: from.x, y: from.y, sel: el.dataset.item ? `[data-item][data-list="${el.dataset.list}"]` : '[data-box]' };
+    drag = { el, x: from.x, y: from.y, sx: from.x, sel: el.dataset.item ? `[data-item][data-list="${el.dataset.list}"]` : '[data-box]' };
     el.classList.add('drag'); const sel = window.getSelection && getSelection(); if (sel) sel.removeAllRanges();
     if (document.activeElement && root.contains(document.activeElement)) document.activeElement.blur();
     if (navigator.vibrate) navigator.vibrate(15);
@@ -246,7 +268,7 @@
   function press(t, x, y) {
     if (ed || drag) return;
     const handle = t.closest('.mp-h');
-    if (!handle && t.closest('input, textarea, select, .mp-ed, .mp-form, .mp-file')) return;
+    if (!handle && t.closest('input, textarea, select, video, [contenteditable], .mp-ed, .mp-form, .mp-file')) return;
     const el = !handle && t.closest('[data-item]') || t.closest('[data-box]');
     if (!el) return;
     from = { x, y, el, handle: !!handle }; cancelHold();
@@ -262,23 +284,35 @@
     const el = drag.el, shift = () => { el.style.transform = `translate(${x - drag.x}px, ${y - drag.y}px)`; };
     el.style.pointerEvents = 'none'; const over = document.elementFromPoint(x, y); el.style.pointerEvents = '';
     const to = over && over.closest(drag.sel), zone = over && drag.sel === '[data-box]' && over.closest('.mp-zone');
-    let go = null;
-    if (to && to !== el && !el.contains(to)) {
-      const r = to.getBoundingClientRect(), after = y > r.top + r.height / 2, ref = after ? to.nextElementSibling : to;
-      if (ref !== el && !(after && to.nextElementSibling === el)) go = [to.parentNode, ref];
-    } else if (!to && zone && zone !== el.parentNode && !zone.querySelector(':scope > [data-box]')) go = [zone, null];
-    if (go) {
-      el.style.transform = ''; const a = el.getBoundingClientRect();
-      go[0].insertBefore(el, go[1]);
+    const shifted = fn => { // 자리를 바꿔도 손가락에서 떨어지지 않게
+      el.style.transform = ''; const a = el.getBoundingClientRect(); fn();
       const b = el.getBoundingClientRect(); drag.x += b.left - a.left; drag.y += b.top - a.top;
-    }
+    };
+    if (to && to !== el && !el.contains(to)) {
+      const r = to.getBoundingClientRect(), rel = (x - r.left) / r.width;
+      // 옆으로 끌어가 다른 칸의 가장자리에 대면 좌우로 나란히
+      const side = drag.sel !== '[data-box]' ? 0 : rel > .66 && x - drag.sx > 40 ? 1 : rel < .34 && drag.sx - x > 40 ? -1 : 0;
+      const after = side ? side > 0 : y > r.top + r.height / 2;
+      const there = after ? to.nextElementSibling === el : el.nextElementSibling === to;
+      const halves = el.classList.contains('half'), ok = side ? there && halves && to.classList.contains('half') : there && !halves;
+      if (!ok) shifted(() => {
+        el.classList.toggle('half', !!side); if (side) to.classList.add('half');
+        if (!there) to.parentNode.insertBefore(el, after ? to.nextElementSibling : to);
+      });
+    } else if (!to && zone && zone !== el.parentNode && !zone.querySelector(':scope > [data-box]')) shifted(() => zone.append(el));
     shift();
     const step = y < 150 ? -10 : y > innerHeight - 130 ? 10 : 0;
     if (step) { const a = scrollY; scrollBy(0, step); drag.y -= scrollY - a; }
   }
   function saveOrder(el) {
     const list = el.dataset.list;
-    if (!list) { S.lay = {}; root.querySelectorAll('.mp-zone').forEach(z => { S.lay[z.dataset.zone] = [...z.querySelectorAll(':scope > [data-box]')].map(x => x.dataset.box); }); return save(); }
+    if (!list) {
+      const boxes = [...root.querySelectorAll('.mp-zone > [data-box]')], shown = boxes.map(x => x.dataset.box), ids = z => [...z.querySelectorAll(':scope > [data-box]')].map(x => x.dataset.box);
+      S.half = (S.half || []).filter(x => !shown.includes(x)).concat(boxes.filter(x => x.classList.contains('half')).map(x => x.dataset.box));
+      if (cur) S.blocks[cur].kids = ids(root.querySelector('.mp-zone'));
+      else { S.lay = {}; root.querySelectorAll('.mp-zone').forEach(z => { S.lay[z.dataset.zone] = ids(z); }); }
+      return save();
+    }
     const ids = [...el.parentNode.querySelectorAll(`:scope > [data-list="${list}"]`)].map(x => x.dataset.item);
     const sort = (arr, key) => { const pick = ids.map(i => arr.find(x => x.id === i)).filter(Boolean); let n = 0; return arr.map(x => ids.includes(x.id) ? pick[n++] : x); };
     if (list === 'once') savePlans(sort(plans()));
@@ -299,7 +333,7 @@
   root.addEventListener('mousedown', e => { if (e.button === 0 && !matchMedia('(pointer: coarse)').matches) press(e.target, e.clientX, e.clientY); });
   window.addEventListener('mousemove', e => { if (from || drag) move(e.clientX, e.clientY, e); });
   window.addEventListener('mouseup', drop);
-  root.addEventListener('contextmenu', e => { if (e.target.closest('[data-box]') && !e.target.closest('input, textarea')) e.preventDefault(); });
+  root.addEventListener('contextmenu', e => { if (e.target.closest('[data-box]') && !e.target.closest('input, textarea, video, [contenteditable]')) e.preventDefault(); });
   root.addEventListener('dragstart', e => e.preventDefault());
   root.addEventListener('click', e => { if (eat) { eat = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   root.addEventListener('submit', e => {
@@ -323,6 +357,7 @@
   root.addEventListener('input', e => {
     const t = e.target;
     if (t.dataset.bf) B.input(t);
+    else if (t.hasAttribute('data-pt')) { if (S.blocks[cur]) { S.blocks[cur].t = t.value; save(); } }
     else if (t.classList.contains('mp-ed-in')) { const v = t.value.trim(), x = ed && target(ed); if (v && x) x.set(v); } // 지우고 비워 두면 전 글이 남아요
     else if (t.classList.contains('mp-ed-date')) { const x = ed && target(ed); if (t.value && x) x.setDate(t.value); }
     else if (t.dataset.f) { S[t.dataset.f] = t.value; save(); }
@@ -333,6 +368,7 @@
   root.addEventListener('keydown', e => { if (e.target.dataset.bf) return B.key(e); });
   root.addEventListener('keydown', e => { if (ed && e.target.closest('.mp-ed') && (e.key === 'Escape' || (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT'))) { e.preventDefault(); closeEd(); } });
   root.addEventListener('mousedown', e => { if (e.target.closest('.mp-emo button, .mp-sw button')) e.preventDefault(); }); // 그림·색을 골라도 자판이 안 닫히게
+  window.addEventListener('hashchange', () => { cur = fromHash(); ed = ''; adding = ''; B.close(); B.hideBar(); draw(); window.scrollTo(0, 0); });
   window.addEventListener('storage', () => { S = Object.assign(blank(), read('donsem:mypage', {})); draw(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !ed && !drag && !root.contains(document.activeElement)) draw(); });
   draw();
