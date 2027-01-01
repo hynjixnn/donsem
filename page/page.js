@@ -224,6 +224,13 @@
   function zones(k) {
     const motto = `<div class="mp-q">${txt('bulb', target('bulb').get(), 'mp-bulb')}<input data-f="motto" maxlength="60" value="${esc(S.motto)}" aria-label="한 줄 다짐" placeholder="나에게 해 주고 싶은 말"></div>`;
     const parts = Object.assign({ motto }, todo(k), review(k), shop(), dday(k), goals()), l = layout();
+    // 전에 제목 칸을 반으로 붙여 둔 것은 짝까지 풀어요 (다른 짝이 밀리지 않게)
+    const half = S.half || [];
+    if (half.some(isHead)) {
+      const off = new Set(half.filter(isHead));
+      Object.values(l).forEach(a => { for (let i = 0; i < a.length; i++) if (half.includes(a[i]) && half.includes(a[i + 1])) { if (isHead(a[i]) || isHead(a[i + 1])) { off.add(a[i]); off.add(a[i + 1]); } i++; } });
+      S.half = half.filter(x => !off.has(x)); save();
+    }
     const zone = z => `<div class="mp-zone" data-zone="${z}">${l[z].map(id => blk(id, parts[id] !== undefined ? parts[id] : B.html(id))).join('')}</div>`;
     return zone('top') + `<div class="mp-2">${zone('left')}${zone('right')}</div>`;
   }
