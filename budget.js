@@ -908,6 +908,7 @@
     clip: SV('<path d="M20 11.5 12 19.5a5 5 0 0 1-7-7L13.5 4a3.4 3.4 0 0 1 4.8 4.8L10 17.1a1.7 1.7 0 0 1-2.4-2.4L15 7.3"/>'), bell: SV('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),
     pal: SV('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.9-1.7h2.2A3.8 3.8 0 0 0 20.5 10 8.5 8.5 0 0 0 12 3.5z"/><circle cx="8" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8" r="1"/>'),
     done: SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'), dday: SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 8.5v7h1.5a3.5 3.5 0 0 0 0-7z"/>'),
+    copy: SV('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.500A2.500 2.500 0 0 0 13.500 4h-7A2.500 2.500 0 0 0 4 6.500v7A2.500 2.500 0 0 0 6.500 16H8"/>'),
     cal: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'), trash: SV('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'),
   };
   // 일정 색 (네이버 캘린더처럼 색 × 5단계, 12-13부터 11가지 = 55색). c1~c35로 저장하고, 예전 6색(pink 등)도 그대로 보여요
@@ -964,7 +965,7 @@
         ${palHTML(p.c)}
         <div class="pe-line pe-nt"><span class="pe-ico">${PI.done}</span><b>완료</b>${swHTML('pe-done', p.done, '완료')}</div>
         <div class="pe-line pe-nt"><span class="pe-ico">${PI.dday}</span><b>D-day 보기</b><small>달력 위에 남은 날을 보여 줘요</small>${swHTML('pe-dday', p.dday, 'D-day 보기')}</div>
-        ${src && tk ? `<button type="button" class="pe-tdone${p.done ? ' undo' : ''}" data-petdone>${p.done ? '안 한 걸로 되돌리기' : '완료로 표시'}</button>` : ''}<div class="pe-foot">${src ? `<button type="button" class="pe-fb" data-peics>${PI.cal}휴대폰 달력에 넣기</button><button type="button" class="pe-fb del" data-pedel>${PI.trash}지우기</button>` : ''}</div>
+        ${src && tk ? `<button type="button" class="pe-tdone${p.done ? ' undo' : ''}" data-petdone>${p.done ? '안 한 걸로 되돌리기' : '완료로 표시'}</button>` : ''}${src ? `<button type="button" class="pe-fb pe-copy" data-pecopy>${PI.copy}다른 날에 복사하기</button>` : ''}<div class="pe-foot">${src ? `<button type="button" class="pe-fb" data-peics>${PI.cal}휴대폰 달력에 넣기</button><button type="button" class="pe-fb del" data-pedel>${PI.trash}지우기</button>` : ''}</div>
       </div>`);
     if (!src) setTimeout(() => { const t = $('pe-t'); if (t) t.focus(); }, 250);
   }
@@ -981,6 +982,7 @@
     const p = readPlanForm();
     if (!p.t) { toast(p.kind === 'task' ? '할 일을 적어 주세요.' : '일정 이름을 적어 주세요.'); $('pe-t').focus(); return; }
     if (p.kind !== 'task') delete p.kind;
+    { const o = p.id && plans.find(x => x.id === p.id); if (o && (o.rep || 'none') !== p.rep) { delete p.skip; delete p.until; } } // 반복 방법을 바꾸면 「이번만 지우기」 표시는 새로 시작해요
     if (!p.id) { p.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); plans.push(p); } else plans = plans.map(x => x.id === p.id ? p : x);
     if (p.kind !== 'task') pColor = p.c; savePlans(); closePe(); render(); toast(`「${p.t}」 ${p.kind === 'task' ? '할 일' : '일정'}을 저장했어요.`);
   }
@@ -1020,16 +1022,17 @@
     if (save()) { closePe(); render(); toast('기록을 고쳤어요.'); }
   }
   function onPe(e) {
-    const b = e.target.closest('[data-pekind],[data-petdone],[data-pex],[data-pesave],[data-pedel],[data-peics],[data-pec],[data-pefx],[data-pet],[data-pecat],[data-pecol],[data-pepay]'); if (!b) return;
+    const b = e.target.closest('[data-pekind],[data-petdone],[data-pex],[data-pesave],[data-pedel],[data-peics],[data-pec],[data-pefx],[data-pet],[data-pecat],[data-pecol],[data-pepay],[data-pecopy]'); if (!b) return;
     if (!peCur && !b.hasAttribute('data-pex')) return; // 12-22 창이 닫히는 0.2초 사이에 저장을 또 누르면 오류가 나던 것
     if (b.dataset.pekind) { peCur.kind = b.dataset.pekind === 'task' ? 'task' : undefined; const tk = !!peCur.kind; peEl.querySelectorAll('[data-pekind]').forEach(x => x.classList.toggle('on', x === b)); peEl.querySelector('.pe-body').classList.toggle('is-task', tk); const h = $('pe-h'); if (h) h.textContent = (h.textContent.startsWith('새') ? '새 ' : '') + (tk ? '할 일' : '일정'); $('pe-t').placeholder = tk ? '할 일 (예: 동생 픽업)' : '일정 이름 (예: 제주도 여행)'; return; }
     if (b.hasAttribute('data-petdone')) { const p = readPlanForm(); p.done = !p.done; plans = plans.map(x => x.id === p.id ? p : x); savePlans(); closePe(); render(); toast(p.done ? `「${p.t}」 완료!` : `「${p.t}」을 안 한 걸로 되돌렸어요.`); return; }
     if (b.hasAttribute('data-pecol')) { const pal = $('pe-pal'); pal.hidden = !pal.hidden; b.setAttribute('aria-expanded', String(!pal.hidden)); if (!pal.hidden) pal.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if (b.hasAttribute('data-pepay')) { peCur.pay = b.dataset.pepay; $('pe-pays').innerHTML = pePaysHTML(); return; }
+    if (b.hasAttribute('data-pecopy')) { openCopy(readPlanForm()); return; }
     if (b.hasAttribute('data-pex')) closePe();
     else if (b.hasAttribute('data-pesave')) (peMode === 'plan' ? savePlanEd : saveRecEd)();
     else if (b.hasAttribute('data-pedel')) {
-      if (peMode === 'plan') { if (!confirm(`「${peCur.t}」 일정을 지울까요?${peCur.rep && peCur.rep !== 'none' ? '\n반복되는 일정이 모두 지워져요.' : ''}`)) return; plans = plans.filter(x => x.id !== peCur.id); savePlans(); toast('일정을 지웠어요.'); }
+      if (peMode === 'plan') { const o = plans.find(x => x.id === peCur.id); if (o && o.rep && o.rep !== 'none') { openRepDel(o); return; } if (!confirm(`「${peCur.t}」 ${peCur.kind === 'task' ? '할 일' : '일정'}을 지울까요?`)) return; plans = plans.filter(x => x.id !== peCur.id); savePlans(); toast('일정을 지웠어요.'); }
       else { if (!confirm(`${peCur.cat} ${won(peCur.amt)} 기록을 지울까요?`)) return; data.entries = data.entries.filter(x => x.id !== peCur.id); save(); toast('기록을 지웠어요.'); }
       closePe(); render();
     }
@@ -1062,6 +1065,148 @@
     });
     if (!list.length) return '';
     return `<div class="dday-row">${list.sort((a, b) => a.n - b.n).slice(0, 4).map(x => `<button type="button" class="dday pc-${x.p.c}" data-pedit="${esc(x.p.id)}"><b>${x.n ? `D-${x.n}` : 'D-DAY'}</b>${esc(x.p.t)}</button>`).join('')}</div>`;
+  }
+
+
+  // ── 1-1 (2027) 노션 캘린더에서 배운 편한 기능 3가지: 못 끝낸 할 일 넘기기 · 반복 일정 이번만 지우기 · 끌어서 옮기기와 복사 ──
+  const addD = (k, n) => { const d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() + n); return iso(d); };
+  const gapD = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+  const koD = (k, w) => `${Number(k.slice(5, 7))}월 ${Number(k.slice(8))}일${w ? ` ${W[new Date(k + 'T00:00:00').getDay()]}요일` : ''}`;
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  // 아래에 잠깐 뜨는 「되돌리기」 줄
+  let udEl = null, udT = 0;
+  function undoBar(msg, before) {
+    if (!udEl) { udEl = document.createElement('div'); udEl.className = 'ud-bar'; udEl.setAttribute('role', 'status'); document.body.append(udEl); }
+    udEl.innerHTML = `<span>${esc(msg)}</span><button type="button">되돌리기</button>`; udEl.classList.add('show');
+    udEl.querySelector('button').onclick = () => { plans = before; savePlans(); udEl.classList.remove('show'); render(); toast('되돌렸어요.'); };
+    clearTimeout(udT); udT = setTimeout(() => udEl.classList.remove('show'), 6000);
+  }
+  // ① 못 끝낸 할 일: 지난 7일 안에 못 끝낸 것만 (반복하는 할 일은 빼요)
+  const LATE_KEY = 'donsem:late-off';
+  const lateList = () => { const t = iso(today), from = addD(t, -7); return plans.filter(p => p.kind === 'task' && !p.done && (!p.rep || p.rep === 'none') && (p.e || p.s) < t && (p.e || p.s) >= from).sort((a, b) => b.s.localeCompare(a.s)); };
+  function lateHTML() {
+    const t = iso(today); if (month !== t.slice(0, 7)) return '';
+    try { if (localStorage.getItem(LATE_KEY) === t) return ''; } catch (e) { /* 기억 못 해도 괜찮아요 */ }
+    const l = lateList(); if (!l.length) return '';
+    const y = l.every(p => (p.e || p.s) === addD(t, -1));
+    return `<div class="late-card"><div class="late-h"><img src="/img/semi/checklist.png" alt="" width="40" height="40"><div><b>${y ? '어제 ' : ''}못 끝낸 할 일이 ${l.length}개 있어요</b><small>오늘로 옮겨 둘까요?</small></div><button type="button" class="late-x" data-late="off" aria-label="오늘은 그만 보기">✕</button></div>
+      <ul>${l.slice(0, 3).map(p => `<li><button type="button" class="late-ck" data-late="done" data-id="${esc(p.id)}" aria-label="${esc(p.t)} 끝냈어요"></button><span><b>${esc(p.t)}</b>${y ? '' : `<small>${koD(p.e || p.s)}</small>`}</span><button type="button" class="late-go" data-late="one" data-id="${esc(p.id)}" aria-label="${esc(p.t)} 오늘로 옮기기">오늘로</button></li>`).join('')}</ul>${l.length > 3 ? `<p class="late-more">그 밖에 ${l.length - 3}개 더 있어요</p>` : ''}
+      ${l.length > 1 ? `<button type="button" class="late-all" data-late="all">${l.length}개 모두 오늘로 옮기기</button>` : ''}</div>`;
+  }
+  function onLate(e) {
+    const b = e.target.closest('[data-late]'); if (!b) return false;
+    const k = b.dataset.late, t = iso(today), before = plans, id = b.dataset.id, one = plans.find(p => p.id === id);
+    if (k === 'off') { try { localStorage.setItem(LATE_KEY, t); } catch (err) { /* 저장 못 하면 다음에 또 보여요 */ } render(); return true; }
+    const ids = k === 'all' ? lateList().map(p => p.id) : [id];
+    plans = plans.map(p => !ids.includes(p.id) ? p : k === 'done' ? { ...p, done: true } : { ...p, s: t, e: addD(t, gapD(p.s, p.e || p.s)) });
+    savePlans(); render();
+    undoBar(k === 'done' ? `「${one.t}」 완료!` : k === 'all' ? `${ids.length}개를 오늘로 옮겼어요` : `「${one.t}」 오늘로 옮겼어요`, before);
+    return true;
+  }
+  // 아래에서 올라오는 고르기 창 (PC는 가운데)
+  let psEl = null, psFrom = null;
+  const closePs = () => { if (!psEl) return; const el = psEl; psEl = null; el.classList.remove('show'); setTimeout(() => el.remove(), 220); if (psFrom && psFrom.isConnected) psFrom.focus({ preventScroll: true }); };
+  function openPs(title, html, onPick) {
+    closePs(); psFrom = document.activeElement;
+    const el = psEl = document.createElement('div'); el.className = 'ps';
+    el.innerHTML = `<div class="ps-dim" data-psx></div><div class="ps-panel" role="dialog" aria-modal="true" aria-label="${esc(title)}" tabindex="-1">${html}</div>`;
+    document.body.append(el); el.offsetHeight; el.classList.add('show'); el.querySelector('.ps-panel').focus({ preventScroll: true });
+    el.addEventListener('click', e => { if (e.target.closest('[data-psx]')) closePs(); else onPick(e, el); });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closePs(); } });
+  }
+  const psOpt = (k, on, t, s) => `<button type="button" class="ps-opt${on ? ' on' : ''}" data-ps="${k}" aria-pressed="${!!on}"><span><b>${t}</b><small>${s}</small></span><i></i></button>`;
+  const psPick = (el, b) => el.querySelectorAll('.ps-opt').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+  // 지금 보고 있는 날에 걸친 회차의 시작일 (없으면 오늘부터 가장 가까운 회차)
+  function occOf(p) {
+    if (!p.rep || p.rep === 'none') return p.s;
+    const at = k => { const o = typeof planOcc === 'function' ? planOcc(p, k) : null; return o && o.s; };
+    const hit = selDay && at(selDay); if (hit) return hit;
+    for (let i = 0; i <= 400; i++) { const o = at(addD(iso(today), i)); if (o) return o; }
+    return p.s;
+  }
+  // ② 반복 일정 지우기: 이번만 / 앞으로 모두 / 전부
+  function openRepDel(p) {
+    const o = occOf(p), first = o <= p.s, LB = { one: '이번만 지우기', next: '앞으로 모두 지우기', all: '전부 지우기' }; let pick = 'one';
+    const d0 = new Date(p.s + 'T00:00:00'), how = { day: '매일', week: `매주 ${W[d0.getDay()]}요일마다`, month: `매달 ${d0.getDate()}일마다`, year: `매년 ${koD(p.s)}마다` }[p.rep];
+    openPs('반복 일정 지우기', `<h3>「${esc(p.t)}」 지울까요?</h3><p>${how} 반복되는 ${p.kind === 'task' ? '할 일' : '일정'}이에요.</p>
+      ${psOpt('one', true, LB.one, `${koD(o)} 것만 빠져요`)}${first ? '' : psOpt('next', false, LB.next, `${koD(o)}부터 없어지고, 그 전 것은 남아요`)}${psOpt('all', false, LB.all, '지난 것까지 모두 없어져요')}
+      <button type="button" class="ps-main" data-psgo>${LB.one}</button><button type="button" class="ps-sub" data-psx>취소</button>`, (e, el) => {
+      const b = e.target.closest('[data-ps]');
+      if (b) { pick = b.dataset.ps; psPick(el, b); el.querySelector('[data-psgo]').textContent = LB[pick]; return; }
+      if (!e.target.closest('[data-psgo]')) return;
+      const before = plans;
+      plans = pick === 'all' ? plans.filter(x => x.id !== p.id) : plans.map(x => x.id !== p.id ? x : pick === 'one' ? { ...x, skip: [...(x.skip || []), o] } : { ...x, until: addD(o, -1) });
+      savePlans(); closePs(); closePe(); render();
+      undoBar(pick === 'one' ? `${koD(o)} 것만 지웠어요` : pick === 'next' ? `${koD(o)}부터 모두 지웠어요` : `「${p.t}」 전부 지웠어요`, before);
+    });
+  }
+  // ③-1 다른 날에 복사하기: 다음 주 / 다음 달 / 날짜 직접 고르기(여러 날)
+  const single = (p, s) => { const q = JSON.parse(JSON.stringify(p)), len = gapD(p.s, p.e || p.s); delete q.skip; delete q.until; return { ...q, id: newId(), s, e: addD(s, len), rep: 'none' }; };
+  function openCopy(p) {
+    if (!p.t) { toast('이름을 먼저 적어 주세요.'); return; }
+    const base = occOf(p), [y, m, d] = base.split('-').map(Number), wk = addD(base, 7), mo = iso(new Date(y, m, Math.min(d, new Date(y, m + 1, 0).getDate())));
+    let pick = 'wk', days = [], cm = base.slice(0, 7);
+    const grid = () => { const [gy, gm] = cm.split('-').map(Number), f = new Date(gy, gm - 1, 1).getDay(), n = new Date(gy, gm, 0).getDate();
+      return `<div class="ps-mh"><button type="button" data-pm="-1" aria-label="이전 달">‹</button><b>${gy}년 ${gm}월</b><button type="button" data-pm="1" aria-label="다음 달">›</button></div><div class="ps-grid">${[...W].map(w => `<span>${w}</span>`).join('')}${'<span></span>'.repeat(f)}${Array.from({ length: n }, (_, i) => { const k = `${cm}-${String(i + 1).padStart(2, '0')}`; return `<button type="button" data-pday="${k}" class="${days.includes(k) ? 'on' : ''}" aria-pressed="${days.includes(k)}" aria-label="${koD(k, 1)}"${k === base ? ' disabled' : ''}>${i + 1}</button>`; }).join('')}</div>`; };
+    const list = () => pick === 'wk' ? [wk] : pick === 'mo' ? [mo] : days;
+    const label = () => { const l = list(); return !l.length ? '날짜를 골라 주세요' : l.length === 1 ? `${koD(l[0])}에 복사하기` : `날짜 ${l.length}개에 복사하기`; };
+    openPs('다른 날에 복사하기', `<h3>언제로 복사할까요?</h3><p>「${esc(p.t)}」 ${p.allDay === false && p.st ? `${Number(p.st.slice(0, 2)) < 12 ? '오전' : '오후'} ${Number(p.st.slice(0, 2)) % 12 || 12}:${p.st.slice(3)} 시간 ` : ''}그대로 넣어요.</p>
+      ${psOpt('wk', true, '다음 주 같은 요일', koD(wk, 1))}${psOpt('mo', false, mo.slice(8) === base.slice(8) ? '다음 달 같은 날' : '다음 달 마지막 날', koD(mo, 1))}${psOpt('my', false, '날짜 직접 고르기', '여러 날을 골라도 돼요')}<div class="ps-cal" hidden></div>
+      <button type="button" class="ps-main" data-psgo>${label()}</button><button type="button" class="ps-sub" data-psx>취소</button>`, (e, el) => {
+      const b = e.target.closest('[data-ps],[data-pm],[data-pday],[data-psgo]'); if (!b) return; const cal = el.querySelector('.ps-cal'), go = el.querySelector('[data-psgo]');
+      if (b.hasAttribute('data-psgo')) {
+        const l = list(); if (!l.length) return;
+        const before = plans; plans = plans.concat(l.map(k => ({ ...single(p, k), done: false, dday: false })));
+        savePlans(); closePs(); closePe(); render(); undoBar(l.length === 1 ? `${koD(l[0])}에 복사했어요` : `날짜 ${l.length}개에 복사했어요`, before); return;
+      }
+      if (b.dataset.ps) { pick = b.dataset.ps; psPick(el, b); cal.hidden = pick !== 'my'; if (pick === 'my') { cal.innerHTML = grid(); go.scrollIntoView({ block: 'nearest' }); } }
+      else if (b.dataset.pm) { const [gy, gm] = cm.split('-').map(Number); cm = iso(new Date(gy, gm - 1 + Number(b.dataset.pm), 1)).slice(0, 7); cal.innerHTML = grid(); }
+      else { const k = b.dataset.pday; days = days.includes(k) ? days.filter(x => x !== k) : days.concat(k).sort(); cal.innerHTML = grid(); }
+      go.textContent = label(); go.disabled = !list().length;
+    });
+  }
+  // ③-2 끌어서 옮기기: 휴대폰은 0.4초 꾹 누른 뒤, PC는 마우스로 바로. 반복 일정은 그 회차만 옮겨요
+  function movePlan(id, occ, to) {
+    const p = plans.find(x => x.id === id); if (!p || to === occ) return;
+    const before = plans, rep = p.rep && p.rep !== 'none';
+    plans = rep ? plans.map(x => x.id === id ? { ...x, skip: [...(x.skip || []), occ] } : x).concat(single(p, to)) : plans.map(x => x.id === id ? { ...x, s: to, e: addD(to, gapD(x.s, x.e || x.s)) } : x);
+    savePlans(); render(); undoBar(`${koD(to)}로 ${rep ? '이번만 ' : ''}옮겼어요`, before);
+  }
+  { const box = $('b-cal'); let st = null, hold = 0, ghost = null, hint = null, raf = 0, block = 0;
+    const cellAt = (x, y) => { if (phone.matches && y > innerHeight - 92) return null; return [...box.querySelectorAll('.cal-day')].find(c => { const r = c.getBoundingClientRect(); return x >= r.left && x < r.right && y >= r.top && y < r.bottom; }) || null; };
+    const paint = () => {
+      ghost.style.left = `${st.x - st.dx}px`; ghost.style.top = `${st.y - st.dy}px`;
+      const c = cellAt(st.x, st.y); box.querySelectorAll('.cal-day.drop').forEach(x => x !== c && x.classList.remove('drop')); if (c) c.classList.add('drop');
+      st.to = c ? addD(c.dataset.day, -st.off) : null;
+      hint.textContent = !st.to ? '날짜 위에 놓아 주세요' : st.to === st.occ ? '다른 날짜로 끌어 주세요' : `${koD(st.to, 1)}로 옮겨요`;
+    };
+    const scroll = () => { if (!ghost) return; const up = st.y < 90, dn = st.y > innerHeight - (phone.matches ? 130 : 60); if (up || dn) { window.scrollBy(0, up ? -7 : 7); paint(); } raf = requestAnimationFrame(scroll); };
+    const begin = () => {
+      const el = st.el, r = el.getBoundingClientRect(), w = Math.min(r.width, 190), c = cellAt(st.x, st.y) || el.closest('.cal-day');
+      st.off = Math.max(0, gapD(st.occ, c.dataset.day)); st.dx = Math.min(st.x - r.left, w - 8); st.dy = st.y - r.top + (st.touch ? 26 : 0); // 손가락에 가리지 않게 위로 조금 띄워요
+      ghost = el.cloneNode(true); ghost.className += ' drag-ghost'; ghost.removeAttribute('data-drag'); ghost.style.cssText = `width:${w}px;height:${r.height}px`;
+      hint = document.createElement('div'); hint.className = 'drag-hint'; document.body.append(ghost, hint);
+      box.querySelectorAll('[data-drag]').forEach(x => x.classList.toggle('dragging', x.dataset.drag === el.dataset.drag && x.dataset.occ === st.occ));
+      document.documentElement.classList.add('dragging-plan'); try { if (st.touch && navigator.vibrate) navigator.vibrate(12); } catch (e) { /* 진동이 없는 기기 */ }
+      paint(); raf = requestAnimationFrame(scroll);
+    };
+    const end = drop => {
+      clearTimeout(hold); if (!st) return; const s = st; st = null; if (!ghost) return;
+      cancelAnimationFrame(raf); ghost.remove(); hint.remove(); ghost = hint = null; block = Date.now() + 500;
+      document.documentElement.classList.remove('dragging-plan'); box.querySelectorAll('.drop, .dragging').forEach(x => x.classList.remove('drop', 'dragging'));
+      if (drop && s.to) movePlan(s.el.dataset.drag, s.occ, s.to);
+    };
+    const start = (el, x, y, touch) => { st = { el, x, y, x0: x, y0: y, touch, occ: el.dataset.occ, to: null }; };
+    box.addEventListener('touchstart', e => { const el = e.target.closest('[data-drag]'); if (!el || e.touches.length > 1) { end(false); return; } const t = e.touches[0]; start(el, t.clientX, t.clientY, true); clearTimeout(hold); hold = setTimeout(begin, 400); }, { passive: true });
+    box.addEventListener('touchmove', e => { if (!st) return; const t = e.touches[0]; st.x = t.clientX; st.y = t.clientY; if (ghost) { e.preventDefault(); paint(); } else if (Math.hypot(st.x - st.x0, st.y - st.y0) > 8) end(false); }, { passive: false });
+    box.addEventListener('touchend', e => { if (ghost) e.preventDefault(); end(true); }, { passive: false });
+    box.addEventListener('touchcancel', () => end(false));
+    box.addEventListener('contextmenu', e => { if (st && st.touch) e.preventDefault(); });
+    box.addEventListener('mousedown', e => { const el = e.button === 0 && e.target.closest('[data-drag]'); if (el) start(el, e.clientX, e.clientY, false); });
+    document.addEventListener('mousemove', e => { if (!st || st.touch) return; st.x = e.clientX; st.y = e.clientY; if (ghost) paint(); else if (Math.hypot(st.x - st.x0, st.y - st.y0) > 5) begin(); });
+    document.addEventListener('mouseup', () => { if (st && !st.touch) end(true); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && ghost) end(false); });
+    box.addEventListener('click', e => { if (Date.now() < block) { block = 0; e.preventDefault(); e.stopPropagation(); } }, true); // 놓은 뒤 날짜 창이 열리지 않게
   }
 
   const clean = n => String(n || '').replace(/\s*\(고정지출\)$/, '');
@@ -1111,7 +1256,7 @@
       const chips = ps.map(p => { const st = p.s === key || dow === 0, en = (p.e || p.s) === key || dow === 6;
         // 여러 날 일정은 이름이 이번 주 끝(또는 일정 끝)까지 이어지게 폭을 넓혀요
         const span = st ? Math.min(Math.round((new Date((p.e || p.s) + 'T00:00:00') - dt) / 864e5), 6 - dow) + 1 : 1;
-        return `<span class="cal-plan ${p.kind === 'task' ? 'task ' : ''}pc-${p.c}${p.done ? ' done' : ''}${st ? ' st' : ''}${en ? ' en' : ''}${span > 1 ? ' long' : ''}"${span > 1 ? ` style="--span:${span}"` : ''}>${st ? (p.kind === 'task' ? TK_ICO : '') + esc(p.t) : '&nbsp;'}</span>`; });
+        return `<span data-drag="${esc(p.id)}" data-occ="${p.s}" class="cal-plan ${p.kind === 'task' ? 'task ' : ''}pc-${p.c}${p.done ? ' done' : ''}${st ? ' st' : ''}${en ? ' en' : ''}${span > 1 ? ' long' : ''}"${span > 1 ? ` style="--span:${span}"` : ''}>${st ? (p.kind === 'task' ? TK_ICO : '') + esc(p.t) : '&nbsp;'}</span>`; });
       cells += `<button type="button"${hv ? ` style="--heat:${hv.toFixed(2)}"` : ''} class="cal-day${hv ? ' hot' : ''}${hol ? ' hol' : ''}${own ? '' : ' out'}${dow === 0 ? ' sun' : dow === 6 ? ' sat' : ''}${key === iso(today) ? ' today' : ''}${key === selDay ? ' sel' : ''}" data-day="${key}" aria-label="${dt.getMonth() + 1}월 ${dt.getDate()}일${hol ? ' ' + hol : ''}${ps.length ? ' 일정 ' + ps.map(p => p.t).join(', ') : ''}${fs.length ? ' 고정지출 ' + fs.map(x => `${x.name || x.cat} ${won(Number(x.amt))}`).join(', ') : ''}${ms.length ? ' 돈 일정 ' + ms.map(e => e.t).join(', ') : ''}${t && t.out ? ` 지출 ${won(t.out)}` : ''}${t && t.in ? ` 수입 ${won(t.in)}` : ''}">
         <span class="cal-n">${dt.getDate()}</span>${hol ? `<span class="cal-hol">${hol}</span>` : wkHol ? '<span class="cal-hol" aria-hidden="true">&nbsp;</span>' : ''}${calTags([...chips, ...(payKeys.includes(key) ? ['<span class="cal-pay">💰 월급</span>'] : []), ...ms.map(e => `<span class="cal-mc ${MC_TAG[e.tag] || ''}">${esc(e.t)}</span>`), ...fs.map(x => `<span class="cal-fx${x.c ? ' fxc pc-' + esc(x.c) : ''}">${bIco(x.name, 13)}${esc(x.name || x.cat || '고정지출')}</span>`), ...(own ? list.filter(e => e.date === key).map(e => { const ec = recCol(e); return `<span class="cal-fx paid${e.type === 'in' ? ' inc' : ''}${ec ? ' fxc pc-' + esc(ec) : ''}">${bIco(e.memo, 13)}${esc(String(e.memo || e.cat).replace(/\s*\(고정지출\)$/, ''))}</span>`; }) : [])])}${(() => { const inn = t ? t.in : 0, out = (t ? t.out : 0) + fs.reduce((a, x) => a + Number(x.amt), 0); return inn || out ? `<span class="cal-amt">${inn ? `<span class="cal-in">+${calWon(inn)}</span>` : ''}${out ? `<span class="cal-out">-${calWon(out)}</span>` : ''}</span>` : ''; })()}</button>`;
     }
@@ -1124,7 +1269,7 @@
         <button type="button" class="cal-title" data-cmtog aria-expanded="${moOpen}" aria-label="달 고르기 열고 닫기"><b>${y}년 ${m}월</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <span class="cal-pill cal-glass"><button type="button" data-csearch aria-label="일정·기록 찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button type="button" data-cgo="${nowYm}" aria-label="오늘로 돌아가기"><b class="cal-tdy">${today.getDate()}</b></button></span></div>
       <div class="cal-mwrap${moOpen ? ' open' : ''}"><div><div class="cal-months cal-glass" role="group" aria-label="달 고르기">${monthChips(y, m)}</div></div></div>
-      ${sumHTML}${ddayHTML()}<div class="cal-week">${[...W].map(w => `<span>${w}</span>`).join('')}</div><div class="cal-grid">${cells}</div><button type="button" class="cal-fold" data-fold aria-expanded="${!fold}">${fold ? '﹀ 달력 펼치기' : '︿ 한 주만 보기'}</button></div>`;
+      ${sumHTML}${lateHTML()}${ddayHTML()}<div class="cal-week">${[...W].map(w => `<span>${w}</span>`).join('')}</div><div class="cal-grid">${cells}</div><button type="button" class="cal-fold" data-fold aria-expanded="${!fold}">${fold ? '﹀ 달력 펼치기' : '︿ 한 주만 보기'}</button></div>`;
     // 달력 바로 밑: 일정·꾸미기 → (그날 내역) → 놓치면 손해 → 그날 돈 일정
     $('b-cal-mid').innerHTML = daySumHTML(list, y, m, last, payKey);
     document.documentElement.classList.toggle('ds-open', dsPop && phone.matches);
@@ -1179,7 +1324,7 @@
     if (tg) { moOpen = !moOpen; try { localStorage.setItem('donsem:cal-mo', moOpen ? '1' : '0'); } catch (err) { /* 저장 못 해도 괜찮아요 */ } tg.setAttribute('aria-expanded', moOpen); const w = $('b-cal').querySelector('.cal-mwrap'); if (w) { w.classList.toggle('open', moOpen); if (moOpen) { const r = w.querySelector('.cal-months'), on = r && r.querySelector('.on'); if (on) r.scrollLeft = on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2; } } return; }
     if (e.target.id === 'b-jump') { try { e.target.showPicker(); } catch (err) { /* 누르면 바로 열리는 브라우저도 있어요 */ } return; }
     if (e.target.closest('[data-dsx]')) { dsPop = false; render(); return; }
-    if (onPlan(e) || onDeco(e)) return;
+    if (onLate(e) || onPlan(e) || onDeco(e)) return;
     const ed = e.target.closest('[data-pedit], [data-eedit], [data-fxgo], [data-mcgo]');
     if (ed) { if (ed.dataset.mcgo) location.href = ed.dataset.mcgo; else if (ed.dataset.pedit) openPlanEd(ed.dataset.pedit); else if (ed.dataset.eedit) openRecEd(ed.dataset.eedit); else fxColor(ed.dataset.fxgo); return; }
     const d = e.target.closest('[data-eid], [data-dsrec]');

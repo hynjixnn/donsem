@@ -4899,7 +4899,11 @@ function planOcc(p, k) {
     const c = new Date(kd); c.setDate(c.getDate() - off); if (c < s0) break;
     const diff = Math.round((c - s0) / 864e5);
     const ok = p.rep === 'day' || (p.rep === 'week' && diff % 7 === 0) || (p.rep === 'month' && c.getDate() === s0.getDate()) || (p.rep === 'year' && c.getDate() === s0.getDate() && c.getMonth() === s0.getMonth());
-    if (ok) { const e = new Date(c); e.setDate(e.getDate() + dur); return { s: plK(c), e: plK(e) }; }
+    if (ok) {
+      const ck = plK(c); // 1-1 「이번만 지우기」한 날(skip)과 「앞으로 모두 지우기」한 뒤(until 다음 날부터)는 건너뛰어요
+      if ((p.until && ck > p.until) || (Array.isArray(p.skip) && p.skip.includes(ck))) continue;
+      const e = new Date(c); e.setDate(e.getDate() + dur); return { s: ck, e: plK(e) };
+    }
   }
   return null;
 }
@@ -4956,7 +4960,7 @@ function planIcs(p) {
   const rr = { day: 'DAILY', week: 'WEEKLY', month: 'MONTHLY', year: 'YEARLY' }[p.rep];
   const ev = ['BEGIN:VEVENT', `UID:${p.id}@doncalculator.com`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
     timed ? `DTSTART:${t2(p.s, p.st)}` : `DTSTART;VALUE=DATE:${ymd(p.s)}`, timed ? `DTEND:${t2(p.e || p.s, p.et || p.st)}` : `DTEND;VALUE=DATE:${nx(p.e || p.s)}`,
-    ...(rr ? [`RRULE:FREQ=${rr}`] : []), `SUMMARY:${esc2(p.t)}`, ...(p.place ? [`LOCATION:${esc2(p.place)}`] : []), ...(p.memo ? [`DESCRIPTION:${esc2(p.memo)}`] : []), 'END:VEVENT'];
+    ...(rr ? [`RRULE:FREQ=${rr}${p.until ? `;UNTIL=${ymd(p.until)}${timed ? 'T235959' : ''}` : ''}`, ...(p.skip || []).map(d => (timed ? `EXDATE:${t2(d, p.st)}` : `EXDATE;VALUE=DATE:${ymd(d)}`))] : []), `SUMMARY:${esc2(p.t)}`, ...(p.place ? [`LOCATION:${esc2(p.place)}`] : []), ...(p.memo ? [`DESCRIPTION:${esc2(p.memo)}`] : []), 'END:VEVENT'];
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//doncalculator.com//donsem//KO', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
   if (icsIOS(ics)) return;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = `돈셈-${p.t}.ics`;
