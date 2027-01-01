@@ -7581,7 +7581,7 @@ html.dragging-plan, html.dragging-plan * { cursor: grabbing !important; }
   html body.home .wrap > a.cd-home { display: none !important; }
   html body.ye-cd .ye-hero { display: none; }
   html body.ye-cd a.cd-home { position: relative; display: flex; flex-flow: row wrap; align-items: center; gap: 4px 8px; margin: 12px 14px 6px; padding: 18px 20px; border-radius: 24px; overflow: hidden; color: #fff; text-decoration: none; }
-  html body.ye-cd a.cd-home::after { content: ''; position: absolute; right: 14px; top: 40px; width: 96px; height: 96px; background: url(/img/semi/gift.png) center / contain no-repeat; }
+  html body.ye-cd a.cd-home::after { content: ''; position: absolute; right: 14px; top: 8px; width: 70px; height: 70px; background: url(/img/semi/gift.png) center / contain no-repeat; }
   html body.ye-cd a.cd-home .cd-tag { flex: 0 0 100%; order: 1; padding: 0; background: none; font-size: 14px; font-weight: 600; color: #f1e8ff; }
   html body.ye-cd a.cd-home .cd-t { flex: 0 0 100%; order: 2; max-width: 64%; white-space: normal; font-size: 21px; line-height: 1.32; color: #fff; }
   html body.ye-cd a.cd-home .cd-left { flex: 0 0 100%; order: 3; font-size: 14px; color: #f1e8ff; }
