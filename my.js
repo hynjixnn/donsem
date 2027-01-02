@@ -59,17 +59,6 @@
   document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => setTimeout(drawTheme, 0)));
   drawTheme();
 
-  // ── 지금 저장된 기록 수 ──
-  function drawCount() {
-    const parts = PARTS.map(p => { const d = read(p.key); const n = d && Array.isArray(d[p.list]) ? d[p.list].length : 0; return n ? `${p.name} ${n}개` : ''; }).filter(Boolean);
-    const q = read('donsem:quiz'), ns = read('donsem:nospend'), mt = rawStr('donsem:money-type');
-    if (q && q.days && Object.keys(q.days).length) parts.push(`퀴즈 ${Object.keys(q.days).length}일 (돈나무 ${typeof treeOf === 'function' ? treeOf(quizLoad()).name : ''})`.replace(' ()', ''));
-    if (ns && Array.isArray(ns.days) && ns.days.length) parts.push(`무지출 도장 ${ns.days.length}개`);
-    if (mt) parts.push('돈BTI 결과');
-    $('my-count').textContent = parts.length ? `이 기기에 저장된 기록: ${parts.join(' · ')}` : '이 기기에는 아직 저장된 기록이 없어요.';
-  }
-  drawCount();
-
   // ── 전체 백업 저장 ──
   $('my-export').addEventListener('click', () => {
     const out = { app: 'donsem-all', version: 1, saved: new Date().toISOString() };
@@ -105,7 +94,6 @@
       if (p.key === 'donsem:assets') merged.history = Object.assign({}, (incoming && incoming.history) || {}, mine.history || {});
       try { localStorage.setItem(p.key, JSON.stringify(merged)); } catch (err) { /* 저장이 막힌 브라우저 */ }
     });
-    drawCount();
     toast('백업을 불러왔어요.');
   });
 

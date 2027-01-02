@@ -28,10 +28,21 @@ if (mmTab) document.documentElement.classList.add(mmHere > mmFrom ? 'mm-in-next'
 let tbNav = '';
 try { tbNav = sessionStorage.getItem('donsem:tb-nav') || ''; } catch (e) { tbNav = ''; }
 if ((tbNav === 'next' || tbNav === 'prev') && !mmTab) document.documentElement.classList.add('tb-in-' + tbNav);
+// 1-02 아래 메뉴로 가는 화면들: 새 모양으로 다 만들기 전에는 보여 주지 않아요 (옛 화면이 0.1초 번쩍이던 것)
+if (['/', '/calculators/', '/real-estate/', '/budget/', '/my/'].includes(location.pathname)) {
+  const root = document.documentElement;
+  root.classList.add('ds-build', 'near-top'); // near-top: 첫 화면의 ＋단추가 번쩍였다 사라지지 않게 처음부터 숨겨요
+  const end = document.createElement('link'); end.rel = 'expect'; end.setAttribute('blocking', 'render'); end.href = '#ds-end'; document.head.append(end); // 글을 다 읽을 때까지 첫 그림을 미뤄요 (옛 화면을 그리지 않게)
+  const show = () => root.classList.remove('ds-build');
+  // 글을 다 읽은 순간 바로 보여 줘요. DOMContentLoaded는 바깥 방문 통계 파일까지 기다려서 화면이 잠깐 비었어요
+  document.addEventListener('readystatechange', show, { once: true });
+  setTimeout(show, 3000); // 혹시 무언가 늦어도 화면은 꼭 나와요
+}
 window.addEventListener('pagereveal', e => {
   if (!e.viewTransition) return;
   [e.viewTransition.ready, e.viewTransition.finished, e.viewTransition.updateCallbackDone].forEach(p => p && p.catch(() => {})); // 전환을 건너뛰면 '건너뜀' 오류가 남아서 조용히 넘겨요
-  if (mmTab || tbNav) { e.viewTransition.skipTransition(); return; } // 브라우저 전환과 겹치지 않게
+  if (mmTab) { e.viewTransition.skipTransition(); return; } // 브라우저 전환과 겹치지 않게
+  if (tbNav) { const c = document.documentElement.classList; c.remove('tb-in-next', 'tb-in-prev'); c.add('tb-nav'); e.viewTransition.finished.finally(() => c.remove('tb-nav')); e.viewTransition.types.add('tab'); return; } // 아래 메뉴: 옛 화면 위에 새 화면이 부드럽게 겹쳐 바뀌어요
   const act = window.navigation && navigation.activation;
   if (!act || !act.from) return; // 방향을 알 수 없으면 브라우저 기본(겹쳐 바뀌기)
   if (act.navigationType === 'reload') { e.viewTransition.skipTransition(); return; }

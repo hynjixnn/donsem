@@ -51,5 +51,5 @@
     }
     addEventListener('scroll', mark, { passive: true }); mark();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  mount(); // 글 맨 끝에서 불러서 바로 붙여요 (바깥 파일을 기다리면 옛 목록이 잠깐 보였어요)
 })();

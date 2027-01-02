@@ -5740,9 +5740,6 @@ body.cb-on:not(.cb-search) #calc-list { display: none !important; }
 /* 2026-12-03 홈 글자 메뉴: 아래 독바와 겹치는 계산기·부동산·캘린더 빼고, 무신사 「클래식 슈즈위크」처럼 시즌 메뉴만 색으로 */
 @media (max-width: 760px) {
   .hm-tabs { gap: 20px; }
-  .hm-tabs a.hm-ev { color: #C7A6F0; }
-  .hm-tabs a.hm-ev.on { color: #C7A6F0; }
-  .hm-tabs a.hm-ev.on::after { background: #C7A6F0; } /* 12-03 눌러도 연말정산은 보라색 그대로 */
 }
 
 /* 2026-12-03 무신사식 세부 메뉴 (휴대폰): 메뉴 줄이 있는 화면(홈·연말정산·퀴즈·매거진·부동산·캘린더)은
@@ -6064,8 +6061,6 @@ html.ts-focus .topbar .top-search { opacity: 1 !important; transform: none !impo
   .hm-tabs a:hover { color: #fff; }
   .hm-tabs a.on { color: #fff; font-weight: 800; }
   .hm-tabs a.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #fff; }
-  .hm-tabs a.hm-ev, .hm-tabs a.hm-ev.on { color: #C7A6F0; }
-  .hm-tabs a.hm-ev.on::after { background: #C7A6F0; }
   body:has(.hm-tabs) .topbar { border-bottom: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -6345,9 +6340,6 @@ html body > .wrap:has(> #calendar.cal-card > .cal[data-th]:not([data-th="basic"]
   body .wrap > .pd-home + .semi-card { margin-top: 8px; }
 }
 /* 12-12 홈 탭 줄: 긴 글자(내 자산 순위·숨은 돈 찾기·받을 돈 되찾기)는 무신사처럼 두 줄로 */
-.hm-tabs a.hm-2 { flex-direction: column; justify-content: center; align-items: center; font-size: 14px; line-height: 1.18; text-align: center; letter-spacing: -0.03em; }
-.hm-tabs a.hm-2 span { display: block; }
-@media (min-width: 761px) { .hm-tabs a.hm-2 { font-size: 13.5px; } }
 /* ── 12-12 검색창: 돋보기 왼쪽 · 셈이 AI 오른쪽, 위 오른쪽 아이콘 순서와 PC 글자 ── */
 .topbar.has-ts-ai .ai-btn { display: none !important; }
 html .topbar .top-search .ts-box { gap: 8px; padding: 0 6px 0 14px; }
@@ -7591,3 +7583,8 @@ html.dragging-plan, html.dragging-plan * { cursor: grabbing !important; }
   html body.ye-cd a.cd-home .cd-date { order: 4; flex: 1 1 0; min-width: 0; margin-top: 8px; height: 46px; border-radius: 16px; background: #fff; color: #5a2d8c; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; opacity: 1; }
   html body.ye-cd a.cd-home .cd-bell { order: 5; position: static; margin-top: 8px; height: 46px; padding: 0 12px; border-radius: 16px; white-space: nowrap; }
 }
+
+/* 1-02 아래 메뉴 화면은 다 만들어진 뒤에 보여 줘요 (vt.js) */
+html.ds-build .wrap, html.ds-build .cl3 { visibility: hidden; }
+/* 아래 메뉴로 넘어갈 때는 위 메뉴 글자 줄도 화면과 함께 겹쳐 바뀌어요 (따로 빼 두면 잠깐 비어 보였어요) */
+html.tb-nav .hm-tabs, html.tb-nav .top-search-sp, html.tb-nav .mm-tabs { view-transition-name: none; }

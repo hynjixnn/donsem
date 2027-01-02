@@ -3597,28 +3597,22 @@ document.addEventListener('click', e => {
   const place = a => { pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`; }; // 높이는 CSS가 탭바에 맞춰요 (탭바가 작아질 때 같이 줄어요)
   const snap = () => { pill.style.transition = 'none'; place(bar.querySelector('a.on') || on); pill.offsetWidth; pill.style.transition = ''; };
   snap(); // 알약은 누른 화면에서 이미 도착해 있어요
-  let leaving = 0;
+  // 1-02 지금 화면을 지우거나 기다리지 않고 바로 넘어가요 (까만 화면이 0.2초 보이던 것). 새 화면은 다 만들어진 뒤에 겹쳐 바뀌어요 (vt.js)
   bar.addEventListener('click', e => {
     const a = e.target.closest('a');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // 같은 탭 다시 누르기(맨 위로)는 위에서 처리해요
     if (a === on && a.pathname === location.pathname) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    e.preventDefault();
     const dir = links.indexOf(a) >= links.indexOf(on) ? 'next' : 'prev';
     place(a); // 누른 순간 알약이 바로 그쪽으로 미끄러지고, 글자색도 바로 바뀌어요
     links.forEach(x => x.classList.toggle('on', x === a));
     try { sessionStorage.setItem(KEY, dir); } catch (err) { /* 기억 못 해도 괜찮아요 */ }
-    root.classList.remove('tb-in-next', 'tb-in-prev', 'tb-go-next', 'tb-go-prev');
-    root.classList.add('tb-leaving', 'tb-go-' + dir);
-    clearTimeout(leaving);
-    leaving = setTimeout(() => { location.href = a.href; }, 200); // 알약이 거의 도착하고 지금 화면이 사라질 즈음 넘어가요
+    root.classList.add('tb-nav'); // 위 메뉴 글자 줄이 넘어가는 순간 비지 않게 (style.css)
   });
   window.addEventListener('resize', snap);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(snap);
-  window.addEventListener('pageshow', e => { // 뒤로 가기로 돌아오면 사라졌던 내용과 알약을 제자리로
+  window.addEventListener('pageshow', e => { // 뒤로 가기로 돌아오면 알약을 제자리로
     if (!e.persisted) return;
-    clearTimeout(leaving);
-    root.classList.remove('tb-leaving', 'tb-go-next', 'tb-go-prev', 'tb-in-next', 'tb-in-prev');
+    root.classList.remove('tb-in-next', 'tb-in-prev', 'tb-nav');
     links.forEach(x => x.classList.toggle('on', x === on));
     snap();
   });
