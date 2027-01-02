@@ -256,3 +256,11 @@
     try { await navigator.clipboard.writeText(data.url); (typeof toast === 'function' ? toast : alert)('주소를 복사했어요. 친구에게 붙여 넣어 보내 주세요.'); } catch (e) { prompt('이 주소를 복사하세요', data.url); }
   });
 })();
+
+// 연말정산 옆 작은 표시는 날짜에 맞춰요 (1-02: 「12/31 전」이 1월에도 남아 있었어요). 2~9월엔 숨겨요
+(() => {
+  const b = document.getElementById('my-yebadge'); if (!b) return;
+  const d = new Date(), m = d.getMonth() + 1;
+  const t = m >= 10 ? '12/31 전' : m === 1 ? (d.getDate() < 15 ? '1/15 공개' : '자료 열림') : '';
+  b.textContent = t; b.hidden = !t;
+})();

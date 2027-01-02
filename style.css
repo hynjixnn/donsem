@@ -7588,3 +7588,10 @@ html.dragging-plan, html.dragging-plan * { cursor: grabbing !important; }
 html.ds-build .wrap, html.ds-build .cl3 { visibility: hidden; }
 /* 아래 메뉴로 넘어갈 때는 위 메뉴 글자 줄도 화면과 함께 겹쳐 바뀌어요 (따로 빼 두면 잠깐 비어 보였어요) */
 html.tb-nav .hm-tabs, html.tb-nav .top-search-sp, html.tb-nav .mm-tabs { view-transition-name: none; }
+/* 1-02 아이폰 앱처럼: 맨 위에선 시계 자리와 당겨진 틈까지 상단바와 같은 검은색 (vt.js가 at-top을 붙여요).
+   아이폰 사파리는 이 자리를 body 바탕색으로 칠해서, 바탕색만 검게 하고 화면 색은 그 위에 그림으로 덮어요 */
+html.at-top:has(.topbar) { background: #111111; }
+html.at-top:not(.ai-open):not(.re-fs-open) body:has(.topbar) { --page: var(--bg); min-height: 100vh; background-color: #111111 !important; background-image: linear-gradient(var(--page), var(--page)) !important; }
+html.at-top body.home { --page: var(--ht-bg, var(--bg)) !important; }
+html.at-top body.cl3-on { --page: var(--cl-bg, var(--bg)) !important; }
+html.at-top body.bv-on { --page: var(--bv-bg, var(--bg)) !important; }

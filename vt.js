@@ -32,11 +32,17 @@ if ((tbNav === 'next' || tbNav === 'prev') && !mmTab) document.documentElement.c
 if (['/', '/calculators/', '/real-estate/', '/budget/', '/my/'].includes(location.pathname)) {
   const root = document.documentElement;
   root.classList.add('ds-build', 'near-top'); // near-top: 첫 화면의 ＋단추가 번쩍였다 사라지지 않게 처음부터 숨겨요
-  const end = document.createElement('link'); end.rel = 'expect'; end.setAttribute('blocking', 'render'); end.href = '#ds-end'; document.head.append(end); // 글을 다 읽을 때까지 첫 그림을 미뤄요 (옛 화면을 그리지 않게)
+  // 아래 메뉴로 넘어올 때만 글을 다 읽을 때까지 첫 그림을 미뤄요 (처음 여는 화면은 검은 상단바부터 바로 보여요)
+  if (tbNav || mmTab) { const end = document.createElement('link'); end.rel = 'expect'; end.setAttribute('blocking', 'render'); end.href = '#ds-end'; document.head.append(end); }
   const show = () => root.classList.remove('ds-build');
   // 글을 다 읽은 순간 바로 보여 줘요. DOMContentLoaded는 바깥 방문 통계 파일까지 기다려서 화면이 잠깐 비었어요
   document.addEventListener('readystatechange', show, { once: true });
   setTimeout(show, 3000); // 혹시 무언가 늦어도 화면은 꼭 나와요
+}
+// 1-02 맨 위 근처인지 표시해요: 위로 당길 때 검은 상단바 위로 하얀 틈이 안 보이게 (style.css)
+{
+  const mark = () => document.documentElement.classList.toggle('at-top', scrollY < 160);
+  mark(); addEventListener('scroll', mark, { passive: true }); addEventListener('pageshow', mark);
 }
 window.addEventListener('pagereveal', e => {
   if (!e.viewTransition) return;
